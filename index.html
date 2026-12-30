@@ -1,237 +1,203 @@
 
-<!DOCTYPE html>
-<html lang="km">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAK STORE - Robux Top Up</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;background:#090e1b;color:#fff;
-  font-family:Arial,sans-serif;
-}
-header{
-  background:#111a2d;padding:18px 6%;
-  display:flex;justify-content:space-between;
-  align-items:center;border-bottom:1px solid #26334d;
-}
-.logo{font-size:24px;font-weight:bold;color:#ff4545}
-.logo span{color:#fff}
-header a{
-  color:#fff;text-decoration:none;
-  background:#168b59;padding:10px 15px;
-  border-radius:9px;font-size:13px;
-}
-.container{max-width:850px;margin:30px auto;padding:15px}
-.hero{
-  background:linear-gradient(135deg,#182b4b,#111827);
-  border:1px solid #30415e;border-radius:18px;
-  padding:28px;text-align:center;
-}
-.hero h1{font-size:30px;margin:5px}
-.hero p{color:#b9c5d9}
-.status{
-  display:inline-block;background:#123d2c;
-  color:#61f3a8;padding:8px 15px;
-  border-radius:20px;font-size:13px;
-}
-.panel{
-  background:#121c30;border:1px solid #283852;
-  border-radius:16px;padding:22px;margin-top:20px;
-}
-h2{font-size:19px;margin-top:0}
-label{display:block;margin:14px 0 8px;color:#cbd5e1}
-input{
-  width:100%;padding:14px;border-radius:10px;
-  border:1px solid #40516d;background:#0b1425;
-  color:white;font-size:16px;outline:none;
-}
-.packages{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:12px;margin-top:12px;
-}
-.package{
-  background:#0b1425;color:white;
-  border:1px solid #34445f;border-radius:12px;
-  padding:18px 8px;cursor:pointer;text-align:center;
-}
-.package strong{display:block;font-size:18px}
-.package small{color:#aab8ce;display:block;margin-top:7px}
-.package.active{
-  border:2px solid #ff4b4b;
-  background:#38202b;
-}
-.total{
-  display:flex;justify-content:space-between;
-  background:#0b1425;padding:17px;
-  border-radius:10px;margin-top:20px;
-}
-.total strong{color:#ff6464;font-size:21px}
-.buy{
-  width:100%;border:0;border-radius:11px;
-  padding:16px;background:#ed414b;color:white;
-  font-size:17px;font-weight:bold;cursor:pointer;
-  margin-top:18px;
-}
-.buy:hover{background:#ff5961}
-#payment{display:none}
-.qr{
-  display:block;width:100%;max-width:290px;
-  margin:18px auto;background:white;
-  padding:10px;border-radius:12px;
-}
-.note{color:#aab8ce;font-size:13px;line-height:1.7}
-footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
-@media(max-width:520px){
- .packages{grid-template-columns:repeat(2,1fr)}
- .hero h1{font-size:24px}
-}
-</style>
-</head>
-<body>
+const express = require("express");
+const path = require("path");
+const crypto = require("crypto");
+const { Pool } = require("pg");
 
-<header>
-  <div class="logo">SAK <span>STORE</span></div>
-  <a href="https://t.me/ItUknowSakyzZ">TELEGRAM</a>
-</header>
+const app = express();
+app.use(express.json({ limit: "20kb" }));
 
-<div class="container">
+const API_KEY = process.env.BUYSELLROBUX_API_KEY;
+const API_URL = "https://buysellrobux.com/api/v1/robux";
 
-  <section class="hero">
-    <div class="status" id="status">កំពុងពិនិត្យ Stock...</div>
-    <h1>ROBLOX ROBUX TOP UP</h1>
-    <p>សូមស្វាគមន៍មកកាន់ SAK STORE</p>
-  </section>
-
-  <section class="panel">
-    <h2>🛒 បញ្ជាទិញ Robux</h2>
-
-    <label>Roblox Username</label>
-    <input id="username" placeholder="បញ្ចូល Roblox Username របស់អ្នក">
-
-    <label>ជ្រើសរើសចំនួន Robux</label>
-    <div class="packages" id="packages"></div>
-
-    <div class="total">
-      <span>តម្លៃសរុប</span>
-      <strong id="price">$0.45</strong>
-    </div>
-
-    <button class="buy" onclick="buy()">ទិញឥឡូវនេះ</button>
-  </section>
-
-  <section class="panel" id="payment">
-    <h2>💳 ការទូទាត់ប្រាក់</h2>
-    <p id="details"></p>
-
-    <img class="qr" src="/payment-qr.png"
-         alt="SAK STORE ACLEDA QR"
-         onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
-
-    <p id="qrerror" class="note" style="display:none;color:#ff8888">
-      មិនទាន់រកឃើញរូប QR ទេ។ សូមពិនិត្យឈ្មោះរូប QR ក្នុង GitHub។
-    </p>
-
-    <p class="note">
-      1. សូមស្កេន QR ដើម្បីបង់ប្រាក់។<br>
-      2. សូមរក្សាទុកវិក្កយបត្រទូទាត់។<br>
-      3. ផ្ញើវិក្កយបត្រទៅ Admin ដើម្បីផ្ទៀងផ្ទាត់។<br>
-      4. Admin នឹងពិនិត្យការទូទាត់ មុនដំណើរការបញ្ជាទិញ។
-    </p>
-
-    <a href="https://t.me/ItUknowSakyzZ"
-       style="display:block;text-align:center;background:#168b59;
-       color:white;text-decoration:none;padding:14px;border-radius:10px">
-       ផ្ញើវិក្កយបត្រទៅ Admin
-    </a>
-  </section>
-
-</div>
-
-<footer>© 2026 SAK STORE | All Rights Reserved</footer>
-
-<script>
-const products = [
-  {amount:50, price:0.45},
-  {amount:100, price:0.85},
-  {amount:200, price:1.70},
-  {amount:300, price:2.55},
-  {amount:400, price:3.40},
-  {amount:500, price:4.25},
-  {amount:1000, price:8.25}
-];
-
-let selected = products[0];
-
-const packageBox = document.getElementById("packages");
-
-products.forEach((p,index)=>{
-  const button=document.createElement("button");
-  button.className="package"+(index===0?" active":"");
-  button.innerHTML=`<strong>${p.amount} Robux</strong>
-                    <small>$${p.price.toFixed(2)}</small>`;
-  button.onclick=()=>{
-    selected=p;
-    document.querySelectorAll(".package").forEach(el=>el.classList.remove("active"));
-    button.classList.add("active");
-    document.getElementById("price").textContent="$"+p.price.toFixed(2);
-  };
-  packageBox.appendChild(button);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
 });
 
-document.getElementById("price").textContent="$"+selected.price.toFixed(2);
+// ពិនិត្យ Admin Password
+function isAdmin(req) {
+  const saved = process.env.ADMIN_PASSWORD || "";
+  const supplied = req.get("x-admin-password") || "";
 
-function buy(){
-  const username=document.getElementById("username").value.trim();
+  if (!saved || !supplied) return false;
 
-  if(!username){
-    alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");
-    return;
-  }
+  const a = Buffer.from(saved);
+  const b = Buffer.from(supplied);
 
-  document.getElementById("details").innerHTML=
-    "Roblox Username: <b>"+escapeHTML(username)+"</b><br>"+
-    "Robux: <b>"+selected.amount+"</b><br>"+
-    "តម្លៃ: <b>$"+selected.price.toFixed(2)+"</b>";
-
-  document.getElementById("payment").style.display="block";
-  document.getElementById("payment").scrollIntoView({behavior:"smooth"});
+  return a.length === b.length &&
+    crypto.timingSafeEqual(a, b);
 }
 
-function escapeHTML(text){
-  return text.replace(/[&<>"']/g, c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[c]);
 }
 
+// បង្ហាញ Website
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
-async function loadStock(){
-  const status = document.getElementById("status");
-
+// ទាញ Stock ពី BuySellRobux
+app.get("/api/stock", async (req, res) => {
   try {
-    const response = await fetch("/api/stock");
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      throw new Error("API error");
+    if (!API_KEY) {
+      return res.status(500).json({ error: "API Key មិនទាន់កំណត់" });
     }
 
-    const stock = data.robux.stock;
-    const online = data.robux.online;
+    const response = await fetch(API_URL, {
+      headers: { Authorization: `Bearer ${API_KEY}` }
+    });
 
-    status.textContent = online
-      ? "🟢 ONLINE | Stock: " + Number(stock).toLocaleString() + " Robux"
-      : "🔴 OFFLINE | Stock: " + Number(stock).toLocaleString() + " Robux";
+    if (!response.ok) {
+      return res.status(502).json({ error: "BuySellRobux API error" });
+    }
 
-  } catch(error) {
-    status.textContent = "🔴 មិនអាចទាញ Stock បានទេ";
+    res.json(await response.json());
+  } catch (error) {
+    res.status(502).json({ error: "មិនអាចទាញ Stock បានទេ" });
   }
+});
+
+// បង្កើតពាក្យសុំ Reseller
+app.post("/api/reseller/apply", async (req, res) => {
+  try {
+    const name = String(req.body.name || "").trim();
+    const telegram = String(req.body.telegram || "").trim().replace(/^@/, "");
+    const contact = String(req.body.contact || "").trim();
+
+    if (name.length < 2 || name.length > 80 ||
+        !/^[a-zA-Z0-9_]{5,32}$/.test(telegram) ||
+        contact.length > 100) {
+      return res.status(400).json({
+        error: "សូមពិនិត្យព័ត៌មានដែលបានបញ្ចូល"
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO reseller_applications
+       (name, telegram, contact)
+       VALUES ($1, $2, $3)
+       RETURNING id`,
+      [name, telegram, contact]
+    );
+
+    // ផ្ញើសារ Telegram ទៅ Admin
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+
+    if (token && chatId) {
+      const message =
+        "🆕 <b>SAK STORE - Reseller Application</b>\n\n" +
+        "លេខសំណើ: #" + result.rows[0].id + "\n" +
+        "ឈ្មោះ: " + escapeHTML(name) + "\n" +
+        "Telegram: @" + escapeHTML(telegram) + "\n" +
+        "ទំនាក់ទំនង: " + escapeHTML(contact || "មិនបានបញ្ចូល") + "\n" +
+        "ស្ថានភាព: ⏳ Pending Approval";
+
+      try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: message,
+            parse_mode: "HTML"
+          })
+        });
+      } catch (telegramError) {
+        console.error("Telegram notification failed");
+      }
+    }
+
+    res.json({
+      ok: true,
+      message: "សំណើរបស់អ្នកត្រូវបានផ្ញើ។ សូមរង់ចាំ Admin អនុម័ត។"
+    });
+
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        error: "Telegram នេះបានដាក់ពាក្យរួចហើយ"
+      });
+    }
+
+    console.error("Reseller application error:", error.message);
+    res.status(500).json({ error: "មានបញ្ហាក្នុងការផ្ញើសំណើ" });
+  }
+});
+
+// Admin មើលពាក្យសុំ
+app.get("/api/admin/resellers", async (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: "Admin Password មិនត្រឹមត្រូវ" });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT * FROM reseller_applications ORDER BY created_at DESC"
+    );
+    res.json({ ok: true, applications: result.rows });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចទាញទិន្នន័យបានទេ" });
+  }
+});
+
+// Admin Approve ឬ Reject
+app.patch("/api/admin/resellers/:id", async (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: "Admin Password មិនត្រឹមត្រូវ" });
+  }
+
+  const status = req.body.status;
+
+  if (!["approved", "rejected"].includes(status)) {
+    return res.status(400).json({ error: "Status មិនត្រឹមត្រូវ" });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE reseller_applications
+       SET status = $1
+       WHERE id = $2
+       RETURNING id, name, telegram, status`,
+      [status, req.params.id]
+    );
+
+    if (!result.rowCount) {
+      return res.status(404).json({ error: "រកមិនឃើញសំណើនេះទេ" });
+    }
+
+    res.json({ ok: true, reseller: result.rows[0] });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចកែស្ថានភាពបានទេ" });
+  }
+});
+
+// បង្កើតតារាង Database ហើយបើក Website
+async function start() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS reseller_applications (
+      id BIGSERIAL PRIMARY KEY,
+      name VARCHAR(80) NOT NULL,
+      telegram VARCHAR(32) NOT NULL UNIQUE,
+      contact VARCHAR(100),
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log("SAK STORE is running"));
 }
 
-loadStock();
-setInterval(loadStock,30000);
-</script>
-</body>
-</html>
+start().catch(error => {
+  console.error("Database connection failed:", error.message);
+  process.exit(1);
+});
