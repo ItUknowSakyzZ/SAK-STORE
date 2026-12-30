@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAK STORE ADMIN</title>
+<style>
+body{background:#080d19;color:white;font-family:Arial;padding:20px}
+main{max-width:700px;margin:auto}
+h1{color:#ff3454}
+.card{background:#172238;padding:18px;border-radius:12px;margin:15px 0}
+input{width:100%;box-sizing:border-box;padding:13px;margin:10px 0;background:#080d19;color:white;border:1px solid #445;border-radius:8px}
+button{padding:12px;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer;margin:5px}
+.login{background:#e83250;width:100%}
+.approve{background:#159b62}
+.reject{background:#d83245}
+</style>
+</head>
+<body>
+<main>
+<h1>SAK STORE ADMIN</h1>
+<div class="card" id="loginBox">
+<h3>Admin Login</h3>
+<input id="password" type="password" placeholder="Admin Password">
+<button class="login" onclick="login()">LOGIN</button>
+<p id="message"></p>
+</div>
+<div id="dashboard" hidden>
+<h2>Reseller Applications</h2>
+<button class="login" onclick="load()">REFRESH</button>
+<div id="list"></div>
+</div>
+</main>
+<script>
+let adminPassword="";
+
+async function login(){
+ adminPassword=document.getElementById("password").value;
+ if(!adminPassword)return alert("Enter password");
+ try{
+  const r=await fetch("/api/admin/resellers",{
+   headers:{"x-admin-password":adminPassword}
+  });
+  if(!r.ok)throw Error("Password incorrect or server error");
+  document.getElementById("loginBox").hidden=true;
+  document.getElementById("dashboard").hidden=false;
+  show(await r.json());
+ }catch(e){
+  adminPassword="";
+  document.getElementById("message").textContent=e.message;
+ }
+}
+
+async function load(){
+ const r=await fetch("/api/admin/resellers",{
+  headers:{"x-admin-password":adminPassword}
+ });
+ if(!r.ok)return alert("Cannot load applications");
+ show(await r.json());
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function show(items){
+ const list=document.getElementById("list");
+ if(!items.length){
+  list.innerHTML="<p>No applications yet.</p>";
+  return;
+ }
+ list.innerHTML=items.map(x=>`
+  <div class="card">
+   <h3>${esc(x.name)}</h3>
+   <p>Telegram: ${esc(x.telegram)}</p>
+   <p>Contact: ${esc(x.contact||"None")}</p>
+   <p>Status: <b>${esc(x.status)}</b></p>
+   ${x.status==="pending"?`
+    <button class="approve" onclick="update(${Number(x.id)},'approved')">APPROVE</button>
+    <button class="reject" onclick="update(${Number(x.id)},'rejected')">REJECT</button>
+   `:""}
+  </div>
+ `).join("");
+}
+
+async function update(id,status){
+ if(!confirm("Confirm "+status+"?"))return;
+ const r=await fetch("/api/admin/resellers/"+id,{
+  method:"PATCH",
+  headers:{
+   "Content-Type":"application/json",
+   "x-admin-password":adminPassword
+  },
+  body:JSON.stringify({status})
+ });
+ if(!r.ok)return alert("Update failed");
+ alert("Updated!");
+ load();
+}
+</script>
+</body>
+</html>
