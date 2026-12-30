@@ -8,6 +8,7 @@ const app = express();
 
 // Middleware
 app.use(express.json({ limit: "1mb" }));
+app.use(express.static(__dirname));
 
 // Serve static images from images folder
 app.use(
