@@ -206,6 +206,7 @@ function escapeHTML(text){
   })[c]);
 }
 
+
 async function loadStock(){
   const status = document.getElementById("status");
 
@@ -213,9 +214,16 @@ async function loadStock(){
     const response = await fetch("/api/stock");
     const data = await response.json();
 
-    if (!response.ok) throw new Error("API error");
+    if (!response.ok || !data.ok) {
+      throw new Error("API error");
+    }
 
-    status.textContent = "🟢 Stock: " + data.stock + " Robux";
+    const stock = data.robux.stock;
+    const online = data.robux.online;
+
+    status.textContent = online
+      ? "🟢 ONLINE | Stock: " + Number(stock).toLocaleString() + " Robux"
+      : "🔴 OFFLINE | Stock: " + Number(stock).toLocaleString() + " Robux";
 
   } catch(error) {
     status.textContent = "🔴 មិនអាចទាញ Stock បានទេ";
