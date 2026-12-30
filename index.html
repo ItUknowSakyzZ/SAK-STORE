@@ -207,18 +207,18 @@ function escapeHTML(text){
 }
 
 async function loadStock(){
-  const status=document.getElementById("status");
-  try{
-    const response=await fetch("/api/stock");
-    if(!response.ok) throw new Error("API error");
-    const data=await response.json();
+  const status = document.getElementById("status");
 
-    const online=data.online===true || data.open===true;
-    status.textContent=online
-      ? "● ONLINE | Stock: "+(data.stock ?? "មាន")
-      : "● កំពុងពិនិត្យ Stock";
-  }catch(error){
-    status.textContent="Stock មិនអាចភ្ជាប់បាន";
+  try {
+    const response = await fetch("/api/stock");
+    const data = await response.json();
+
+    if (!response.ok) throw new Error("API error");
+
+    status.textContent = "🟢 Stock: " + data.stock + " Robux";
+
+  } catch(error) {
+    status.textContent = "🔴 មិនអាចទាញ Stock បានទេ";
   }
 }
 
