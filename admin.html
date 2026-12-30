@@ -4,102 +4,268 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAK STORE ADMIN</title>
+<title>SAK STORE OWNER</title>
 <style>
+*{box-sizing:border-box}
 body{background:#080d19;color:white;font-family:Arial;padding:20px}
-main{max-width:700px;margin:auto}
+main{max-width:850px;margin:auto}
 h1{color:#ff3454}
+h2{color:#ff647b}
 .card{background:#172238;padding:18px;border-radius:12px;margin:15px 0}
-input{width:100%;box-sizing:border-box;padding:13px;margin:10px 0;background:#080d19;color:white;border:1px solid #445;border-radius:8px}
+input{width:100%;padding:13px;margin:8px 0;background:#080d19;color:white;border:1px solid #445;border-radius:8px}
 button{padding:12px;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer;margin:5px}
-.login{background:#e83250;width:100%}
+.login,.save{background:#e83250;width:100%}
 .approve{background:#159b62}
 .reject{background:#d83245}
+.secondary{background:#34445e}
+.price-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.price-item{background:#101a2d;padding:10px;border-radius:8px;margin:5px 0}
+small{color:#aab6ca}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>SAK STORE ADMIN</h1>
+
+<h1>SAK STORE OWNER</h1>
+
 <div class="card" id="loginBox">
-<h3>Admin Login</h3>
-<input id="password" type="password" placeholder="Admin Password">
+<h3>Owner Login</h3>
+<input id="password" type="password" placeholder="Owner Password">
 <button class="login" onclick="login()">LOGIN</button>
 <p id="message"></p>
 </div>
+
 <div id="dashboard" hidden>
+
+<div class="card">
+<h2>Website Settings</h2>
+
+<label>Website Name</label>
+<input id="siteName">
+
+<label>Telegram Link</label>
+<input id="telegramLink">
+
+<label>Website Main Text</label>
+<input id="heroText">
+
+<label>Payment QR Image Path</label>
+<input id="paymentQr" placeholder="/payment-qr.png">
+
+<button class="save" onclick="saveSettings()">SAVE WEBSITE SETTINGS</button>
+</div>
+
+<div class="card">
+<h2>Public Robux Prices</h2>
+<small>តម្លៃដែលអតិថិជនធម្មតាមើលឃើញ</small>
+<div id="publicPrices"></div>
+<button class="secondary" onclick="addPrice('publicPrices')">+ ADD PRICE</button>
+</div>
+
+<div class="card">
+<h2>Reseller Prices</h2>
+<small>តម្លៃពិសេសសម្រាប់ Reseller ប៉ុណ្ណោះ</small>
+<div id="resellerPrices"></div>
+<button class="secondary" onclick="addPrice('resellerPrices')">+ ADD PRICE</button>
+</div>
+
+<button class="save" onclick="saveSettings()">SAVE ALL CHANGES</button>
+
+<div class="card">
 <h2>Reseller Applications</h2>
-<button class="login" onclick="load()">REFRESH</button>
+<button class="secondary" onclick="loadResellers()">REFRESH</button>
 <div id="list"></div>
 </div>
-</main>
-<script>
-let adminPassword="";
 
-async function login(){
- adminPassword=document.getElementById("password").value;
- if(!adminPassword)return alert("Enter password");
- try{
-  const r=await fetch("/api/admin/resellers",{
-   headers:{"x-admin-password":adminPassword}
-  });
-  if(!r.ok)throw Error("Password incorrect or server error");
-  document.getElementById("loginBox").hidden=true;
-  document.getElementById("dashboard").hidden=false;
-  show(await r.json());
- }catch(e){
-  adminPassword="";
-  document.getElementById("message").textContent=e.message;
+</div>
+</main>
+
+<script>
+let adminPassword = "";
+
+async function api(url, options = {}) {
+ const response = await fetch(url, {
+  ...options,
+  headers: {
+   ...(options.headers || {}),
+   "x-admin-password": adminPassword
+  }
+ });
+
+ if (!response.ok) {
+  const data = await response.json().catch(() => ({}));
+  throw Error(data.error || "Server error");
+ }
+
+ return response.json();
+}
+
+async function login() {
+ adminPassword = document.getElementById("password").value;
+
+ if (!adminPassword) return alert("Enter password");
+
+ try {
+  await api("/api/admin/settings");
+  document.getElementById("loginBox").hidden = true;
+  document.getElementById("dashboard").hidden = false;
+
+  await loadSettings();
+  await loadResellers();
+
+ } catch (error) {
+  adminPassword = "";
+  document.getElementById("message").textContent = error.message;
  }
 }
 
-async function load(){
- const r=await fetch("/api/admin/resellers",{
-  headers:{"x-admin-password":adminPassword}
- });
- if(!r.ok)return alert("Cannot load applications");
- show(await r.json());
-}
-
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function esc(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  })[c]);
 }
 
-function show(items){
- const list=document.getElementById("list");
- if(!items.length){
-  list.innerHTML="<p>No applications yet.</p>";
-  return;
- }
- list.innerHTML=items.map(x=>`
-  <div class="card">
-   <h3>${esc(x.name)}</h3>
-   <p>Telegram: ${esc(x.telegram)}</p>
-   <p>Contact: ${esc(x.contact||"None")}</p>
-   <p>Status: <b>${esc(x.status)}</b></p>
-   ${x.status==="pending"?`
-    <button class="approve" onclick="update(${Number(x.id)},'approved')">APPROVE</button>
-    <button class="reject" onclick="update(${Number(x.id)},'rejected')">REJECT</button>
-   `:""}
+async function loadSettings() {
+ const s = await api("/api/admin/settings");
+
+ document.getElementById("siteName").value = s.siteName || "";
+ document.getElementById("telegramLink").value = s.telegramLink || "";
+ document.getElementById("heroText").value = s.heroText || "";
+ document.getElementById("paymentQr").value = s.paymentQr || "";
+
+ renderPrices("publicPrices", s.publicPackages || []);
+ renderPrices("resellerPrices", s.resellerPrices || []);
+}
+
+function renderPrices(containerId, prices) {
+ const container = document.getElementById(containerId);
+
+ container.innerHTML = prices.map((item, index) => `
+  <div class="price-item price-row">
+   <div>
+    <small>Robux</small>
+    <input type="number" min="1" class="robux" value="${esc(item.robux)}">
+   </div>
+   <div>
+    <small>Price ($)</small>
+    <input type="number" min="0.01" step="0.01" class="price" value="${esc(item.price)}">
+   </div>
+   <button class="reject" onclick="this.parentElement.remove()">DELETE</button>
   </div>
  `).join("");
 }
 
-async function update(id,status){
- if(!confirm("Confirm "+status+"?"))return;
- const r=await fetch("/api/admin/resellers/"+id,{
-  method:"PATCH",
-  headers:{
-   "Content-Type":"application/json",
-   "x-admin-password":adminPassword
-  },
-  body:JSON.stringify({status})
- });
- if(!r.ok)return alert("Update failed");
- alert("Updated!");
- load();
+function addPrice(containerId) {
+ const container = document.getElementById(containerId);
+
+ const item = document.createElement("div");
+ item.className = "price-item price-row";
+
+ item.innerHTML = `
+  <div>
+   <small>Robux</small>
+   <input type="number" min="1" class="robux" placeholder="100">
+  </div>
+  <div>
+   <small>Price ($)</small>
+   <input type="number" min="0.01" step="0.01" class="price" placeholder="0.85">
+  </div>
+  <button class="reject" onclick="this.parentElement.remove()">DELETE</button>
+ `;
+
+ container.appendChild(item);
+}
+
+function collectPrices(containerId) {
+ return [...document.querySelectorAll(
+  "#" + containerId + " .price-item"
+ )].map(row => ({
+  robux: Number(row.querySelector(".robux").value),
+  price: Number(row.querySelector(".price").value)
+ }));
+}
+
+async function saveSettings() {
+ const settings = {
+  siteName: document.getElementById("siteName").value.trim(),
+  telegramLink: document.getElementById("telegramLink").value.trim(),
+  heroText: document.getElementById("heroText").value.trim(),
+  paymentQr: document.getElementById("paymentQr").value.trim(),
+  publicPackages: collectPrices("publicPrices"),
+  resellerPrices: collectPrices("resellerPrices")
+ };
+
+ try {
+  const result = await api("/api/admin/settings", {
+   method: "PATCH",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify(settings)
+  });
+
+  alert(result.message || "Saved!");
+ } catch (error) {
+  alert("Save failed: " + error.message);
+ }
+}
+
+async function loadResellers() {
+ try {
+  const items = await api("/api/admin/resellers");
+  showResellers(items);
+ } catch (error) {
+  alert(error.message);
+ }
+}
+
+function showResellers(items) {
+ const list = document.getElementById("list");
+
+ if (!items.length) {
+  list.innerHTML = "<p>No applications yet.</p>";
+  return;
+ }
+
+ list.innerHTML = items.map(x => `
+  <div class="card">
+   <h3>${esc(x.name)}</h3>
+   <p>Telegram: ${esc(x.telegram)}</p>
+   <p>Contact: ${esc(x.contact || "None")}</p>
+   <p>Status: <b>${esc(x.status)}</b></p>
+   ${x.status === "pending" ? `
+    <button class="approve" onclick="updateReseller(${Number(x.id)},'approved')">APPROVE</button>
+    <button class="reject" onclick="updateReseller(${Number(x.id)},'rejected')">REJECT</button>
+   ` : ""}
+  </div>
+ `).join("");
+}
+
+async function updateReseller(id, status) {
+ if (!confirm("Confirm " + status + "?")) return;
+
+ try {
+  await api("/api/admin/resellers/" + id, {
+   method: "PATCH",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify({ status })
+  });
+
+  alert("Updated!");
+  await loadResellers();
+
+ } catch (error) {
+  alert(error.message);
+ }
 }
 </script>
+
 </body>
 </html>
