@@ -95,6 +95,15 @@ function telegramText(message) {
 
 async function getSettings() {
   const result = await pool.query(
+    "SELECT settings FROM site_settings WHERE id = 1"
+  );
+
+  return {
+    ...DEFAULT_SETTINGS,
+    ...(result.rows[0]?.settings || {})
+  };
+}
+  const result = await pool.query(
     "SELECT value FROM site_settings WHERE key = 'main'"
   );
 
