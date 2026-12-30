@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -7,11 +6,11 @@
 <title>SAK STORE</title>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#050b18;--panel:#0d1930;--header:#081225;--input:#071126;--text:#f4f8ff;--muted:#9fb2d0;--border:#20385d;--blue:#1677e8;--cyan:#20c5ff;--green:#12a66a;--red:#e44858}
+:root{--bg:#050b18;--panel:#0d1930;--header:#081225;--input:#071126;--text:#f4f8ff;--muted:#9fb2d0;--border:#20385d;--blue:#1677e8;--cyan:#20c5ff}
 body.light{--bg:#edf4ff;--panel:#fff;--header:#fff;--input:#f3f7ff;--text:#14223a;--muted:#61738f;--border:#cbd9ed}
 body{margin:0;background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
 header{background:var(--header);border-bottom:1px solid var(--border);padding:13px 3%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 18px #168bff66}
+.logo{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--cyan)}
 .logo span{color:var(--text)}
 .nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .nav a,.nav button{border:0;border-radius:9px;padding:10px 12px;color:white;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer}
@@ -33,7 +32,7 @@ input:focus{border-color:var(--cyan)}
 .total strong{color:var(--cyan);font-size:23px}
 .buy,.submit{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:14px}
 .green{background:linear-gradient(110deg,#087b50,#13b878)}.secondary{background:#344b70}.danger{background:#a83245}
-#payment,#resellerForm,#walletPanel,#accountPanel,#historyPanel,#moneyPanel,#orderDetail{display:none}
+#payment,#resellerForm,#walletPanel,#accountPanel,#historyPanel,#moneyPanel,#orderDetail,#paymentChoice{display:none}
 .qr{display:block;width:100%;max-width:430px;margin:18px auto;background:white;padding:12px;border-radius:15px;box-shadow:0 5px 28px #0005}
 .qrTitle{text-align:center;font-size:21px;font-weight:bold;margin:18px 0 5px}
 .note{color:var(--muted);font-size:13px;line-height:1.8}
@@ -45,8 +44,8 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 .hidden{display:none!important}
 .orderCard{border:1px solid var(--border);background:var(--input);padding:15px;border-radius:12px;margin:12px 0;line-height:1.9}
 .orderStatus{display:inline-block;padding:5px 10px;border-radius:20px;background:#59421b;color:#ffd36a;font-size:12px;font-weight:bold}
-.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:15px 0}
-.steps span{padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:12px}
+.paymentOption{background:var(--input);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0;cursor:pointer;text-align:center}
+.paymentOption.active{border:2px solid var(--cyan);background:#12325a}
 @media(max-width:520px){.packages{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:24px}header{padding:12px 3%}.logo{font-size:20px}.nav{gap:5px}.nav a,.nav button{padding:9px 8px;font-size:10px}.qr{max-width:100%}}
 </style>
 </head>
@@ -80,12 +79,28 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <button class="buy" onclick="buy()">ទិញឥឡូវនេះ</button>
  </section>
 
+ <section class="panel" id="paymentChoice">
+  <h2>💳 ជ្រើសរើសរបៀបបង់ប្រាក់</h2>
+  <p id="choiceDetails" class="note"></p>
+  <div class="paymentOption" id="khqrOption" onclick="selectPayment('khqr')">
+   <h3>🏦 KHQR / ACLEDA</h3>
+   <p class="note">ស្កេន QR និងបង់ប្រាក់ដោយដៃ</p>
+  </div>
+  <div class="paymentOption" id="walletOption" onclick="selectPayment('wallet')">
+   <h3>💰 Wallet Balance</h3>
+   <p class="note" id="walletChoiceBalance">ប្រើសមតុល្យក្នុងគណនី</p>
+  </div>
+  <button class="buy" onclick="submitOrder()">បន្តការបញ្ជាទិញ</button>
+  <button class="buy secondary" onclick="goHome()">ត្រឡប់ក្រោយ</button>
+  <div id="choiceMessage" class="message error"></div>
+ </section>
+
  <section class="panel" id="payment">
   <h2>💳 បង់ប្រាក់តាម QR</h2>
   <p id="details"></p>
   <div class="total"><span>ចំនួនត្រូវបង់</span><strong id="paymentTotal">$0.00</strong></div>
   <div class="qrTitle">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
-  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="ACLEDA Payment QR" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
+  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="ACLEDA Payment QR">
   <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR។ សូមទាក់ទងម្ចាស់ហាង។</p>
   <p class="note">១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្រ។<br>៣. ចុចបញ្ជាក់ការបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។</p>
   <button class="buy green" onclick="confirmPayment()">✅ ខ្ញុំបានបង់ប្រាក់ហើយ</button>
@@ -141,9 +156,8 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <label>ចំនួនប្រាក់ ($ USD)</label><input id="moneyAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="ឧទាហរណ៍ 5.00">
   <div id="depositQrArea">
    <p class="qrTitle">QR សម្រាប់ដាក់ប្រាក់</p>
-   <img class="qr" src="/images/payment-qr.jpg" alt="ACLEDA QR" onerror="this.style.display='none';document.getElementById('depositQrError').style.display='block'">
-   <p id="depositQrError" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញ QR ទេ។</p>
-   <p class="note">សូមស្កេន QR ហើយផ្ទេរចំនួនដូចដែលអ្នកបានបញ្ចូល។ បន្ទាប់មកដាក់លេខប្រតិបត្តិការខាងក្រោម រួចផ្ញើសំណើ។</p>
+   <img class="qr" src="/images/payment-qr.jpg" alt="ACLEDA QR">
+   <p class="note">សូមស្កេន QR ហើយផ្ទេរចំនួនដូចដែលអ្នកបានបញ្ចូល។ បន្ទាប់មកដាក់លេខប្រតិបត្តិការខាងក្រោម។</p>
   </div>
   <label>លេខប្រតិបត្តិការ / ព័ត៌មានបន្ថែម</label><input id="moneyNote" maxlength="300" placeholder="បញ្ចូលលេខប្រតិបត្តិការ">
   <button class="buy green" onclick="submitMoneyRequest()">ផ្ញើសំណើទៅម្ចាស់ហាង</button>
@@ -159,47 +173,298 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
    <label>ព័ត៌មានទំនាក់ទំនងបន្ថែម</label><input id="resellerContact" maxlength="100" placeholder="Facebook ឬ លេខទូរស័ព្ទ">
    <button class="submit" id="submitBtn">ផ្ញើពាក្យសុំ</button>
   </form>
-  <div class="message success" id="applySuccess"></div><div class="message error" id="applyError"></div>
+  <div class="message success" id="applySuccess"></div>
+  <div class="message error" id="applyError"></div>
  </section>
 </main>
 <footer>© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
+
 <script>
-let products=[],selected=null,currentOrder=null,currentMoneyType="deposit";
+let products=[],selected=null,currentOrder=null,currentMoneyType="deposit",selectedPayment="khqr";
 let authToken=localStorage.getItem("sakToken")||"";
-const panels=["payment","orderDetail","historyPanel","walletPanel","accountPanel","moneyPanel","resellerForm"];
+const panels=["paymentChoice","payment","orderDetail","historyPanel","walletPanel","accountPanel","moneyPanel","resellerForm"];
 const $=id=>document.getElementById(id);
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");}
 if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
+
 function hidePanels(){panels.forEach(id=>$(id).style.display="none");}
 function showPanel(id){hidePanels();$(id).style.display="block";$(id).scrollIntoView({behavior:"smooth"});}
 function goHome(){hidePanels();$("shopPanel").scrollIntoView({behavior:"smooth"});}
-async function api(url,options={}){const headers={...(options.headers||{})};if(authToken)headers.Authorization="Bearer "+authToken;if(options.body)headers["Content-Type"]="application/json";const r=await fetch(url,{...options,headers});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"មានបញ្ហា សូមព្យាយាមម្ដងទៀត");return d;}
+
+async function api(url,options={}){
+ const headers={...(options.headers||{})};
+ if(authToken)headers.Authorization="Bearer "+authToken;
+ if(options.body)headers["Content-Type"]="application/json";
+ const r=await fetch(url,{...options,headers});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"មានបញ្ហា សូមព្យាយាមម្ដងទៀត");
+ return d;
+}
+
 function renderPackages(){
  const box=$("packages");box.innerHTML="";
  if(!products.length){box.textContent="មិនទាន់មានកញ្ចប់ Robux ទេ";return;}
- products.forEach((p,i)=>{const b=document.createElement("button");b.className="package"+(i===0?" active":"");b.innerHTML="<strong>"+Number(p.robux).toLocaleString()+" Robux</strong><small>$"+Number(p.price).toFixed(2)+"</small>";b.onclick=()=>{selected=p;document.querySelectorAll(".package").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("price").textContent="$"+Number(p.price).toFixed(2);};box.appendChild(b);if(i===0){selected=p;$("price").textContent="$"+Number(p.price).toFixed(2);}});
+ products.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.className="package"+(i===0?" active":"");
+  b.innerHTML="<strong>"+Number(p.robux).toLocaleString()+" Robux</strong><small>$"+Number(p.price).toFixed(2)+"</small>";
+  b.onclick=()=>{
+   selected=p;
+   document.querySelectorAll(".package").forEach(x=>x.classList.remove("active"));
+   b.classList.add("active");
+   $("price").textContent="$"+Number(p.price).toFixed(2);
+  };
+  box.appendChild(b);
+  if(i===0){selected=p;$("price").textContent="$"+Number(p.price).toFixed(2);}
+ });
 }
-async function loadSettings(){try{const s=await api("/api/settings");if(s.telegramLink)$("telegramLink").href=s.telegramLink;if(s.heroText)$("heroText").textContent=s.heroText;$("paymentQr").src="/images/payment-qr.jpg";products=Array.isArray(s.publicPackages)?s.publicPackages:[];renderPackages();}catch(e){$("packages").textContent="មិនអាចទាញតម្លៃបានទេ";}}
-function buy(){const username=$("username").value.trim();if(!username)return alert("សូមបញ្ចូល Roblox Username");if(!selected)return alert("សូមជ្រើសរើសកញ្ចប់ Robux");currentOrder={username,robux:Number(selected.robux),amount:Number(selected.price)};$("details").innerHTML="Roblox៖ <b>"+esc(username)+"</b><br>Robux៖ <b>"+currentOrder.robux+"</b>";$("paymentTotal").textContent="$"+currentOrder.amount.toFixed(2);showPanel("payment");}
-async function confirmPayment(){if(!currentOrder)return;if(!authToken){alert("សូមចូលគណនីជាមុនសិន");showAccount();return;}try{const d=await api("/api/orders",{method:"POST",body:JSON.stringify({username:currentOrder.username,robux:currentOrder.robux})});currentOrder=d.order;showOrderReceipt(currentOrder);}catch(e){alert(e.message);}}
-function showOrderReceipt(o){$("orderReceipt").innerHTML="<b>លេខកម្មង់៖</b> "+esc(o.id)+"<br><b>ផលិតផល៖</b> Robux Send<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux<br><b>Roblox៖</b> "+esc(o.username)+"<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+"<br><b>ស្ថានភាព៖</b> <span class='orderStatus'>រង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់</span>";showPanel("orderDetail");}
-async function copyOrder(){if(!currentOrder)return;try{await navigator.clipboard.writeText("SAK STORE ORDER\nRoblox: "+currentOrder.username+"\nRobux: "+currentOrder.robux+"\nTotal: $"+Number(currentOrder.amount).toFixed(2));$("copyMessage").textContent="បានចម្លងព័ត៌មាន Order ហើយ";}catch(e){$("copyMessage").textContent="មិនអាចចម្លងបានទេ";}}
+
+async function loadSettings(){
+ try{
+  const s=await api("/api/settings");
+  if(s.telegramLink)$("telegramLink").href=s.telegramLink;
+  if(s.heroText)$("heroText").textContent=s.heroText;
+  $("paymentQr").src=s.paymentQr||"/images/payment-qr.jpg";
+  products=Array.isArray(s.publicPackages)?s.publicPackages:[];
+  renderPackages();
+ }catch(e){$("packages").textContent="មិនអាចទាញតម្លៃបានទេ";}
+}
+
+function buy(){
+ const username=$("username").value.trim();
+ if(!username)return alert("សូមបញ្ចូល Roblox Username");
+ if(!selected)return alert("សូមជ្រើសរើសកញ្ចប់ Robux");
+ currentOrder={username,robux:Number(selected.robux),amount:Number(selected.price)};
+ $("choiceDetails").innerHTML="Roblox៖ <b>"+esc(username)+"</b><br>Robux៖ <b>"+currentOrder.robux+"</b><br>តម្លៃ៖ <b>$"+currentOrder.amount.toFixed(2)+"</b>";
+ $("choiceMessage").style.display="none";
+ showPanel("paymentChoice");
+}
+
+function selectPayment(method){
+ selectedPayment=method;
+ $("khqrOption").classList.toggle("active",method==="khqr");
+ $("walletOption").classList.toggle("active",method==="wallet");
+ if(method==="wallet")loadWalletBalanceForChoice();
+}
+
+async function loadWalletBalanceForChoice(){
+ if(!authToken){
+  $("walletChoiceBalance").textContent="សូមចូលគណនីជាមុនសិន";
+  return;
+ }
+ try{
+  const d=await api("/api/wallet");
+  $("walletChoiceBalance").textContent="សមតុល្យបច្ចុប្បន្ន៖ $"+Number(d.balance).toFixed(2);
+ }catch(e){$("walletChoiceBalance").textContent=e.message;}
+}
+
+async function submitOrder(){
+ if(!currentOrder)return;
+ if(!authToken){
+  alert("សូមចូលគណនីជាមុនសិន");
+  showAccount();
+  return;
+ }
+ try{
+  const d=await api("/api/orders",{
+   method:"POST",
+   body:JSON.stringify({
+    username:currentOrder.username,
+    robux:currentOrder.robux,
+    paymentMethod:selectedPayment
+   })
+  });
+  currentOrder=d.order;
+  if(selectedPayment==="khqr"){
+   $("details").innerHTML="លេខកម្មង់៖ <b>"+esc(currentOrder.id)+"</b><br>Roblox៖ <b>"+esc(currentOrder.username)+"</b><br>Robux៖ <b>"+currentOrder.robux+"</b>";
+   $("paymentTotal").textContent="$"+Number(currentOrder.amount).toFixed(2);
+   showPanel("payment");
+  }else{
+   showOrderReceipt(currentOrder);
+  }
+ }catch(e){
+  $("choiceMessage").textContent="❌ "+e.message;
+  $("choiceMessage").style.display="block";
+ }
+}
+
+async function confirmPayment(){
+ if(!currentOrder)return;
+ try{
+  await api("/api/orders/"+encodeURIComponent(currentOrder.id)+"/paid",{method:"POST"});
+  currentOrder.status="payment_submitted";
+  showOrderReceipt(currentOrder);
+ }catch(e){alert(e.message);}
+}
+
+function showOrderReceipt(o){
+ const statusText={
+  awaiting_payment:"រង់ចាំការបង់ប្រាក់",
+  payment_submitted:"រង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់",
+  paid:"បានបង់ប្រាក់",
+  processing:"កំពុងដំណើរការ",
+  completed:"បានផ្ញើរួចរាល់!",
+  rejected:"ត្រូវបានបដិសេធ"
+ };
+ $("orderReceipt").innerHTML=
+  "<b>លេខកម្មង់៖</b> "+esc(o.id)+
+  "<br><b>ផលិតផល៖</b> Robux Send"+
+  "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
+  "<br><b>Roblox៖</b> "+esc(o.username)+
+  "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
+  "<br><b>បង់តាម៖</b> "+(o.paymentMethod==="wallet"?"Wallet":"KHQR")+
+  "<br><b>ស្ថានភាព៖</b> <span class='orderStatus'>"+esc(statusText[o.status]||o.status)+"</span>"+
+  "<p class='note'>សូមអរគុណដែលបានគាំទ្រ SAK STORE ❤️</p>";
+ showPanel("orderDetail");
+}
+
+async function copyOrder(){
+ if(!currentOrder)return;
+ const text="SAK STORE ORDER\nInvoice: "+currentOrder.id+"\nRoblox: "+currentOrder.username+"\nRobux: "+currentOrder.robux+"\nTotal: $"+Number(currentOrder.amount).toFixed(2);
+ try{
+  await navigator.clipboard.writeText(text);
+  $("copyMessage").textContent="បានចម្លងព័ត៌មាន Order ហើយ";
+ }catch(e){$("copyMessage").textContent="មិនអាចចម្លងបានទេ";}
+}
+
 function showAccount(){showPanel("accountPanel");}
-async function accountAction(action){const username=$("accountUsername").value.trim(),password=$("accountPassword").value;if(!username||!password)return accountMessage("សូមបញ្ចូល Username និង Password");try{const d=await api("/api/auth/"+action,{method:"POST",body:JSON.stringify({username,password})});authToken=d.token;localStorage.setItem("sakToken",authToken);$("accountPassword").value="";$("accountMessage").style.display="none";openWallet();}catch(e){accountMessage(e.message);}}
-function accountMessage(m){$("accountMessage").textContent="❌ "+m;$("accountMessage").style.display="block";}
+
+async function accountAction(action){
+ const username=$("accountUsername").value.trim();
+ const password=$("accountPassword").value;
+ if(!username||!password)return accountMessage("សូមបញ្ចូល Username និង Password");
+ try{
+  const d=await api("/api/auth/"+action,{
+   method:"POST",body:JSON.stringify({username,password})
+  });
+  authToken=d.token;
+  localStorage.setItem("sakToken",authToken);
+  $("accountPassword").value="";
+  $("accountMessage").style.display="none";
+  openWallet();
+ }catch(e){accountMessage(e.message);}
+}
+
+function accountMessage(m){
+ $("accountMessage").textContent="❌ "+m;
+ $("accountMessage").style.display="block";
+}
+
 function openWallet(){showPanel("walletPanel");updateWalletView();}
-function updateWalletView(){$("walletLoggedOut").classList.toggle("hidden",!!authToken);$("walletLoggedIn").classList.toggle("hidden",!authToken);if(authToken)loadWallet();}
-async function loadWallet(){try{const d=await api("/api/wallet");$("balanceAmount").textContent="$"+Number(d.balance).toFixed(2);$("accountName").textContent="គណនី៖ "+d.username;}catch(e){authToken="";localStorage.removeItem("sakToken");updateWalletView();}}
-async function logout(){try{await api("/api/auth/logout",{method:"POST"});}catch(e){}authToken="";localStorage.removeItem("sakToken");updateWalletView();alert("បានចាកចេញពីគណនី");}
-function showMoney(type){if(!authToken){showAccount();return;}currentMoneyType=type;$("moneyTitle").textContent=type==="deposit"?"💵 ស្នើសុំដាក់ប្រាក់":"💸 ស្នើសុំដកប្រាក់";$("depositQrArea").style.display=type==="deposit"?"block":"none";$("moneyMessage").style.display="none";showPanel("moneyPanel");}
-async function submitMoneyRequest(){const amount=Number($("moneyAmount").value),note=$("moneyNote").value.trim();if(!Number.isFinite(amount)||amount<=0)return moneyMessage("សូមបញ្ចូលចំនួនប្រាក់ត្រឹមត្រូវ","error");if(currentMoneyType==="deposit"&&!note)return moneyMessage("សូមបញ្ចូលលេខប្រតិបត្តិការ បន្ទាប់ពីបានបង់ប្រាក់","error");try{const d=await api("/api/wallet/"+currentMoneyType,{method:"POST",body:JSON.stringify({amount,note})});moneyMessage("បានផ្ញើសំណើរួចហើយ។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យ។ លេខសំណើ៖ "+d.requestId,"success");$("moneyAmount").value="";$("moneyNote").value="";}catch(e){moneyMessage(e.message,"error");}}
-function moneyMessage(m,type){$("moneyMessage").textContent=(type==="success"?"✅ ":"❌ ")+m;$("moneyMessage").className="message "+type;$("moneyMessage").style.display="block";}
-async function openMyOrders(){showPanel("historyPanel");if(!authToken){$("historyList").textContent="សូមចូលគណនីជាមុនសិន";return;}$("historyList").textContent="កំពុងទាញទិន្នន័យ...";try{const d=await api("/api/orders");if(!d.orders.length){$("historyList").textContent="មិនទាន់មាន Order ទេ";return;}$("historyList").innerHTML=d.orders.map(o=>"<div class='orderCard'><b>លេខកម្មង់៖</b> "+esc(o.id)+"<br><b>Roblox៖</b> "+esc(o.username)+"<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+"<br><b>ស្ថានភាព៖</b> "+esc(o.status)+"</div>").join("");}catch(e){$("historyList").textContent=e.message;}}
+
+function updateWalletView(){
+ $("walletLoggedOut").classList.toggle("hidden",!!authToken);
+ $("walletLoggedIn").classList.toggle("hidden",!authToken);
+ if(authToken)loadWallet();
+}
+
+async function loadWallet(){
+ try{
+  const d=await api("/api/wallet");
+  $("balanceAmount").textContent="$"+Number(d.balance).toFixed(2);
+  $("accountName").textContent="គណនី៖ "+d.username;
+ }catch(e){
+  authToken="";
+  localStorage.removeItem("sakToken");
+  updateWalletView();
+ }
+}
+
+async function logout(){
+ try{await api("/api/auth/logout",{method:"POST"});}catch(e){}
+ authToken="";
+ localStorage.removeItem("sakToken");
+ updateWalletView();
+ alert("បានចាកចេញពីគណនី");
+}
+
+function showMoney(type){
+ if(!authToken){showAccount();return;}
+ currentMoneyType=type;
+ $("moneyTitle").textContent=type==="deposit"?"💵 ស្នើសុំដាក់ប្រាក់":"💸 ស្នើសុំដកប្រាក់";
+ $("depositQrArea").style.display=type==="deposit"?"block":"none";
+ $("moneyMessage").style.display="none";
+ showPanel("moneyPanel");
+}
+
+async function submitMoneyRequest(){
+ const amount=Number($("moneyAmount").value);
+ const note=$("moneyNote").value.trim();
+ if(!Number.isFinite(amount)||amount<=0)return moneyMessage("សូមបញ្ចូលចំនួនប្រាក់ត្រឹមត្រូវ","error");
+ if(currentMoneyType==="deposit"&&!note)return moneyMessage("សូមបញ្ចូលលេខប្រតិបត្តិការ បន្ទាប់ពីបានបង់ប្រាក់","error");
+ try{
+  const d=await api("/api/wallet/"+currentMoneyType,{
+   method:"POST",body:JSON.stringify({amount,note})
+  });
+  moneyMessage("បានផ្ញើសំណើរួចហើយ។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យ។ លេខសំណើ៖ "+d.requestId,"success");
+  $("moneyAmount").value="";
+  $("moneyNote").value="";
+ }catch(e){moneyMessage(e.message,"error");}
+}
+
+function moneyMessage(m,type){
+ $("moneyMessage").textContent=(type==="success"?"✅ ":"❌ ")+m;
+ $("moneyMessage").className="message "+type;
+ $("moneyMessage").style.display="block";
+}
+
+async function openMyOrders(){
+ showPanel("historyPanel");
+ if(!authToken){$("historyList").textContent="សូមចូលគណនីជាមុនសិន";return;}
+ $("historyList").textContent="កំពុងទាញទិន្នន័យ...";
+ try{
+  const d=await api("/api/orders");
+  if(!d.orders.length){$("historyList").textContent="មិនទាន់មាន Order ទេ";return;}
+  $("historyList").innerHTML=d.orders.map(o=>
+   "<div class='orderCard'><b>លេខកម្មង់៖</b> "+esc(o.id)+
+   "<br><b>Roblox៖</b> "+esc(o.username)+
+   "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
+   "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
+   "<br><b>បង់តាម៖</b> "+esc(o.payment_method)+
+   "<br><b>ស្ថានភាព៖</b> "+esc(o.status)+"</div>"
+  ).join("");
+ }catch(e){$("historyList").textContent=e.message;}
+}
+
 function showReseller(){showPanel("resellerForm");}
-$("applyForm").addEventListener("submit",async e=>{e.preventDefault();$("submitBtn").disabled=true;try{const d=await api("/api/reseller/apply",{method:"POST",body:JSON.stringify({name:$("resellerName").value.trim(),telegram:$("resellerTelegram").value.trim(),contact:$("resellerContact").value.trim()})});$("applySuccess").textContent=d.message;$("applySuccess").style.display="block";$("applyForm").reset();}catch(err){$("applyError").textContent=err.message;$("applyError").style.display="block";}finally{$("submitBtn").disabled=false;}});
-async function loadStock(){try{const d=await api("/api/stock");const s=d.robux;$("status").textContent=s.online?"🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux":"🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux";}catch(e){$("status").textContent="🔴 មិនអាចទាញស្តុកបានទេ";}}
-loadSettings();loadStock();updateWalletView();setInterval(loadStock,30000);
+
+$("applyForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ $("submitBtn").disabled=true;
+ try{
+  const d=await api("/api/reseller/apply",{
+   method:"POST",
+   body:JSON.stringify({
+    name:$("resellerName").value.trim(),
+    telegram:$("resellerTelegram").value.trim(),
+    contact:$("resellerContact").value.trim()
+   })
+  });
+  $("applySuccess").textContent=d.message;
+  $("applySuccess").style.display="block";
+  $("applyForm").reset();
+ }catch(err){
+  $("applyError").textContent=err.message;
+  $("applyError").style.display="block";
+ }finally{$("submitBtn").disabled=false;}
+});
+
+async function loadStock(){
+ try{
+  const d=await api("/api/stock");
+  const s=d.robux||{};
+  $("status").textContent=s.online
+   ?"🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux"
+   :"🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock||0).toLocaleString()+" Robux";
+ }catch(e){$("status").textContent="🔴 មិនអាចទាញស្តុកបានទេ";}
+}
+
+loadSettings();
+loadStock();
+updateWalletView();
+setInterval(loadStock,30000);
 </script>
 </body>
 </html>
