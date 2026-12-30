@@ -298,7 +298,8 @@ async function loadSettings(){
   }
   if(settings.telegramLink)document.getElementById("telegramLink").href=settings.telegramLink;
   if(settings.heroText)document.getElementById("heroText").textContent=settings.heroText;
-  if(settings.paymentQr)document.getElementById("paymentQr").src=settings.paymentQr;
+document.getElementById("paymentQr").src="/images/payment-qr.jpg";
+document.getElementById("paymentQr").style.display="block";
 
   if(Array.isArray(settings.publicPackages)){
    products=settings.publicPackages.filter(p=>
