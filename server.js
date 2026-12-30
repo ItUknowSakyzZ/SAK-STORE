@@ -1,11 +1,19 @@
 
-const path = require("path");
+const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
 const { Pool } = require("pg");
 
-app.use("/images", express.static(path.join(__dirname, "images")));
+const app = express();
+
+// Middleware
 app.use(express.json({ limit: "1mb" }));
+
+// Serve static images from images folder
+app.use(
+  "/images",
+  express.static(path.join(__dirname, "images"))
+);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -15,11 +23,13 @@ const pool = new Pool({
 const API_KEY = process.env.BUYSELLROBUX_API_KEY;
 const API_URL = "https://buysellrobux.com/api/v1/robux";
 
+// Default website settings
 const DEFAULT_SETTINGS = {
   siteName: "SAK STORE",
   telegramLink: "https://t.me/ItUknowSakyzZ",
   heroText: "Robux Top Up",
-  paymentQr: "/payment-qr.png",
+  paymentQr: "/images/payment-qr.jpg",
+
   publicPackages: [
     { robux: 50, price: 0.45 },
     { robux: 100, price: 0.85 },
@@ -29,6 +39,7 @@ const DEFAULT_SETTINGS = {
     { robux: 500, price: 4.25 },
     { robux: 1000, price: 8.25 }
   ],
+
   resellerPrices: [
     { robux: 50, price: 0.37 },
     { robux: 100, price: 0.75 },
@@ -62,12 +73,18 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "admin.html"));
 });
 
-// Public settings: never send reseller prices here
+// Public settings
 app.get("/api/settings", async (req, res) => {
   try {
     const result = await pool.query(
       "SELECT settings FROM site_settings WHERE id = 1"
     );
+
+    if (!result.rows.length) {
+      return res.status(500).json({
+        error: "Settings not found"
+      });
+    }
 
     const settings = result.rows[0].settings;
 
@@ -80,7 +97,9 @@ app.get("/api/settings", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Cannot load settings" });
+    res.status(500).json({
+      error: "Cannot load settings"
+    });
   }
 });
 
@@ -107,6 +126,7 @@ app.get("/api/stock", async (req, res) => {
 
     res.json(await response.json());
   } catch (error) {
+    console.error(error);
     res.status(502).json({
       error: "មិនអាចទាញ Stock បានទេ"
     });
@@ -165,7 +185,6 @@ app.post("/api/reseller/apply", async (req, res) => {
       ok: true,
       message: "បានផ្ញើពាក្យស្នើសុំរួចរាល់!"
     });
-
   } catch (error) {
     if (error.code === "23505") {
       return res.status(409).json({
@@ -254,7 +273,6 @@ app.patch("/api/admin/resellers/:id", async (req, res) => {
       ok: true,
       reseller: result.rows[0]
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({
@@ -263,7 +281,7 @@ app.patch("/api/admin/resellers/:id", async (req, res) => {
   }
 });
 
-// Owner: get all website settings
+// Owner: get all settings
 app.get("/api/admin/settings", async (req, res) => {
   if (!isAdmin(req)) {
     return res.status(401).json({
@@ -285,7 +303,7 @@ app.get("/api/admin/settings", async (req, res) => {
   }
 });
 
-// Owner: update website settings
+// Owner: update settings
 app.patch("/api/admin/settings", async (req, res) => {
   if (!isAdmin(req)) {
     return res.status(401).json({
@@ -306,6 +324,12 @@ app.patch("/api/admin/settings", async (req, res) => {
     const result = await pool.query(
       "SELECT settings FROM site_settings WHERE id = 1"
     );
+
+    if (!result.rows.length) {
+      return res.status(500).json({
+        error: "Settings not found"
+      });
+    }
 
     const settings = result.rows[0].settings;
 
@@ -359,7 +383,6 @@ app.patch("/api/admin/settings", async (req, res) => {
       message: "រក្សាទុកការកំណត់បានជោគជ័យ!",
       settings
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({
