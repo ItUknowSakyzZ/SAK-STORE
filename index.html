@@ -5,33 +5,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SAK STORE</title>
-
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#090e1b;--header:#111a2d;--panel:#121c30;
-  --input:#0b1425;--text:white;--muted:#aab8ce;
-  --border:#283852;--accent:#ed414b;
+--bg:#090e1b;--header:#111a2d;--panel:#121c30;
+--input:#0b1425;--text:#fff;--muted:#aab8ce;
+--border:#283852;--accent:#ed414b
 }
 body.light{
-  --bg:#f2f4f8;--header:#fff;--panel:#fff;
-  --input:#f5f6fa;--text:#172033;--muted:#64748b;
-  --border:#d6dce7;--accent:#dc3545;
+--bg:#f2f4f8;--header:#fff;--panel:#fff;
+--input:#f5f6fa;--text:#172033;--muted:#64748b;
+--border:#d6dce7;--accent:#dc3545
 }
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{background:var(--header);padding:15px 4%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
-.logo{font-size:22px;font-weight:bold;color:#ff4545}
+header{background:var(--header);padding:14px 3%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:bold;color:#ff4545}
 .logo span{color:var(--text)}
 .nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .nav a,.nav button{color:white;text-decoration:none;padding:10px 11px;border:0;border-radius:9px;font-size:12px;font-weight:bold;cursor:pointer}
 .telegram{background:#168b59}
+.ordersBtn{background:#7548bd}
 .reseller{background:#ed414b}
 .owner{background:linear-gradient(135deg,#d99b19,#ffca45);color:#111!important}
 .theme{background:#53627a}
 .walletBtn{background:#1769aa}
-.container{max-width:850px;margin:25px auto;padding:15px}
-.hero{background:linear-gradient(135deg,#182b4b,#111827);border:1px solid #30415e;border-radius:18px;padding:25px;text-align:center;color:white}
-.hero h1{font-size:28px;margin:10px 0}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.hero{background:linear-gradient(135deg,#182b4b,#111827);border:1px solid #30415e;border-radius:18px;padding:28px;text-align:center;color:white}
+.hero h1{font-size:29px;margin:12px 0}
 .hero p{color:#b9c5d9}
 .status{display:inline-block;background:#123d2c;color:#61f3a8;padding:8px 15px;border-radius:20px;font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:18px}
@@ -39,46 +39,53 @@ h2{font-size:19px;margin-top:0}
 label{display:block;margin:14px 0 8px;color:var(--muted)}
 input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:16px;outline:none}
 .packages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-.package{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:17px 8px;cursor:pointer;text-align:center}
-.package strong{display:block;font-size:18px}
+.package{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:18px 8px;cursor:pointer;text-align:center}
+.package strong{display:block;font-size:19px}
 .package small{color:var(--muted);display:block;margin-top:7px}
 .package.active{border:2px solid #ff4b4b;background:#38202b;color:white}
-.total{display:flex;justify-content:space-between;background:var(--input);padding:16px;border-radius:10px;margin-top:20px}
-.total strong{color:#ff6464;font-size:21px}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--input);padding:17px;border-radius:10px;margin-top:20px}
+.total strong{color:#ff6464;font-size:23px}
 .buy,.submit{width:100%;border:0;border-radius:11px;padding:15px;background:var(--accent);color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:16px}
 .secondary{background:#1769aa}
 .green{background:#168b59}
-#payment,#resellerForm,#walletPanel,#accountPanel,#historyPanel,#moneyPanel{display:none}
-.qr{display:block;width:100%;max-width:290px;margin:18px auto;background:white;padding:10px;border-radius:12px}
-.note{color:var(--muted);font-size:13px;line-height:1.7}
+#payment,#resellerForm,#walletPanel,#accountPanel,#historyPanel,#moneyPanel,#orderDetail{display:none}
+.qr{display:block;width:100%;max-width:390px;margin:20px auto;background:white;padding:14px;border-radius:15px;box-shadow:0 5px 25px #0003}
+.qrTitle{text-align:center;font-size:22px;font-weight:bold;margin:18px 0 5px}
+.note{color:var(--muted);font-size:13px;line-height:1.8}
 footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 .message{margin-top:15px;padding:13px;border-radius:10px;display:none;line-height:1.6}
 .success{background:#123d2c;color:#75f5b0}
 .error{background:#48202a;color:#ff9b9b}
-.balance{font-size:30px;color:#28b879;font-weight:bold;text-align:center;padding:15px}
+.balance{font-size:32px;color:#28b879;font-weight:bold;text-align:center;padding:15px}
 .rowButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hidden{display:none!important}
+.orderCard{border:1px solid var(--border);background:var(--input);padding:16px;border-radius:12px;margin:12px 0;line-height:1.9}
+.orderStatus{display:inline-block;padding:6px 12px;border-radius:20px;background:#59421b;color:#ffd36a;font-size:12px;font-weight:bold}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.steps span{padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:12px}
+.steps .active{background:#123d2c;color:#75f5b0;border-color:#168b59}
 @media(max-width:520px){
- .packages{grid-template-columns:repeat(2,1fr)}
- .hero h1{font-size:23px}
- header{padding:12px 3%}
- .logo{font-size:19px}
- .nav{gap:5px}
- .nav a,.nav button{padding:9px 8px;font-size:10px}
+.packages{grid-template-columns:repeat(2,1fr)}
+.hero h1{font-size:23px}
+header{padding:12px 3%}
+.logo{font-size:19px}
+.nav{gap:5px}
+.nav a,.nav button{padding:9px 8px;font-size:10px}
+.qr{max-width:100%}
 }
 </style>
 </head>
-
 <body>
 
 <header>
   <div class="logo" id="logo">SAK <span>STORE</span></div>
   <div class="nav">
     <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">TELEGRAM</a>
+    <button class="ordersBtn" onclick="openMyOrders()">📦 ការកម្មង់របស់ខ្ញុំ</button>
     <button class="theme" onclick="toggleTheme()">🌙 / ☀️</button>
     <button class="walletBtn" onclick="openWallet()">💰 សមតុល្យ</button>
     <a class="owner" href="/admin">👑 ម្ចាស់ហាង</a>
-    <button class="reseller" onclick="showReseller()">អ្នកលក់បន្ត</button>
+    <button class="reseller" onclick="showReseller()">RESELLER</button>
   </div>
 </header>
 
@@ -90,11 +97,10 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
 </section>
 
-<!-- បញ្ជាទិញ -->
-<section class="panel">
+<section class="panel" id="shopPanel">
   <h2>🛒 បញ្ជាទិញ Robux</h2>
   <label>ឈ្មោះគណនី Roblox</label>
-  <input id="username" placeholder="បញ្ចូល Roblox Username">
+  <input id="username" maxlength="40" placeholder="បញ្ចូល Roblox Username">
 
   <label>ជ្រើសរើសចំនួន Robux</label>
   <div class="packages" id="packages"></div>
@@ -103,47 +109,65 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
     <span>តម្លៃសរុប</span>
     <strong id="price">$0.00</strong>
   </div>
-
   <button class="buy" onclick="buy()">ទិញឥឡូវនេះ</button>
 </section>
 
-<!-- ការទូទាត់ -->
 <section class="panel" id="payment">
-  <h2>💳 ការទូទាត់ប្រាក់</h2>
+  <h2>💳 បង់ប្រាក់តាម QR</h2>
   <p id="details"></p>
 
   <div class="total">
-    <span>សរុបអស់</span>
+    <span>ចំនួនត្រូវបង់</span>
     <strong id="paymentTotal">$0.00</strong>
   </div>
 
+  <div class="qrTitle">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
   <img class="qr" id="paymentQr"
-       src="/payment-qr.jpg"
-       alt="SAK STORE QR"
+       src="/images/payment-qr.jpg"
+       alt="SAK STORE Payment QR"
        onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
 
-  <p id="qrerror" class="note" style="display:none;color:#ff8888">
+  <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">
     រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។
   </p>
 
   <p class="note">
-    ១. សូមស្កេន QR ដើម្បីបង់ប្រាក់។<br>
-    ២. រក្សាទុកវិក្កយបត្រទូទាត់។<br>
-    ៣. ចុចប៊ូតុងខាងក្រោម ដើម្បីផ្ញើ Order ទៅម្ចាស់ហាង។
+    ១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>
+    ២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>
+    ៣. ចុចប៊ូតុងបញ្ជាក់ការបង់ប្រាក់។<br>
+    ៤. ម្ចាស់ហាងនឹងពិនិត្យ និងអនុម័តការបង់ប្រាក់។
   </p>
 
-  <button class="buy green" onclick="sendOrderToOwner()">📩 ផ្ញើ Order ទៅ Owner</button>
+  <button class="buy green" onclick="confirmPayment()">✅ ខ្ញុំបានបង់ប្រាក់ហើយ</button>
+  <button class="buy secondary" onclick="copyOrder()">📋 ចម្លងព័ត៌មាន Order</button>
   <p id="copyMessage" class="note"></p>
 </section>
 
-<!-- សមតុល្យ -->
+<section class="panel" id="orderDetail">
+  <h2>🧾 ព័ត៌មានកម្មង់របស់អ្នក</h2>
+  <div class="steps">
+    <span class="active">បញ្ជាទិញ</span>
+    <span id="stepPaid">រង់ចាំពិនិត្យប្រាក់</span>
+    <span id="stepSent">កំពុងផ្ញើ</span>
+    <span id="stepDone">រួចរាល់</span>
+  </div>
+  <div id="orderReceipt" class="orderCard"></div>
+  <button class="buy secondary" onclick="openMyOrders()">មើលការកម្មង់របស់ខ្ញុំ</button>
+  <button class="buy" onclick="goHome()">ទំព័រដើម</button>
+</section>
+
+<section class="panel" id="historyPanel">
+  <h2>📦 ការកម្មង់របស់ខ្ញុំ</h2>
+  <div id="historyList" class="note">កំពុងទាញប្រវត្តិ...</div>
+  <button class="buy secondary" onclick="goHome()">ត្រឡប់ទៅទំព័រដើម</button>
+</section>
+
 <section class="panel" id="walletPanel">
   <h2>💰 សមតុល្យរបស់ខ្ញុំ</h2>
   <div id="walletLoggedOut">
     <p class="note">សូមចូលគណនី ដើម្បីមើលសមតុល្យ និងប្រវត្តិការបញ្ជាទិញ។</p>
     <button class="buy secondary" onclick="showAccount()">ចូលគណនី / បង្កើតគណនី</button>
   </div>
-
   <div id="walletLoggedIn" class="hidden">
     <p id="accountName" style="text-align:center"></p>
     <div class="balance" id="balanceAmount">$0.00</div>
@@ -151,27 +175,25 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
       <button class="buy green" onclick="showMoney('deposit')">ដាក់ប្រាក់</button>
       <button class="buy" onclick="showMoney('withdraw')">ដកប្រាក់</button>
     </div>
-    <button class="buy secondary" onclick="loadHistory()">📋 ប្រវត្តិ Order</button>
+    <button class="buy secondary" onclick="openMyOrders()">📦 ការកម្មង់របស់ខ្ញុំ</button>
     <button class="buy" onclick="logout()">ចាកចេញពីគណនី</button>
   </div>
 </section>
 
-<!-- ចូលគណនី -->
 <section class="panel" id="accountPanel">
   <h2>🔐 គណនីអតិថិជន</h2>
   <label>ឈ្មោះគណនី</label>
-  <input id="accountUsername" maxlength="40" placeholder="បង្កើតឈ្មោះគណនី">
+  <input id="accountUsername" maxlength="40" placeholder="បញ្ចូលឈ្មោះគណនី">
   <label>លេខសម្ងាត់</label>
   <input id="accountPassword" type="password" placeholder="បញ្ចូលលេខសម្ងាត់">
   <div class="rowButtons">
     <button class="buy secondary" onclick="accountAction('login')">ចូលគណនី</button>
-    <button class="buy green" onclick="accountAction('register')">បង្កើតគណនី</button>
+    <button class="buy green" onclick="accountAction('register')">បង្កើតគណនីថ្មី</button>
   </div>
   <p class="note">សូមរក្សាលេខសម្ងាត់របស់អ្នកឲ្យមានសុវត្ថិភាព។</p>
   <div id="accountMessage" class="message error"></div>
 </section>
 
-<!-- ដាក់ប្រាក់ / ដកប្រាក់ -->
 <section class="panel" id="moneyPanel">
   <h2 id="moneyTitle">ស្នើសុំដាក់ប្រាក់</h2>
   <p class="note">សូមបញ្ចូលចំនួនប្រាក់ជាដុល្លារ USD។ សំណើនឹងផ្ញើទៅម្ចាស់ហាងដើម្បីពិនិត្យ។</p>
@@ -183,16 +205,9 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <div id="moneyMessage" class="message"></div>
 </section>
 
-<!-- ប្រវត្តិ -->
-<section class="panel" id="historyPanel">
-  <h2>📋 ប្រវត្តិ Order របស់ខ្ញុំ</h2>
-  <div id="historyList" class="note">មិនទាន់មានប្រវត្តិទេ។</div>
-</section>
-
-<!-- Reseller -->
 <section class="panel" id="resellerForm">
-  <h2>🤝 ស្នើសុំធ្វើអ្នកលក់បន្ត</h2>
-  <p class="note">សូមបំពេញព័ត៌មានខាងក្រោម។</p>
+  <h2>🤝 RESELLER</h2>
+  <p class="note">សូមបំពេញព័ត៌មានដើម្បីស្នើសុំធ្វើអ្នកលក់បន្ត។</p>
   <form id="applyForm">
     <label>ឈ្មោះរបស់អ្នក</label>
     <input id="resellerName" maxlength="80" required placeholder="បញ្ចូលឈ្មោះ">
@@ -211,396 +226,359 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 <footer>© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
 
 <script>
-let products = [];
-let selected = null;
-let currentMoneyType = "deposit";
-let authToken = localStorage.getItem("sakToken") || "";
+let products=[];
+let selected=null;
+let currentMoneyType="deposit";
+let authToken=localStorage.getItem("sakToken")||"";
+let currentOrder=null;
+let telegramDefault="https://t.me/ItUknowSakyzZ";
 
-const telegramDefault = "https://t.me/ItUknowSakyzZ";
-
-function escapeHTML(text) {
-  return String(text ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
+function escapeHTML(text){
+ return String(text??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
 
-// ប្ដូរពណ៌ Website
-function toggleTheme() {
-  document.body.classList.toggle("light");
-  localStorage.setItem(
-    "sakTheme",
-    document.body.classList.contains("light") ? "light" : "dark"
-  );
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");
+}
+if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
+
+const panels=["payment","orderDetail","historyPanel","walletPanel","accountPanel","moneyPanel","resellerForm"];
+function hidePanels(){
+ panels.forEach(id=>document.getElementById(id).style.display="none");
+}
+function goHome(){
+ hidePanels();
+ document.getElementById("shopPanel").scrollIntoView({behavior:"smooth"});
 }
 
-if (localStorage.getItem("sakTheme") === "light") {
-  document.body.classList.add("light");
-}
-
-function hidePanels() {
-  ["payment","walletPanel","accountPanel","historyPanel","moneyPanel","resellerForm"]
-    .forEach(id => document.getElementById(id).style.display = "none");
-}
-
-function renderPackages() {
-  const box = document.getElementById("packages");
-  box.innerHTML = "";
-
-  if (!products.length) {
-    box.textContent = "មិនទាន់មានកញ្ចប់ Robux ទេ។";
-    selected = null;
-    document.getElementById("price").textContent = "$0.00";
-    return;
+function renderPackages(){
+ const box=document.getElementById("packages");
+ box.innerHTML="";
+ if(!products.length){
+  box.textContent="មិនទាន់មានកញ្ចប់ Robux ទេ។";
+  selected=null;
+  document.getElementById("price").textContent="$0.00";
+  return;
+ }
+ products.forEach((p,index)=>{
+  const button=document.createElement("button");
+  button.className="package";
+  const name=document.createElement("strong");
+  name.textContent=Number(p.robux).toLocaleString()+" Robux";
+  const price=document.createElement("small");
+  price.textContent="$"+Number(p.price).toFixed(2);
+  button.append(name,price);
+  button.onclick=()=>{
+   selected=p;
+   document.querySelectorAll(".package").forEach(el=>el.classList.remove("active"));
+   button.classList.add("active");
+   document.getElementById("price").textContent="$"+Number(p.price).toFixed(2);
+  };
+  box.appendChild(button);
+  if(index===0){
+   selected=p;
+   button.classList.add("active");
+   document.getElementById("price").textContent="$"+Number(p.price).toFixed(2);
   }
+ });
+}
 
-  products.forEach((p,index) => {
-    const button = document.createElement("button");
-    button.className = "package";
+async function loadSettings(){
+ try{
+  const response=await fetch("/api/settings");
+  if(!response.ok)throw new Error("Settings error");
+  const settings=await response.json();
 
-    const name = document.createElement("strong");
-    name.textContent = Number(p.robux).toLocaleString() + " Robux";
+  if(settings.siteName){
+   document.title=settings.siteName;
+   document.getElementById("logo").textContent=settings.siteName;
+  }
+  if(settings.telegramLink)document.getElementById("telegramLink").href=settings.telegramLink;
+  if(settings.heroText)document.getElementById("heroText").textContent=settings.heroText;
+  if(settings.paymentQr)document.getElementById("paymentQr").src=settings.paymentQr;
 
-    const price = document.createElement("small");
-    price.textContent = "$" + Number(p.price).toFixed(2);
+  if(Array.isArray(settings.publicPackages)){
+   products=settings.publicPackages.filter(p=>
+    Number.isInteger(Number(p.robux))&&Number(p.robux)>0&&
+    Number.isFinite(Number(p.price))&&Number(p.price)>0
+   );
+   renderPackages();
+  }
+ }catch(error){
+  console.error(error);
+  document.getElementById("packages").textContent="មិនអាចទាញតម្លៃបានទេ។";
+ }
+}
 
-    button.append(name,price);
+function buy(){
+ const username=document.getElementById("username").value.trim();
+ if(!username){alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");return;}
+ if(!selected){alert("សូមជ្រើសរើសកញ្ចប់ Robux!");return;}
 
-    button.onclick = () => {
-      selected = p;
-      document.querySelectorAll(".package").forEach(el => el.classList.remove("active"));
-      button.classList.add("active");
-      document.getElementById("price").textContent = "$" + Number(p.price).toFixed(2);
-    };
+ currentOrder={
+  username,
+  robux:Number(selected.robux),
+  amount:Number(selected.price),
+  status:"pending_payment"
+ };
 
-    box.appendChild(button);
+ document.getElementById("details").innerHTML=
+  "ឈ្មោះ Roblox៖ <b>"+escapeHTML(username)+"</b><br>"+
+  "ចំនួន Robux៖ <b>"+Number(selected.robux).toLocaleString()+"</b>";
 
-    if (index === 0) {
-      selected = p;
-      button.classList.add("active");
-      document.getElementById("price").textContent = "$" + Number(p.price).toFixed(2);
-    }
+ document.getElementById("paymentTotal").textContent="$"+Number(selected.price).toFixed(2);
+ hidePanels();
+ document.getElementById("payment").style.display="block";
+ document.getElementById("payment").scrollIntoView({behavior:"smooth"});
+}
+
+function orderText(){
+ if(!currentOrder)return "";
+ return "SAK STORE ORDER\n"+
+ "Roblox Username: "+currentOrder.username+"\n"+
+ "Robux: "+currentOrder.robux+"\n"+
+ "Total: $"+currentOrder.amount.toFixed(2);
+}
+
+async function copyOrder(){
+ if(!currentOrder)return;
+ try{
+  await navigator.clipboard.writeText(orderText());
+  document.getElementById("copyMessage").textContent="✅ បានចម្លងព័ត៌មានកម្មង់ហើយ។";
+ }catch(e){
+  document.getElementById("copyMessage").textContent="មិនអាចចម្លងបានទេ។";
+ }
+}
+
+async function confirmPayment(){
+ if(!currentOrder)return;
+ if(!authToken){
+  alert("សូមចូលគណនី ឬបង្កើតគណនី ដើម្បីរក្សាទុកប្រវត្តិ Order។");
+  openWallet();
+  showAccount();
+  return;
+ }
+
+ // ផ្ញើ Order ទៅ Server។ ត្រូវបង្កើត API នេះក្នុង server.js។
+ try{
+  const response=await fetch("/api/orders",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+authToken
+   },
+   body:JSON.stringify({
+    username:currentOrder.username,
+    robux:currentOrder.robux
+   })
   });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"មិនអាចបង្កើត Order បានទេ។");
+
+  currentOrder.id=data.order?.id||data.id||"";
+  currentOrder.status=data.order?.status||"pending_payment";
+  showOrderReceipt(currentOrder);
+ }catch(error){
+  alert("មិនទាន់អាចរក្សាទុក Order បានទេ។ Server ត្រូវការបន្ថែម API /api/orders។");
+  console.error(error);
+ }
 }
 
-// ទាញការកំណត់ពី Owner
-async function loadSettings() {
-  try {
-    const response = await fetch("/api/settings");
-    if (!response.ok) throw new Error("Settings error");
-
-    const settings = await response.json();
-
-    if (settings.siteName) {
-      document.title = settings.siteName;
-      document.getElementById("logo").textContent = settings.siteName;
-    }
-
-    if (settings.telegramLink) {
-      document.getElementById("telegramLink").href = settings.telegramLink;
-    }
-
-    if (settings.heroText) {
-      document.getElementById("heroText").textContent = settings.heroText;
-    }
-
-    if (settings.paymentQr) {
-      document.getElementById("paymentQr").src = settings.paymentQr;
-    }
-
-    if (Array.isArray(settings.publicPackages)) {
-      products = settings.publicPackages.filter(p =>
-        Number.isInteger(Number(p.robux)) &&
-        Number(p.robux) > 0 &&
-        Number.isFinite(Number(p.price)) &&
-        Number(p.price) > 0
-      );
-      renderPackages();
-    }
-  } catch (error) {
-    console.error(error);
-    document.getElementById("packages").textContent = "មិនអាចទាញតម្លៃបានទេ។";
-  }
+function showOrderReceipt(order){
+ hidePanels();
+ document.getElementById("orderDetail").style.display="block";
+ document.getElementById("orderReceipt").innerHTML=
+  "<b>លេខកម្មង់៖</b> "+escapeHTML(order.id||"កំពុងរង់ចាំ Server")+"<br>"+
+  "<b>ផលិតផល៖</b> Robux Send<br>"+
+  "<b>កញ្ចប់៖</b> "+escapeHTML(order.robux)+" Robux<br>"+
+  "<b>គណនី៖</b> "+escapeHTML(order.username)+"<br>"+
+  "<b>តម្លៃ៖</b> $"+Number(order.amount).toFixed(2)+"<br>"+
+  "<b>ស្ថានភាព៖</b> <span class='orderStatus'>រង់ចាំពិនិត្យការបង់ប្រាក់</span>";
+ document.getElementById("orderDetail").scrollIntoView({behavior:"smooth"});
 }
 
-// បញ្ជាទិញ
-function buy() {
-  const username = document.getElementById("username").value.trim();
-
-  if (!username) {
-    alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");
-    return;
-  }
-
-  if (!selected) {
-    alert("សូមជ្រើសរើសកញ្ចប់ Robux!");
-    return;
-  }
-
-  document.getElementById("details").innerHTML =
-    "ឈ្មោះ Roblox: <b>" + escapeHTML(username) + "</b><br>" +
-    "ចំនួន Robux: <b>" + Number(selected.robux).toLocaleString() + "</b>";
-
-  document.getElementById("paymentTotal").textContent =
-    "$" + Number(selected.price).toFixed(2);
-
-  hidePanels();
-  document.getElementById("payment").style.display = "block";
-  document.getElementById("payment").scrollIntoView({behavior:"smooth"});
+function openMyOrders(){
+ hidePanels();
+ document.getElementById("historyPanel").style.display="block";
+ loadHistory();
+ document.getElementById("historyPanel").scrollIntoView({behavior:"smooth"});
 }
 
-// Copy Order ហើយបើក Telegram
-async function sendOrderToOwner() {
-  const username = document.getElementById("username").value.trim();
-  if (!username || !selected) return;
+async function loadHistory(){
+ const box=document.getElementById("historyList");
+ if(!authToken){
+  box.innerHTML="សូមចូលគណនីជាមុនសិន ដើម្បីមើលប្រវត្តិ Order។";
+  return;
+ }
+ box.textContent="កំពុងទាញប្រវត្តិ...";
+ try{
+  const response=await fetch("/api/orders",{
+   headers:{"Authorization":"Bearer "+authToken}
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"មិនអាចទាញប្រវត្តិបាន");
+  const orders=data.orders||[];
+  if(!orders.length){box.textContent="មិនទាន់មានប្រវត្តិ Order ទេ។";return;}
 
-  const order =
-    "🛒 SAK STORE ORDER\n" +
-    "Roblox Username: " + username + "\n" +
-    "Robux: " + Number(selected.robux).toLocaleString() + "\n" +
-    "សរុបអស់: $" + Number(selected.price).toFixed(2);
-
-  try {
-    await navigator.clipboard.writeText(order);
-    document.getElementById("copyMessage").textContent =
-      "✅ បាន Copy Order ហើយ! សូម Paste ក្នុង Telegram រួចចុចផ្ញើ។";
-    window.open(document.getElementById("telegramLink").href || telegramDefault,"_blank");
-  } catch (error) {
-    document.getElementById("copyMessage").textContent =
-      "មិនអាច Copy បានទេ។ សូមអនុញ្ញាត Clipboard ក្នុង Browser។";
-  }
+  box.innerHTML=orders.map(order=>
+   "<div class='orderCard'>"+
+   "<b>លេខកម្មង់៖</b> "+escapeHTML(order.id)+"<br>"+
+   "<b>ផលិតផល៖</b> Robux Send<br>"+
+   "<b>កញ្ចប់៖</b> "+escapeHTML(order.robux)+" Robux<br>"+
+   "<b>គណនី៖</b> "+escapeHTML(order.username||"")+"<br>"+
+   "<b>តម្លៃ៖</b> $"+Number(order.amount).toFixed(2)+"<br>"+
+   "<b>ស្ថានភាព៖</b> <span class='orderStatus'>"+escapeHTML(order.status)+"</span>"+
+   "</div>"
+  ).join("");
+ }catch(error){
+  box.textContent="មិនទាន់អាចទាញប្រវត្តិបានទេ។ សូមពិនិត្យ Server។";
+ }
 }
 
-// សមតុល្យ
-function openWallet() {
-  hidePanels();
-  document.getElementById("walletPanel").style.display = "block";
-  document.getElementById("walletPanel").scrollIntoView({behavior:"smooth"});
-  updateWalletView();
+function openWallet(){
+ hidePanels();
+ document.getElementById("walletPanel").style.display="block";
+ document.getElementById("walletPanel").scrollIntoView({behavior:"smooth"});
+ updateWalletView();
+}
+function showAccount(){
+ document.getElementById("accountPanel").style.display="block";
+ document.getElementById("accountPanel").scrollIntoView({behavior:"smooth"});
+}
+function updateWalletView(){
+ document.getElementById("walletLoggedOut").classList.toggle("hidden",!!authToken);
+ document.getElementById("walletLoggedIn").classList.toggle("hidden",!authToken);
+ if(authToken)loadWallet();
 }
 
-function showAccount() {
-  document.getElementById("accountPanel").style.display = "block";
-  document.getElementById("accountPanel").scrollIntoView({behavior:"smooth"});
+async function accountAction(action){
+ const username=document.getElementById("accountUsername").value.trim();
+ const password=document.getElementById("accountPassword").value;
+ if(!username||!password){showAccountMessage("សូមបញ្ចូលឈ្មោះគណនី និងលេខសម្ងាត់។");return;}
+ try{
+  const response=await fetch("/api/auth/"+action,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({username,password})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"មានបញ្ហាក្នុងការចូលគណនី");
+  authToken=data.token;
+  if(!authToken)throw new Error("Server មិនទាន់ផ្ញើ Token មកទេ។");
+  localStorage.setItem("sakToken",authToken);
+  document.getElementById("accountPassword").value="";
+  document.getElementById("accountPanel").style.display="none";
+  openWallet();
+ }catch(error){showAccountMessage(error.message);}
+}
+function showAccountMessage(message){
+ const box=document.getElementById("accountMessage");
+ box.textContent="❌ "+message;
+ box.style.display="block";
+}
+async function loadWallet(){
+ try{
+  const response=await fetch("/api/wallet",{
+   headers:{"Authorization":"Bearer "+authToken}
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error();
+  document.getElementById("balanceAmount").textContent="$"+Number(data.balance||0).toFixed(2);
+  document.getElementById("accountName").textContent="គណនី៖ "+(data.username||"");
+ }catch(error){
+  document.getElementById("balanceAmount").textContent="មិនអាចទាញបាន";
+ }
+}
+function logout(){
+ authToken="";
+ localStorage.removeItem("sakToken");
+ updateWalletView();
+ alert("បានចាកចេញពីគណនីហើយ។");
 }
 
-function updateWalletView() {
-  document.getElementById("walletLoggedOut").classList.toggle("hidden",!!authToken);
-  document.getElementById("walletLoggedIn").classList.toggle("hidden",!authToken);
-  if (authToken) loadWallet();
+function showMoney(type){
+ currentMoneyType=type;
+ hidePanels();
+ document.getElementById("moneyTitle").textContent=type==="deposit"?"ស្នើសុំដាក់ប្រាក់":"ស្នើសុំដកប្រាក់";
+ document.getElementById("moneyPanel").style.display="block";
+}
+async function submitMoneyRequest(){
+ const amount=Number(document.getElementById("moneyAmount").value);
+ const note=document.getElementById("moneyNote").value.trim();
+ const message=document.getElementById("moneyMessage");
+ if(!authToken){message.textContent="សូមចូលគណនីជាមុនសិន។";message.className="message error";message.style.display="block";return;}
+ if(!Number.isFinite(amount)||amount<=0){message.textContent="សូមបញ្ចូលចំនួនប្រាក់ឲ្យត្រឹមត្រូវ។";message.className="message error";message.style.display="block";return;}
+ try{
+  const response=await fetch("/api/wallet/"+currentMoneyType,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+authToken},
+   body:JSON.stringify({amount,note})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"មិនអាចផ្ញើសំណើបាន");
+  message.textContent="✅ "+(data.message||"បានផ្ញើសំណើទៅម្ចាស់ហាងហើយ។");
+  message.className="message success";
+  document.getElementById("moneyAmount").value="";
+  document.getElementById("moneyNote").value="";
+ }catch(error){
+  message.textContent="❌ "+error.message;
+  message.className="message error";
+ }
+ message.style.display="block";
 }
 
-async function accountAction(action) {
-  const username = document.getElementById("accountUsername").value.trim();
-  const password = document.getElementById("accountPassword").value;
-
-  if (!username || !password) {
-    showAccountMessage("សូមបញ្ចូលឈ្មោះគណនី និងលេខសម្ងាត់។");
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/auth/" + action,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username,password})
-    });
-
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "មានបញ្ហាក្នុងការចូលគណនី");
-
-    authToken = data.token;
-    if (!authToken) throw new Error("Server មិនទាន់ផ្ញើ Token មកទេ។");
-
-    localStorage.setItem("sakToken",authToken);
-    document.getElementById("accountPassword").value = "";
-    document.getElementById("accountPanel").style.display = "none";
-    openWallet();
-  } catch(error) {
-    showAccountMessage(error.message);
-  }
+function showReseller(){
+ hidePanels();
+ document.getElementById("resellerForm").style.display="block";
+ document.getElementById("resellerForm").scrollIntoView({behavior:"smooth"});
 }
-
-function showAccountMessage(message) {
-  const box = document.getElementById("accountMessage");
-  box.textContent = "❌ " + message;
-  box.style.display = "block";
-}
-
-async function loadWallet() {
-  try {
-    const response = await fetch("/api/wallet",{
-      headers:{"Authorization":"Bearer " + authToken}
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "មិនអាចទាញសមតុល្យបាន");
-
-    document.getElementById("balanceAmount").textContent =
-      "$" + Number(data.balance || 0).toFixed(2);
-    document.getElementById("accountName").textContent =
-      "គណនី៖ " + escapeHTML(data.username || "");
-  } catch(error) {
-    document.getElementById("balanceAmount").textContent = "មិនអាចទាញបាន";
-  }
-}
-
-function logout() {
-  authToken = "";
-  localStorage.removeItem("sakToken");
-  updateWalletView();
-  alert("បានចាកចេញពីគណនីហើយ។");
-}
-
-// ប្រវត្តិ Order
-async function loadHistory() {
-  hidePanels();
-  document.getElementById("historyPanel").style.display = "block";
-  document.getElementById("historyList").textContent = "កំពុងទាញប្រវត្តិ...";
-
-  try {
-    const response = await fetch("/api/orders",{
-      headers:{"Authorization":"Bearer " + authToken}
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "មិនអាចទាញប្រវត្តិបាន");
-
-    const orders = data.orders || [];
-    const box = document.getElementById("historyList");
-
-    if (!orders.length) {
-      box.textContent = "មិនទាន់មានប្រវត្តិ Order ទេ។";
-      return;
-    }
-
-    box.innerHTML = orders.map(order =>
-      "<div class='panel'>" +
-      "Order: " + escapeHTML(order.id) + "<br>" +
-      "ចំនួន Robux: " + escapeHTML(order.robux) + "<br>" +
-      "តម្លៃ: $" + Number(order.amount).toFixed(2) + "<br>" +
-      "ស្ថានភាព: " + escapeHTML(order.status) +
-      "</div>"
-    ).join("");
-  } catch(error) {
-    document.getElementById("historyList").textContent =
-      "មុខងារប្រវត្តិមិនទាន់ភ្ជាប់ Server ទេ។";
-  }
-}
-
-// សំណើដាក់ប្រាក់ / ដកប្រាក់
-function showMoney(type) {
-  currentMoneyType = type;
-  hidePanels();
-  document.getElementById("moneyTitle").textContent =
-    type === "deposit" ? "ស្នើសុំដាក់ប្រាក់" : "ស្នើសុំដកប្រាក់";
-  document.getElementById("moneyPanel").style.display = "block";
-  document.getElementById("moneyPanel").scrollIntoView({behavior:"smooth"});
-}
-
-async function submitMoneyRequest() {
-  const amount = Number(document.getElementById("moneyAmount").value);
-  const note = document.getElementById("moneyNote").value.trim();
-  const message = document.getElementById("moneyMessage");
-
-  if (!authToken) {
-    message.textContent = "សូមចូលគណនីជាមុនសិន។";
-    message.className = "message error";
-    message.style.display = "block";
-    return;
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    message.textContent = "សូមបញ្ចូលចំនួនប្រាក់ឲ្យត្រឹមត្រូវ។";
-    message.className = "message error";
-    message.style.display = "block";
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/wallet/" + currentMoneyType,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + authToken
-      },
-      body:JSON.stringify({amount,note})
-    });
-
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "មិនអាចផ្ញើសំណើបាន");
-
-    message.textContent = "✅ " + (data.message || "បានផ្ញើសំណើទៅម្ចាស់ហាងហើយ។");
-    message.className = "message success";
-    document.getElementById("moneyAmount").value = "";
-    document.getElementById("moneyNote").value = "";
-  } catch(error) {
-    message.textContent = "❌ " + error.message;
-    message.className = "message error";
-  }
-  message.style.display = "block";
-}
-
-// Reseller
-function showReseller() {
-  hidePanels();
-  const form = document.getElementById("resellerForm");
-  form.style.display = "block";
-  form.scrollIntoView({behavior:"smooth"});
-}
-
-document.getElementById("applyForm").addEventListener("submit",async function(e) {
-  e.preventDefault();
-
-  const btn = document.getElementById("submitBtn");
-  const success = document.getElementById("applySuccess");
-  const error = document.getElementById("applyError");
-
-  success.style.display = "none";
-  error.style.display = "none";
-  btn.disabled = true;
-  btn.textContent = "កំពុងផ្ញើ...";
-
-  try {
-    const response = await fetch("/api/reseller/apply",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        name:document.getElementById("resellerName").value.trim(),
-        telegram:document.getElementById("resellerTelegram").value.trim(),
-        contact:document.getElementById("resellerContact").value.trim()
-      })
-    });
-
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "មិនអាចផ្ញើពាក្យសុំបានទេ");
-
-    success.textContent = "✅ " + data.message;
-    success.style.display = "block";
-    document.getElementById("applyForm").reset();
-  } catch(err) {
-    error.textContent = "❌ " + err.message;
-    error.style.display = "block";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "ផ្ញើពាក្យសុំ";
-  }
+document.getElementById("applyForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const btn=document.getElementById("submitBtn");
+ const success=document.getElementById("applySuccess");
+ const error=document.getElementById("applyError");
+ success.style.display="none";error.style.display="none";
+ btn.disabled=true;btn.textContent="កំពុងផ្ញើ...";
+ try{
+  const response=await fetch("/api/reseller/apply",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    name:document.getElementById("resellerName").value.trim(),
+    telegram:document.getElementById("resellerTelegram").value.trim(),
+    contact:document.getElementById("resellerContact").value.trim()
+   })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"មិនអាចផ្ញើពាក្យសុំបានទេ");
+  success.textContent="✅ "+data.message;
+  success.style.display="block";
+  document.getElementById("applyForm").reset();
+ }catch(err){
+  error.textContent="❌ "+err.message;
+  error.style.display="block";
+ }finally{
+  btn.disabled=false;btn.textContent="ផ្ញើពាក្យសុំ";
+ }
 });
 
-// Stock
-async function loadStock() {
-  const status = document.getElementById("status");
-  try {
-    const response = await fetch("/api/stock");
-    const data = await response.json();
-    if (!response.ok || !data.robux) throw new Error("API error");
-
-    const stock = data.robux.stock;
-    const online = data.robux.online;
-
-    status.textContent = online
-      ? "🟢 កំពុងដំណើរការ | ស្តុក៖ " + Number(stock).toLocaleString() + " Robux"
-      : "🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ " + Number(stock).toLocaleString() + " Robux";
-  } catch(error) {
-    status.textContent = "🔴 មិនអាចទាញស្តុកបានទេ";
-  }
+async function loadStock(){
+ const status=document.getElementById("status");
+ try{
+  const response=await fetch("/api/stock");
+  const data=await response.json();
+  if(!response.ok||!data.robux)throw new Error("API error");
+  const stock=data.robux.stock;
+  const online=data.robux.online;
+  status.textContent=online
+   ?"🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(stock).toLocaleString()+" Robux"
+   :"🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(stock).toLocaleString()+" Robux";
+ }catch(error){
+  status.textContent="🔴 មិនអាចទាញស្តុកបានទេ";
+ }
 }
 
 loadSettings();
@@ -608,6 +586,5 @@ loadStock();
 updateWalletView();
 setInterval(loadStock,30000);
 </script>
-
 </body>
 </html>
