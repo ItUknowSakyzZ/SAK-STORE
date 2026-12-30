@@ -3,72 +3,225 @@
 <html lang="km">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAK STORE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAK STORE - Robux Top Up</title>
 <style>
-body{margin:0;background:#080d19;color:white;font-family:Arial;padding:25px}
-main{max-width:500px;margin:40px auto;background:#131d30;padding:25px;border-radius:18px}
-h1{color:#ff354d;text-align:center}
-input,select,button{width:100%;padding:14px;margin:10px 0;border-radius:9px;box-sizing:border-box}
-input,select{background:#080d19;color:white;border:1px solid #445}
-button{background:#ff354d;color:white;border:0;font-weight:bold;font-size:17px}
-.stock{color:#35e59b;text-align:center}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#090e1b;color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#111a2d;padding:18px 6%;
+  display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid #26334d;
+}
+.logo{font-size:24px;font-weight:bold;color:#ff4545}
+.logo span{color:#fff}
+header a{
+  color:#fff;text-decoration:none;
+  background:#168b59;padding:10px 15px;
+  border-radius:9px;font-size:13px;
+}
+.container{max-width:850px;margin:30px auto;padding:15px}
+.hero{
+  background:linear-gradient(135deg,#182b4b,#111827);
+  border:1px solid #30415e;border-radius:18px;
+  padding:28px;text-align:center;
+}
+.hero h1{font-size:30px;margin:5px}
+.hero p{color:#b9c5d9}
+.status{
+  display:inline-block;background:#123d2c;
+  color:#61f3a8;padding:8px 15px;
+  border-radius:20px;font-size:13px;
+}
+.panel{
+  background:#121c30;border:1px solid #283852;
+  border-radius:16px;padding:22px;margin-top:20px;
+}
+h2{font-size:19px;margin-top:0}
+label{display:block;margin:14px 0 8px;color:#cbd5e1}
+input{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px solid #40516d;background:#0b1425;
+  color:white;font-size:16px;outline:none;
+}
+.packages{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-top:12px;
+}
+.package{
+  background:#0b1425;color:white;
+  border:1px solid #34445f;border-radius:12px;
+  padding:18px 8px;cursor:pointer;text-align:center;
+}
+.package strong{display:block;font-size:18px}
+.package small{color:#aab8ce;display:block;margin-top:7px}
+.package.active{
+  border:2px solid #ff4b4b;
+  background:#38202b;
+}
+.total{
+  display:flex;justify-content:space-between;
+  background:#0b1425;padding:17px;
+  border-radius:10px;margin-top:20px;
+}
+.total strong{color:#ff6464;font-size:21px}
+.buy{
+  width:100%;border:0;border-radius:11px;
+  padding:16px;background:#ed414b;color:white;
+  font-size:17px;font-weight:bold;cursor:pointer;
+  margin-top:18px;
+}
+.buy:hover{background:#ff5961}
+#payment{display:none}
+.qr{
+  display:block;width:100%;max-width:290px;
+  margin:18px auto;background:white;
+  padding:10px;border-radius:12px;
+}
+.note{color:#aab8ce;font-size:13px;line-height:1.7}
+footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
+@media(max-width:520px){
+ .packages{grid-template-columns:repeat(2,1fr)}
+ .hero h1{font-size:24px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>🔥 SAK STORE</h1>
-<p class="stock" id="stock">កំពុងពិនិត្យ Stock Robux...</p>
-<label>Roblox Username</label>
-<input id="username" placeholder="បញ្ចូល Username">
-<label>សូមជ្រើសរើសកញ្ចប់</label>
-<select id="package">
-<option value="">ជ្រើសរើស Robux</option>
-<option value="50|0.45">50 Robux - $0.45</option>
-<option value="100|0.85">100 Robux - $0.85</option>
-<option value="200|1.70">200 Robux - $1.70</option>
-<option value="300|2.55">300 Robux - $2.55</option>
-<option value="400|3.40">400 Robux - $3.40</option>
-<option value="500|4.25">500 Robux - $4.25</option>
-<option value="1000|8.25">1000 Robux - $8.25</option>
-</select>
-<p id="price">តម្លៃសរុប៖ $0.00</p>
-<button onclick="buy()">ទិញឥឡូវនេះ</button>
-<div id="payment" hidden>
-<h3>ការទូទាត់ប្រាក់</h3>
-<p id="details"></p>
-<img src="/payment-qr.png"
-     alt="SAK STORE QR"
-     style="width:100%;max-width:300px;border-radius:12px;">
-<p>ការបញ្ជាទិញនឹងដំណើរការបន្ទាប់ពីផ្ទៀងផ្ទាត់ប្រាក់រួច។</p>
+
+<header>
+  <div class="logo">SAK <span>STORE</span></div>
+  <a href="https://t.me/ItUknowSakyzZ">TELEGRAM</a>
+</header>
+
+<div class="container">
+
+  <section class="hero">
+    <div class="status" id="status">កំពុងពិនិត្យ Stock...</div>
+    <h1>ROBLOX ROBUX TOP UP</h1>
+    <p>សូមស្វាគមន៍មកកាន់ SAK STORE</p>
+  </section>
+
+  <section class="panel">
+    <h2>🛒 បញ្ជាទិញ Robux</h2>
+
+    <label>Roblox Username</label>
+    <input id="username" placeholder="បញ្ចូល Roblox Username របស់អ្នក">
+
+    <label>ជ្រើសរើសចំនួន Robux</label>
+    <div class="packages" id="packages"></div>
+
+    <div class="total">
+      <span>តម្លៃសរុប</span>
+      <strong id="price">$0.45</strong>
+    </div>
+
+    <button class="buy" onclick="buy()">ទិញឥឡូវនេះ</button>
+  </section>
+
+  <section class="panel" id="payment">
+    <h2>💳 ការទូទាត់ប្រាក់</h2>
+    <p id="details"></p>
+
+    <img class="qr" src="/payment-qr.png"
+         alt="SAK STORE ACLEDA QR"
+         onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
+
+    <p id="qrerror" class="note" style="display:none;color:#ff8888">
+      មិនទាន់រកឃើញរូប QR ទេ។ សូមពិនិត្យឈ្មោះរូប QR ក្នុង GitHub។
+    </p>
+
+    <p class="note">
+      1. សូមស្កេន QR ដើម្បីបង់ប្រាក់។<br>
+      2. សូមរក្សាទុកវិក្កយបត្រទូទាត់។<br>
+      3. ផ្ញើវិក្កយបត្រទៅ Admin ដើម្បីផ្ទៀងផ្ទាត់។<br>
+      4. Admin នឹងពិនិត្យការទូទាត់ មុនដំណើរការបញ្ជាទិញ។
+    </p>
+
+    <a href="https://t.me/ItUknowSakyzZ"
+       style="display:block;text-align:center;background:#168b59;
+       color:white;text-decoration:none;padding:14px;border-radius:10px">
+       ផ្ញើវិក្កយបត្រទៅ Admin
+    </a>
+  </section>
+
 </div>
-</main>
+
+<footer>© 2026 SAK STORE | All Rights Reserved</footer>
+
 <script>
-const pkg=document.getElementById('package');
-pkg.onchange=()=>{
-const p=pkg.value.split('|');
-document.getElementById('price').textContent=
-'តម្លៃសរុប៖ $'+(Number(p[1]||0)).toFixed(2);
-};
-async function loadStock(){
-try{
-const r=await fetch('/api/stock');
-if(!r.ok)throw Error();
-const d=await r.json();
-document.getElementById('stock').textContent=
-'ស្តុក Robux: '+d.stock+' | '+(d.online?'Online':'Offline');
-}catch(e){
-document.getElementById('stock').textContent='មិនទាន់អាចភ្ជាប់ Stock API បាន';
-}
-}
+const products = [
+  {amount:50, price:0.45},
+  {amount:100, price:0.85},
+  {amount:200, price:1.70},
+  {amount:300, price:2.55},
+  {amount:400, price:3.40},
+  {amount:500, price:4.25},
+  {amount:1000, price:8.25}
+];
+
+let selected = products[0];
+
+const packageBox = document.getElementById("packages");
+
+products.forEach((p,index)=>{
+  const button=document.createElement("button");
+  button.className="package"+(index===0?" active":"");
+  button.innerHTML=`<strong>${p.amount} Robux</strong>
+                    <small>$${p.price.toFixed(2)}</small>`;
+  button.onclick=()=>{
+    selected=p;
+    document.querySelectorAll(".package").forEach(el=>el.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById("price").textContent="$"+p.price.toFixed(2);
+  };
+  packageBox.appendChild(button);
+});
+
+document.getElementById("price").textContent="$"+selected.price.toFixed(2);
+
 function buy(){
-const u=document.getElementById('username').value.trim();
-if(!u||!pkg.value){alert('សូមបញ្ចូល Username និងជ្រើសរើសកញ្ចប់');return;}
-const p=pkg.value.split('|');
-document.getElementById('details').textContent=
-u+' | '+p[0]+' Robux | $'+p[1];
-document.getElementById('payment').hidden=false;
+  const username=document.getElementById("username").value.trim();
+
+  if(!username){
+    alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");
+    return;
+  }
+
+  document.getElementById("details").innerHTML=
+    "Roblox Username: <b>"+escapeHTML(username)+"</b><br>"+
+    "Robux: <b>"+selected.amount+"</b><br>"+
+    "តម្លៃ: <b>$"+selected.price.toFixed(2)+"</b>";
+
+  document.getElementById("payment").style.display="block";
+  document.getElementById("payment").scrollIntoView({behavior:"smooth"});
 }
+
+function escapeHTML(text){
+  return text.replace(/[&<>"']/g, c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function loadStock(){
+  const status=document.getElementById("status");
+  try{
+    const response=await fetch("/api/stock");
+    if(!response.ok) throw new Error("API error");
+    const data=await response.json();
+
+    const online=data.online===true || data.open===true;
+    status.textContent=online
+      ? "● ONLINE | Stock: "+(data.stock ?? "មាន")
+      : "● កំពុងពិនិត្យ Stock";
+  }catch(error){
+    status.textContent="Stock មិនអាចភ្ជាប់បាន";
+  }
+}
+
 loadStock();
 setInterval(loadStock,30000);
 </script>
