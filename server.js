@@ -1,13 +1,10 @@
-
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
 const fs = require("fs");
-const { promisify } = require("util");
 const { Pool } = require("pg");
 
 const app = express();
-const scrypt = promisify(crypto.scrypt);
 
 app.use(express.json({ limit: "8mb" }));
 app.use("/images", express.static(path.join(__dirname, "images")));
@@ -16,7 +13,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL
     ? { rejectUnauthorized: false }
-    : undefined
+    : false
 });
 
 const API_KEY = process.env.BUYSELLROBUX_API_KEY;
@@ -67,125 +64,188 @@ function hashToken(token) {
 }
 
 function makeToken() {
-  return crypto.randomBytes(48).toString("hex");
+  return crypto.randomBytes(32).toString("hex");
 }
 
 function money(value) {
-  return Number(Number(value).toFixed(2));
+  return Math.round(Number(value) * 100) / 100;
 }
 
 function validAmount(value) {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 && n <= 100000;
+  return Number.isFinite(Number(value)) &&
+    Number(value) > 0 &&
+    Number(value) <= 100000;
 }
 
-async function telegramText(message) {
-  if (!process.env.TELEGRAM_BOT_TOKEN ||
-      !process.env.TELEGRAM_CHAT_ID) return;
+function telegramText(message) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  try {
-    await fetch(
-      `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: process.env.TELEGRAM_CHAT_ID,
-          text: message
-        })
-      }
-    );
-  } catch (e) {
-    console.error("Telegram error:", e);
-  }
+  if (!token || !chatId) return Promise.resolve();
+
+  return fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: message
+    })
+  }).catch(err => console.error("Telegram error:", err.message));
 }
 
 async function getSettings() {
-  const r = await pool.query(
-    "SELECT settings FROM site_settings WHERE id=1"
+  const result = await pool.query(
+    "SELECT value FROM site_settings WHERE key = 'main'"
   );
-  return r.rows[0]?.settings || DEFAULT_SETTINGS;
+
+  return {
+    ...DEFAULT_SETTINGS,
+    ...(result.rows[0]?.value || {})
+  };
 }
 
 async function transaction(callback) {
-  const c = await pool.connect();
+  const client = await pool.connect();
+
   try {
-    await c.query("BEGIN");
-    const result = await callback(c);
-    await c.query("COMMIT");
+    await client.query("BEGIN");
+    const result = await callback(client);
+    await client.query("COMMIT");
     return result;
-  } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
   } finally {
-    c.release();
+    client.release();
+  }
+}
+
+async function requireUser(req, res, next) {
+  try {
+    const token = (req.headers.authorization || "").replace(/^Bearer /, "");
+
+    if (!token) {
+      return res.status(401).json({ error: "សូមចូលគណនីជាមុនសិន" });
+    }
+
+    const result = await pool.query(
+      `SELECT u.id, u.username
+       FROM user_sessions s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = $1 AND s.expires_at > NOW()`,
+      [hashToken(token)]
+    );
+
+    if (!result.rows.length) {
+      return res.status(401).json({ error: "Session ផុតកំណត់ សូមចូលម្ដងទៀត" });
+    }
+
+    req.user = result.rows[0];
+    next();
+  } catch (error) {
+    res.status(500).json({ error: "មានបញ្ហាក្នុងការផ្ទៀងផ្ទាត់គណនី" });
   }
 }
 
 function requireAdmin(req, res, next) {
-  const expected = process.env.ADMIN_PASSWORD || "";
-  const supplied = String(req.headers["x-admin-password"] || "");
+  const password = req.headers["x-admin-password"];
 
-  if (!expected || !supplied) {
-    return res.status(401).json({
-      error: "សូមបញ្ចូល Admin Password"
-    });
-  }
-
-  const a = Buffer.from(expected);
-  const b = Buffer.from(supplied);
-
-  if (a.length !== b.length ||
-      !crypto.timingSafeEqual(a, b)) {
-    return res.status(401).json({
-      error: "Admin Password មិនត្រឹមត្រូវទេ"
-    });
+  if (!process.env.ADMIN_PASSWORD ||
+      password !== process.env.ADMIN_PASSWORD) {
+    return res.status(401).json({ error: "Admin password មិនត្រឹមត្រូវ" });
   }
 
   next();
 }
 
-async function requireUser(req, res, next) {
-  try {
-    const header = req.headers.authorization || "";
-    const token = header.startsWith("Bearer ")
-      ? header.slice(7)
-      : "";
-
-    if (!token) {
-      return res.status(401).json({
-        error: "សូមចូលគណនីជាមុនសិន"
-      });
-    }
-
-    const r = await pool.query(
-      `SELECT u.id,u.username
-       FROM user_sessions s
-       JOIN users u ON u.id=s.user_id
-       WHERE s.token_hash=$1 AND s.expires_at>NOW()`,
-      [hashToken(token)]
+async function initDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value JSONB NOT NULL
     );
 
-    if (!r.rows.length) {
-      return res.status(401).json({
-        error: "Session ផុតកំណត់ សូមចូលម្ដងទៀត"
-      });
-    }
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      username VARCHAR(24) UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      balance NUMERIC(12,2) DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
 
-    req.user = r.rows[0];
-    next();
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "Authentication error" });
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT UNIQUE NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id SERIAL PRIMARY KEY,
+      invoice_no VARCHAR(30) UNIQUE,
+      user_id INTEGER REFERENCES users(id),
+      username VARCHAR(100) NOT NULL,
+      robux INTEGER NOT NULL,
+      amount NUMERIC(12,2) NOT NULL,
+      status VARCHAR(30) DEFAULT 'awaiting_payment',
+      payment_method VARCHAR(20) DEFAULT 'khqr',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS wallet_requests (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id),
+      type VARCHAR(20) NOT NULL,
+      amount NUMERIC(12,2) NOT NULL,
+      note TEXT,
+      status VARCHAR(20) DEFAULT 'pending',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS reseller_applications (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(80),
+      telegram VARCHAR(50),
+      contact VARCHAR(100),
+      status VARCHAR(20) DEFAULT 'pending',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS payment_method VARCHAR(20) DEFAULT 'khqr'
+  `);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS invoice_no VARCHAR(30)
+  `);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS status VARCHAR(30) DEFAULT 'awaiting_payment'
+  `);
+
+  const settings = await pool.query(
+    "SELECT key FROM site_settings WHERE key='main'"
+  );
+
+  if (!settings.rows.length) {
+    await pool.query(
+      "INSERT INTO site_settings(key,value) VALUES('main',$1)",
+      [JSON.stringify(DEFAULT_SETTINGS)]
+    );
   }
 }
 
-// Website
+// HOME
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// Public settings - never expose reseller prices
+// PUBLIC SETTINGS
 app.get("/api/settings", async (req, res) => {
   try {
     const s = await getSettings();
@@ -194,46 +254,35 @@ app.get("/api/settings", async (req, res) => {
       siteName: s.siteName,
       telegramLink: s.telegramLink,
       heroText: s.heroText,
-      paymentQr: s.paymentQr || "/images/payment-qr.jpg",
-      logo: s.logo || "",
-      background: s.background || "",
-      publicPackages: s.publicPackages || []
+      paymentQr: s.paymentQr,
+      logo: s.logo,
+      background: s.background,
+      publicPackages: s.publicPackages
     });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "Cannot load settings" });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចទាញ Settings បានទេ" });
   }
 });
 
-// Robux stock
+// STOCK
 app.get("/api/stock", async (req, res) => {
   try {
     if (!API_KEY) {
-      return res.status(500).json({
-        error: "API Key មិនទាន់កំណត់"
-      });
+      return res.status(503).json({ error: "មិនទាន់កំណត់ API KEY" });
     }
 
-    const r = await fetch(API_URL, {
+    const response = await fetch(API_URL, {
       headers: { Authorization: `Bearer ${API_KEY}` }
     });
 
-    if (!r.ok) {
-      return res.status(502).json({
-        error: "BuySellRobux API error"
-      });
-    }
-
-    res.json(await r.json());
-  } catch (e) {
-    console.error(e);
-    res.status(502).json({
-      error: "មិនអាចទាញ Stock បានទេ"
-    });
+    const data = await response.json();
+    res.status(response.status).json(data);
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចទាញស្តុកបានទេ" });
   }
 });
 
-// Register
+// REGISTER
 app.post("/api/auth/register", async (req, res) => {
   try {
     const username = String(req.body.username || "").trim();
@@ -241,589 +290,334 @@ app.post("/api/auth/register", async (req, res) => {
 
     if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
       return res.status(400).json({
-        error: "Username ត្រូវមាន 3-24 តួអក្សរ"
+        error: "Username ត្រូវមាន 3-24 តួ និងប្រើតែអក្សរ លេខ ឬ _"
       });
     }
 
-    if (password.length < 8 || password.length > 128) {
-      return res.status(400).json({
-        error: "លេខសម្ងាត់ត្រូវមានយ៉ាងតិច 8 តួអក្សរ"
-      });
+    if (password.length < 8) {
+      return res.status(400).json({ error: "Password ត្រូវមានយ៉ាងតិច 8 តួ" });
     }
 
     const salt = crypto.randomBytes(16).toString("hex");
-    const passwordHash = await scrypt(password, salt, 64);
+    const derived = await new Promise((resolve, reject) => {
+      crypto.scrypt(password, salt, 64, (err, key) => {
+        if (err) reject(err);
+        else resolve(key.toString("hex"));
+      });
+    });
+
+    const passwordHash = `${salt}:${derived}`;
+
+    const result = await pool.query(
+      `INSERT INTO users(username,password_hash)
+       VALUES($1,$2) RETURNING id,username`,
+      [username, passwordHash]
+    );
+
     const token = makeToken();
 
-    const user = await transaction(async c => {
-      const r = await c.query(
-        `INSERT INTO users
-         (username,username_lower,password_hash,password_salt)
-         VALUES($1,$2,$3,$4)
-         RETURNING id,username`,
-        [
-          username,
-          username.toLowerCase(),
-          passwordHash.toString("hex"),
-          salt
-        ]
-      );
+    await pool.query(
+      `INSERT INTO user_sessions(user_id,token_hash,expires_at)
+       VALUES($1,$2,NOW()+INTERVAL '30 days')`,
+      [result.rows[0].id, hashToken(token)]
+    );
 
-      const created = r.rows[0];
-
-      await c.query(
-        `INSERT INTO user_sessions(user_id,token_hash)
-         VALUES($1,$2)`,
-        [created.id, hashToken(token)]
-      );
-
-      return created;
-    });
-
-    res.json({ ok: true, token, user });
-  } catch (e) {
-    if (e.code === "23505") {
-      return res.status(409).json({
-        error: "Username នេះមានអ្នកប្រើរួចហើយ"
-      });
+    res.json({ token, username });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(400).json({ error: "Username នេះមានអ្នកប្រើរួចហើយ" });
     }
-
-    console.error(e);
-    res.status(500).json({
-      error: "មិនអាចបង្កើតគណនីបានទេ"
-    });
+    res.status(500).json({ error: "មិនអាចបង្កើតគណនីបានទេ" });
   }
 });
 
-// Login
+// LOGIN
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const username = String(req.body.username || "")
-      .trim().toLowerCase();
+    const username = String(req.body.username || "").trim();
     const password = String(req.body.password || "");
 
-    const r = await pool.query(
-      `SELECT id,username,password_hash,password_salt
-       FROM users WHERE username_lower=$1`,
+    const result = await pool.query(
+      "SELECT * FROM users WHERE LOWER(username)=LOWER($1)",
       [username]
     );
 
-    if (!r.rows.length) {
-      return res.status(401).json({
-        error: "Username ឬ Password មិនត្រឹមត្រូវទេ"
-      });
+    if (!result.rows.length) {
+      return res.status(401).json({ error: "Username ឬ Password មិនត្រឹមត្រូវ" });
     }
 
-    const u = r.rows[0];
-    const calculated = await scrypt(password, u.password_salt, 64);
-    const saved = Buffer.from(u.password_hash, "hex");
+    const user = result.rows[0];
+    const [salt, oldHash] = user.password_hash.split(":");
 
-    if (calculated.length !== saved.length ||
-        !crypto.timingSafeEqual(calculated, saved)) {
-      return res.status(401).json({
-        error: "Username ឬ Password មិនត្រឹមត្រូវទេ"
+    const newHash = await new Promise((resolve, reject) => {
+      crypto.scrypt(password, salt, 64, (err, key) => {
+        if (err) reject(err);
+        else resolve(key.toString("hex"));
       });
+    });
+
+    if (!crypto.timingSafeEqual(
+      Buffer.from(oldHash, "hex"),
+      Buffer.from(newHash, "hex")
+    )) {
+      return res.status(401).json({ error: "Username ឬ Password មិនត្រឹមត្រូវ" });
     }
 
     const token = makeToken();
 
     await pool.query(
-      `INSERT INTO user_sessions(user_id,token_hash)
-       VALUES($1,$2)`,
-      [u.id, hashToken(token)]
+      `INSERT INTO user_sessions(user_id,token_hash,expires_at)
+       VALUES($1,$2,NOW()+INTERVAL '30 days')`,
+      [user.id, hashToken(token)]
     );
 
-    res.json({
-      ok: true,
-      token,
-      user: { id: u.id, username: u.username }
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "មិនអាចចូលគណនីបានទេ" });
+    res.json({ token, username: user.username });
+  } catch (error) {
+    res.status(500).json({ error: "មានបញ្ហាក្នុងការចូលគណនី" });
   }
 });
 
-// Logout
+// LOGOUT
 app.post("/api/auth/logout", requireUser, async (req, res) => {
-  const token = req.headers.authorization.slice(7);
+  const token = (req.headers.authorization || "").replace(/^Bearer /, "");
 
   await pool.query(
     "DELETE FROM user_sessions WHERE token_hash=$1",
     [hashToken(token)]
   );
 
-  res.json({ ok: true });
+  res.json({ success: true });
 });
 
-// Wallet
+// WALLET BALANCE
 app.get("/api/wallet", requireUser, async (req, res) => {
-  try {
-    const r = await pool.query(
-      "SELECT username,balance FROM users WHERE id=$1",
-      [req.user.id]
-    );
+  const result = await pool.query(
+    "SELECT username,balance FROM users WHERE id=$1",
+    [req.user.id]
+  );
 
-    res.json({
-      username: r.rows[0].username,
-      balance: money(r.rows[0].balance)
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "Cannot load wallet" });
-  }
+  res.json(result.rows[0]);
 });
 
-// Deposit and withdrawal
+// WALLET DEPOSIT / WITHDRAW REQUEST
 app.post("/api/wallet/:type", requireUser, async (req, res) => {
-  const type = req.params.type;
-
-  if (!["deposit", "withdraw"].includes(type)) {
-    return res.status(400).json({
-      error: "ប្រភេទសំណើមិនត្រឹមត្រូវ"
-    });
-  }
-
-  const amount = money(req.body.amount);
-  const note = String(req.body.note || "").trim().slice(0, 300);
-
-  if (!validAmount(amount)) {
-    return res.status(400).json({
-      error: "ចំនួនប្រាក់មិនត្រឹមត្រូវ"
-    });
-  }
-
-  if (type === "deposit" && !note) {
-    return res.status(400).json({
-      error: "សូមបញ្ចូលលេខប្រតិបត្តិការ"
-    });
-  }
-
   try {
-    const request = await transaction(async c => {
+    const type = req.params.type;
+    const amount = money(req.body.amount);
+    const note = String(req.body.note || "").slice(0, 300);
+
+    if (!["deposit", "withdraw"].includes(type)) {
+      return res.status(400).json({ error: "ប្រភេទសំណើមិនត្រឹមត្រូវ" });
+    }
+
+    if (!validAmount(amount)) {
+      return res.status(400).json({ error: "ចំនួនប្រាក់មិនត្រឹមត្រូវ" });
+    }
+
+    const request = await transaction(async client => {
       if (type === "withdraw") {
-        const u = await c.query(
+        const user = await client.query(
           "SELECT balance FROM users WHERE id=$1 FOR UPDATE",
           [req.user.id]
         );
 
-        if (!u.rows.length ||
-            Number(u.rows[0].balance) < amount) {
-          const e = new Error(
-            "សមតុល្យរបស់អ្នកមិនគ្រប់គ្រាន់ទេ"
-          );
-          e.status = 400;
-          throw e;
+        if (Number(user.rows[0].balance) < amount) {
+          throw new Error("សមតុល្យមិនគ្រប់គ្រាន់");
         }
 
-        await c.query(
+        await client.query(
           "UPDATE users SET balance=balance-$1 WHERE id=$2",
           [amount, req.user.id]
         );
       }
 
-      const r = await c.query(
-        `INSERT INTO wallet_requests
-         (user_id,type,amount,note,status)
-         VALUES($1,$2,$3,$4,'pending')
-         RETURNING id`,
+      const result = await client.query(
+        `INSERT INTO wallet_requests(user_id,type,amount,note)
+         VALUES($1,$2,$3,$4) RETURNING id`,
         [req.user.id, type, amount, note]
       );
 
-      return r.rows[0];
+      return result.rows[0].id;
     });
 
-    await telegramText(
-      `💰 SAK STORE - ${type.toUpperCase()}\n` +
+    telegramText(
+      `💰 SAK STORE WALLET REQUEST\n` +
       `User: ${req.user.username}\n` +
-      `Amount: $${amount.toFixed(2)}\n` +
-      `Note: ${note}\nRequest: ${request.id}`
+      `Type: ${type}\nAmount: $${amount.toFixed(2)}\n` +
+      `Note: ${note}\nRequest: ${request}`
     );
 
-    res.json({
-      ok: true,
-      requestId: request.id,
-      message: "បានផ្ញើសំណើទៅម្ចាស់ហាងហើយ"
-    });
-  } catch (e) {
-    res.status(e.status || 500).json({
-      error: e.message || "Cannot create request"
-    });
+    res.json({ success: true, requestId: request });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 });
 
-// Customer wallet request history
-app.get("/api/wallet/requests", requireUser, async (req, res) => {
-  try {
-    const r = await pool.query(
-      `SELECT id,type,amount,note,status,created_at
-       FROM wallet_requests
-       WHERE user_id=$1 ORDER BY created_at DESC`,
-      [req.user.id]
-    );
-
-    res.json({ requests: r.rows });
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load requests" });
-  }
-});
-
-// Create order
+// CREATE ORDER
 app.post("/api/orders", requireUser, async (req, res) => {
   try {
     const username = String(req.body.username || "").trim();
     const robux = Number(req.body.robux);
+    const paymentMethod = String(req.body.paymentMethod || "khqr");
 
     if (!/^[a-zA-Z0-9_]{3,40}$/.test(username)) {
-      return res.status(400).json({
-        error: "Roblox Username មិនត្រឹមត្រូវ"
-      });
+      return res.status(400).json({ error: "Roblox Username មិនត្រឹមត្រូវ" });
     }
 
     if (!Number.isInteger(robux) || robux <= 0) {
-      return res.status(400).json({
-        error: "ចំនួន Robux មិនត្រឹមត្រូវ"
-      });
+      return res.status(400).json({ error: "ចំនួន Robux មិនត្រឹមត្រូវ" });
     }
 
-    const s = await getSettings();
-    const product = (s.publicPackages || []).find(
-      x => Number(x.robux) === robux
+    if (!["khqr", "wallet"].includes(paymentMethod)) {
+      return res.status(400).json({ error: "របៀបបង់ប្រាក់មិនត្រឹមត្រូវ" });
+    }
+
+    const settings = await getSettings();
+    const product = settings.publicPackages.find(
+      p => Number(p.robux) === robux
     );
 
     if (!product) {
-      return res.status(400).json({
-        error: "មិនមានកញ្ចប់ Robux នេះទេ"
-      });
+      return res.status(400).json({ error: "រកមិនឃើញកញ្ចប់ Robux នេះទេ" });
     }
 
     const amount = money(product.price);
 
-    const order = await transaction(async c => {
-      const r = await c.query(
+    const order = await transaction(async client => {
+      let status = "awaiting_payment";
+
+      if (paymentMethod === "wallet") {
+        const user = await client.query(
+          "SELECT balance FROM users WHERE id=$1 FOR UPDATE",
+          [req.user.id]
+        );
+
+        if (!user.rows.length || Number(user.rows[0].balance) < amount) {
+          throw new Error("សមតុល្យមិនគ្រប់គ្រាន់");
+        }
+
+        await client.query(
+          "UPDATE users SET balance=balance-$1 WHERE id=$2",
+          [amount, req.user.id]
+        );
+
+        status = "paid";
+      }
+
+      const inserted = await client.query(
         `INSERT INTO orders
-         (user_id,username,robux,amount,status)
-         VALUES($1,$2,$3,$4,'payment_submitted')
+         (user_id,username,robux,amount,status,payment_method)
+         VALUES($1,$2,$3,$4,$5,$6)
          RETURNING *`,
-        [req.user.id, username, robux, amount]
+        [req.user.id, username, robux, amount, status, paymentMethod]
       );
 
-      const row = r.rows[0];
+      const row = inserted.rows[0];
       const invoice = "K" + String(row.id).padStart(5, "0");
 
-      const u = await c.query(
-        `UPDATE orders SET invoice_no=$1
-         WHERE id=$2 RETURNING *`,
+      await client.query(
+        "UPDATE orders SET invoice_no=$1 WHERE id=$2",
         [invoice, row.id]
       );
 
-      return u.rows[0];
+      return { ...row, invoice_no: invoice };
     });
 
-    await telegramText(
-      `🛒 NEW ORDER\n` +
+    telegramText(
+      `🛒 SAK STORE NEW ORDER\n` +
       `Invoice: ${order.invoice_no}\n` +
       `Customer: ${req.user.username}\n` +
       `Roblox: ${username}\n` +
       `Robux: ${robux}\n` +
       `Amount: $${amount.toFixed(2)}\n` +
-      `Customer says payment sent. Verify manually.`
+      `Payment: ${paymentMethod.toUpperCase()}\n` +
+      `Status: ${order.status}`
     );
 
     res.json({
-      ok: true,
+      success: true,
       order: {
         id: order.invoice_no,
-        username: order.username,
-        robux: Number(order.robux),
-        amount: money(order.amount),
-        status: order.status,
-        created_at: order.created_at
+        invoice: order.invoice_no,
+        username,
+        robux,
+        amount,
+        paymentMethod,
+        status: order.status
       }
     });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({
-      error: "មិនអាចបង្កើត Order បានទេ"
-    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 });
 
-// Customer orders
-app.get("/api/orders", requireUser, async (req, res) => {
+// CUSTOMER CONFIRMS KHQR PAYMENT
+app.post("/api/orders/:invoice/paid", requireUser, async (req, res) => {
   try {
-    const r = await pool.query(
-      `SELECT invoice_no AS id,username,robux,amount,status,created_at
-       FROM orders WHERE user_id=$1
-       ORDER BY created_at DESC`,
-      [req.user.id]
-    );
-
-    res.json({ orders: r.rows });
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load orders" });
-  }
-});
-
-// Customer invoice
-app.get("/api/orders/:invoice", requireUser, async (req, res) => {
-  try {
-    const r = await pool.query(
-      `SELECT invoice_no AS id,username,robux,amount,status,created_at
-       FROM orders
-       WHERE invoice_no=$1 AND user_id=$2`,
+    const result = await pool.query(
+      `UPDATE orders
+       SET status='payment_submitted'
+       WHERE invoice_no=$1 AND user_id=$2
+       AND payment_method='khqr'
+       AND status='awaiting_payment'
+       RETURNING *`,
       [req.params.invoice, req.user.id]
     );
 
-    if (!r.rows.length) {
-      return res.status(404).json({ error: "រកមិនឃើញ Order" });
+    if (!result.rows.length) {
+      return res.status(400).json({
+        error: "រកមិនឃើញ Order ឬ Order នេះបានបញ្ជាក់រួចហើយ"
+      });
     }
 
-    res.json({ order: r.rows[0] });
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load invoice" });
-  }
-});
+    const order = result.rows[0];
 
-// OWNER: statistics
-app.get("/api/admin/stats", requireAdmin, async (req, res) => {
-  try {
-    const [users, orders, sales, pending, resellers] =
-      await Promise.all([
-        pool.query("SELECT COUNT(*) FROM users"),
-        pool.query("SELECT COUNT(*) FROM orders"),
-        pool.query(
-          `SELECT COALESCE(SUM(amount),0) AS total
-           FROM orders WHERE status='completed'`
-        ),
-        pool.query(
-          `SELECT COUNT(*) FROM orders
-           WHERE status='payment_submitted'`
-        ),
-        pool.query(
-          "SELECT COUNT(*) FROM reseller_applications"
-        )
-      ]);
-
-    res.json({
-      users: Number(users.rows[0].count),
-      orders: Number(orders.rows[0].count),
-      completedSales: money(sales.rows[0].total),
-      pendingOrders: Number(pending.rows[0].count),
-      resellers: Number(resellers.rows[0].count)
-    });
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load statistics" });
-  }
-});
-
-// OWNER: all customers
-app.get("/api/admin/users", requireAdmin, async (req, res) => {
-  try {
-    const r = await pool.query(
-      `SELECT id,username,balance,created_at
-       FROM users ORDER BY created_at DESC LIMIT 500`
+    telegramText(
+      `🔔 KHQR PAYMENT REPORTED\n` +
+      `Invoice: ${order.invoice_no}\n` +
+      `Customer: ${req.user.username}\n` +
+      `Roblox: ${order.username}\n` +
+      `Robux: ${order.robux}\n` +
+      `Amount: $${Number(order.amount).toFixed(2)}\n` +
+      `សូមម្ចាស់ហាងពិនិត្យប្រាក់ដោយដៃ។`
     );
 
-    res.json(r.rows);
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load users" });
+    res.json({ success: true, status: order.status });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចបញ្ជាក់ការបង់ប្រាក់បានទេ" });
   }
 });
 
-// OWNER: adjust customer balance
-app.patch("/api/admin/users/:id/balance", requireAdmin, async (req, res) => {
-  const amount = Number(req.body.amount);
-  const action = req.body.action;
+// CUSTOMER ORDER HISTORY
+app.get("/api/orders", requireUser, async (req, res) => {
+  const result = await pool.query(
+    `SELECT invoice_no AS id,username,robux,amount,status,
+            payment_method,created_at
+     FROM orders WHERE user_id=$1
+     ORDER BY id DESC`,
+    [req.user.id]
+  );
 
-  if (!Number.isFinite(amount) || amount <= 0 ||
-      amount > 100000 ||
-      !["add", "subtract"].includes(action)) {
-    return res.status(400).json({
-      error: "ចំនួនប្រាក់មិនត្រឹមត្រូវ"
-    });
-  }
-
-  try {
-    const r = await transaction(async c => {
-      const u = await c.query(
-        "SELECT id,balance FROM users WHERE id=$1 FOR UPDATE",
-        [req.params.id]
-      );
-
-      if (!u.rows.length) {
-        const e = new Error("រកមិនឃើញគណនី");
-        e.status = 404;
-        throw e;
-      }
-
-      const oldBalance = Number(u.rows[0].balance);
-      const newBalance = action === "add"
-        ? oldBalance + amount
-        : oldBalance - amount;
-
-      if (newBalance < 0) {
-        const e = new Error("សមតុល្យមិនគ្រប់គ្រាន់");
-        e.status = 400;
-        throw e;
-      }
-
-      const updated = await c.query(
-        "UPDATE users SET balance=$1 WHERE id=$2 RETURNING id,username,balance",
-        [money(newBalance), req.params.id]
-      );
-
-      return updated.rows[0];
-    });
-
-    await telegramText(
-      `👑 OWNER BALANCE UPDATE\n` +
-      `User: ${r.username}\n` +
-      `Action: ${action}\n` +
-      `Amount: $${amount.toFixed(2)}\n` +
-      `Balance: $${Number(r.balance).toFixed(2)}`
-    );
-
-    res.json({ ok: true, user: r });
-  } catch (e) {
-    res.status(e.status || 500).json({
-      error: e.message || "Cannot update balance"
-    });
-  }
+  res.json({ orders: result.rows });
 });
 
-// OWNER: wallet requests
-app.get("/api/admin/wallet-requests", requireAdmin, async (req, res) => {
-  try {
-    const r = await pool.query(
-      `SELECT r.id,r.user_id,r.type,r.amount,r.note,r.status,
-              r.created_at,u.username
-       FROM wallet_requests r
-       JOIN users u ON u.id=r.user_id
-       ORDER BY r.created_at DESC LIMIT 500`
-    );
+// SINGLE ORDER
+app.get("/api/orders/:invoice", requireUser, async (req, res) => {
+  const result = await pool.query(
+    `SELECT invoice_no AS id,username,robux,amount,status,
+            payment_method,created_at
+     FROM orders WHERE invoice_no=$1 AND user_id=$2`,
+    [req.params.invoice, req.user.id]
+  );
 
-    res.json(r.rows);
-  } catch (e) {
-    res.status(500).json({ error: "Database error" });
+  if (!result.rows.length) {
+    return res.status(404).json({ error: "រកមិនឃើញ Order" });
   }
+
+  res.json({ order: result.rows[0] });
 });
 
-// OWNER: approve/reject wallet requests
-app.patch("/api/admin/wallet-requests/:id", requireAdmin, async (req, res) => {
-  const status = req.body.status;
-
-  if (!["approved", "rejected"].includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
-  }
-
-  try {
-    const request = await transaction(async c => {
-      const r = await c.query(
-        "SELECT * FROM wallet_requests WHERE id=$1 FOR UPDATE",
-        [req.params.id]
-      );
-
-      if (!r.rows.length) {
-        const e = new Error("រកមិនឃើញសំណើ");
-        e.status = 404;
-        throw e;
-      }
-
-      const row = r.rows[0];
-
-      if (row.status !== "pending") {
-        const e = new Error("សំណើនេះត្រូវបានដោះស្រាយរួចហើយ");
-        e.status = 409;
-        throw e;
-      }
-
-      if (row.type === "deposit" && status === "approved") {
-        await c.query(
-          "UPDATE users SET balance=balance+$1 WHERE id=$2",
-          [row.amount, row.user_id]
-        );
-      }
-
-      if (row.type === "withdraw" && status === "rejected") {
-        await c.query(
-          "UPDATE users SET balance=balance+$1 WHERE id=$2",
-          [row.amount, row.user_id]
-        );
-      }
-
-      const updated = await c.query(
-        `UPDATE wallet_requests
-         SET status=$1,reviewed_at=NOW()
-         WHERE id=$2 RETURNING *`,
-        [status, row.id]
-      );
-
-      return updated.rows[0];
-    });
-
-    res.json({ ok: true, request });
-  } catch (e) {
-    res.status(e.status || 500).json({
-      error: e.message || "Cannot update request"
-    });
-  }
-});
-
-// OWNER: orders
-app.get("/api/admin/orders", requireAdmin, async (req, res) => {
-  try {
-    const r = await pool.query(
-      `SELECT o.*,u.username AS customer
-       FROM orders o JOIN users u ON u.id=o.user_id
-       ORDER BY o.created_at DESC LIMIT 500`
-    );
-
-    res.json(r.rows);
-  } catch (e) {
-    res.status(500).json({ error: "Database error" });
-  }
-});
-
-// OWNER: update order
-app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
-  const allowed = [
-    "payment_submitted",
-    "paid",
-    "processing",
-    "completed",
-    "rejected"
-  ];
-
-  const status = req.body.status;
-
-  if (!allowed.includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
-  }
-
-  try {
-    const r = await pool.query(
-      `UPDATE orders SET status=$1,updated_at=NOW()
-       WHERE id=$2 RETURNING *`,
-      [status, req.params.id]
-    );
-
-    if (!r.rows.length) {
-      return res.status(404).json({ error: "Order not found" });
-    }
-
-    await telegramText(
-      `📦 ORDER UPDATE\n` +
-      `Invoice: ${r.rows[0].invoice_no}\nStatus: ${status}`
-    );
-
-    res.json({ ok: true, order: r.rows[0] });
-  } catch (e) {
-    res.status(500).json({ error: "Cannot update order" });
-  }
-});
-
-// Reseller application
+// RESELLER APPLICATION
 app.post("/api/reseller/apply", async (req, res) => {
   try {
     const name = String(req.body.name || "").trim();
@@ -831,223 +625,282 @@ app.post("/api/reseller/apply", async (req, res) => {
     const contact = String(req.body.contact || "").trim();
 
     if (!name || !telegram) {
-      return res.status(400).json({
-        error: "សូមបំពេញឈ្មោះ និង Telegram"
-      });
+      return res.status(400).json({ error: "សូមបំពេញព័ត៌មានចាំបាច់" });
     }
 
-    const r = await pool.query(
+    const result = await pool.query(
       `INSERT INTO reseller_applications(name,telegram,contact)
        VALUES($1,$2,$3) RETURNING id`,
       [name, telegram, contact]
     );
 
-    await telegramText(
-      `📩 RESELLER APPLICATION\n` +
-      `Name: ${name}\nTelegram: ${telegram}\n` +
-      `Contact: ${contact}\nID: ${r.rows[0].id}`
+    telegramText(
+      `🤝 NEW RESELLER APPLICATION\nName: ${name}\nTelegram: ${telegram}\nContact: ${contact}`
     );
 
     res.json({
-      ok: true,
-      message: "បានផ្ញើពាក្យស្នើសុំរួចរាល់!"
+      success: true,
+      message: "បានផ្ញើពាក្យសុំរួចហើយ។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យ។",
+      id: result.rows[0].id
     });
-  } catch (e) {
-    if (e.code === "23505") {
-      return res.status(409).json({
-        error: "Telegram នេះបានចុះឈ្មោះរួចហើយ"
-      });
-    }
-
-    res.status(500).json({
-      error: "មានបញ្ហាក្នុងការចុះឈ្មោះ"
-    });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចផ្ញើពាក្យសុំបានទេ" });
   }
 });
 
-// OWNER: reseller applications
-app.get("/api/admin/resellers", requireAdmin, async (req, res) => {
-  try {
-    const r = await pool.query(
-      "SELECT * FROM reseller_applications ORDER BY created_at DESC"
-    );
-    res.json(r.rows);
-  } catch (e) {
-    res.status(500).json({ error: "Database error" });
-  }
+// ADMIN STATS
+app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+  const [users, orders, sales, pending] = await Promise.all([
+    pool.query("SELECT COUNT(*) FROM users"),
+    pool.query("SELECT COUNT(*) FROM orders"),
+    pool.query("SELECT COALESCE(SUM(amount),0) AS total FROM orders WHERE status IN ('paid','processing','completed')"),
+    pool.query("SELECT COUNT(*) FROM orders WHERE status IN ('awaiting_payment','payment_submitted')")
+  ]);
+
+  res.json({
+    users: Number(users.rows[0].count),
+    orders: Number(orders.rows[0].count),
+    sales: Number(sales.rows[0].total),
+    pending: Number(pending.rows[0].count)
+  });
 });
 
-app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
-  const status = req.body.status;
-
-  if (!["approved", "rejected"].includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
-  }
-
-  try {
-    const r = await pool.query(
-      `UPDATE reseller_applications SET status=$1
-       WHERE id=$2 RETURNING *`,
-      [status, req.params.id]
-    );
-
-    if (!r.rows.length) {
-      return res.status(404).json({ error: "Not found" });
-    }
-
-    res.json({ ok: true, reseller: r.rows[0] });
-  } catch (e) {
-    res.status(500).json({ error: "Database error" });
-  }
-});
-
-// OWNER: get settings
-app.get("/api/admin/settings", requireAdmin, async (req, res) => {
-  try {
-    res.json(await getSettings());
-  } catch (e) {
-    res.status(500).json({ error: "Cannot load settings" });
-  }
-});
-
-// Save image from base64
-function saveImage(data, filename) {
-  if (!data) return null;
-
-  const match = String(data).match(
-    /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/
+// ADMIN USERS
+app.get("/api/admin/users", requireAdmin, async (req, res) => {
+  const result = await pool.query(
+    `SELECT id,username,balance,created_at
+     FROM users ORDER BY id DESC`
   );
 
-  if (!match) {
-    throw new Error("រូបភាពត្រូវជា PNG, JPG ឬ WEBP");
+  res.json({ users: result.rows });
+});
+
+// ADMIN CHANGE BALANCE
+app.post("/api/admin/users/:id/balance", requireAdmin, async (req, res) => {
+  const amount = Number(req.body.amount);
+
+  if (!Number.isFinite(amount) || amount === 0) {
+    return res.status(400).json({ error: "ចំនួនប្រាក់មិនត្រឹមត្រូវ" });
   }
 
-  const buffer = Buffer.from(match[2], "base64");
+  const result = await pool.query(
+    `UPDATE users SET balance=balance+$1
+     WHERE id=$2 RETURNING id,username,balance`,
+    [amount, req.params.id]
+  );
 
-  if (buffer.length > 4 * 1024 * 1024) {
-    throw new Error("រូបភាពធំពេក។ អតិបរមា 4MB");
+  if (!result.rows.length) {
+    return res.status(404).json({ error: "រកមិនឃើញគណនី" });
   }
 
-  const ext = {
-    "image/png": "png",
-    "image/jpeg": "jpg",
-    "image/webp": "webp"
-  }[match[1]];
+  res.json({ success: true, user: result.rows[0] });
+});
 
-  const folder = path.join(__dirname, "images");
-  fs.mkdirSync(folder, { recursive: true });
+// ADMIN ORDERS
+app.get("/api/admin/orders", requireAdmin, async (req, res) => {
+  const result = await pool.query(
+    `SELECT o.*,u.username AS customer
+     FROM orders o LEFT JOIN users u ON u.id=o.user_id
+     ORDER BY o.id DESC`
+  );
 
-  const file = path.join(folder, filename + "." + ext);
-  fs.writeFileSync(file, buffer);
+  res.json({ orders: result.rows });
+});
 
-  return "/images/" + filename + "." + ext;
-}
+// ADMIN UPDATE ORDER STATUS
+app.post("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
+  const allowed = [
+    "awaiting_payment",
+    "payment_submitted",
+    "paid",
+    "processing",
+    "completed",
+    "rejected"
+  ];
 
-// OWNER: update settings
-app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
+  const status = String(req.body.status || "");
+
+  if (!allowed.includes(status)) {
+    return res.status(400).json({ error: "ស្ថានភាពមិនត្រឹមត្រូវ" });
+  }
+
+  const result = await pool.query(
+    `UPDATE orders SET status=$1 WHERE id=$2 RETURNING *`,
+    [status, req.params.id]
+  );
+
+  if (!result.rows.length) {
+    return res.status(404).json({ error: "រកមិនឃើញ Order" });
+  }
+
+  res.json({ success: true, order: result.rows[0] });
+});
+
+// ADMIN WALLET REQUESTS
+app.get("/api/admin/wallet-requests", requireAdmin, async (req, res) => {
+  const result = await pool.query(
+    `SELECT w.*,u.username
+     FROM wallet_requests w
+     JOIN users u ON u.id=w.user_id
+     ORDER BY w.id DESC`
+  );
+
+  res.json({ requests: result.rows });
+});
+
+// ADMIN APPROVE / REJECT WALLET REQUEST
+app.post("/api/admin/wallet-requests/:id/status", requireAdmin, async (req, res) => {
   try {
-    const settings = await getSettings();
+    const status = String(req.body.status || "");
 
-    const textFields = [
-      "siteName",
-      "telegramLink",
-      "heroText"
-    ];
-
-    for (const key of textFields) {
-      if (req.body[key] !== undefined) {
-        settings[key] = String(req.body[key]).slice(0, 500);
-      }
+    if (!["approved", "rejected"].includes(status)) {
+      return res.status(400).json({ error: "ស្ថានភាពមិនត្រឹមត្រូវ" });
     }
 
-    if (req.body.publicPackages !== undefined) {
-      settings.publicPackages = req.body.publicPackages;
-    }
+    const request = await transaction(async client => {
+      const found = await client.query(
+        "SELECT * FROM wallet_requests WHERE id=$1 FOR UPDATE",
+        [req.params.id]
+      );
 
-    if (req.body.resellerPrices !== undefined) {
-      settings.resellerPrices = req.body.resellerPrices;
-    }
+      if (!found.rows.length) throw new Error("រកមិនឃើញសំណើ");
+      const item = found.rows[0];
 
-    for (const key of ["publicPackages", "resellerPrices"]) {
-      if (!Array.isArray(settings[key]) || settings[key].length > 100) {
-        return res.status(400).json({
-          error: "បញ្ជីតម្លៃមិនត្រឹមត្រូវ"
-        });
+      if (item.status !== "pending") {
+        throw new Error("សំណើនេះត្រូវបានដោះស្រាយរួចហើយ");
       }
 
-      const seen = new Set();
+      await client.query(
+        "UPDATE wallet_requests SET status=$1 WHERE id=$2",
+        [status, item.id]
+      );
 
-      for (const p of settings[key]) {
-        const robux = Number(p.robux);
-        const price = Number(p.price);
-
-        if (!Number.isInteger(robux) || robux <= 0 ||
-            !Number.isFinite(price) || price <= 0 ||
-            price > 100000) {
-          return res.status(400).json({
-            error: "តម្លៃ Robux មិនត្រឹមត្រូវ"
-          });
-        }
-
-        if (seen.has(robux)) {
-          return res.status(400).json({
-            error: "មានកញ្ចប់ Robux ស្ទួនគ្នា"
-          });
-        }
-
-        seen.add(robux);
+      if (item.type === "deposit" && status === "approved") {
+        await client.query(
+          "UPDATE users SET balance=balance+$1 WHERE id=$2",
+          [item.amount, item.user_id]
+        );
       }
-    }
 
-    if (req.body.qrImage) {
-      settings.paymentQr = saveImage(
-        req.body.qrImage,
-        "payment-qr"
-      );
-    }
+      if (item.type === "withdraw" && status === "rejected") {
+        await client.query(
+          "UPDATE users SET balance=balance+$1 WHERE id=$2",
+          [item.amount, item.user_id]
+        );
+      }
 
-    if (req.body.logoImage) {
-      settings.logo = saveImage(
-        req.body.logoImage,
-        "site-logo"
-      );
-    }
+      return item;
+    });
 
-    if (req.body.backgroundImage) {
-      settings.background = saveImage(
-        req.body.backgroundImage,
-        "site-background"
-      );
-    }
+    res.json({ success: true, request });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// ADMIN RESELLERS
+app.get("/api/admin/resellers", requireAdmin, async (req, res) => {
+  const result = await pool.query(
+    "SELECT * FROM reseller_applications ORDER BY id DESC"
+  );
+
+  res.json({ resellers: result.rows });
+});
+
+app.post("/api/admin/resellers/:id/status", requireAdmin, async (req, res) => {
+  const status = String(req.body.status || "");
+
+  if (!["approved", "rejected"].includes(status)) {
+    return res.status(400).json({ error: "ស្ថានភាពមិនត្រឹមត្រូវ" });
+  }
+
+  const result = await pool.query(
+    `UPDATE reseller_applications SET status=$1
+     WHERE id=$2 RETURNING *`,
+    [status, req.params.id]
+  );
+
+  if (!result.rows.length) {
+    return res.status(404).json({ error: "រកមិនឃើញពាក្យសុំ" });
+  }
+
+  res.json({ success: true, reseller: result.rows[0] });
+});
+
+// ADMIN SETTINGS
+app.get("/api/admin/settings", requireAdmin, async (req, res) => {
+  res.json(await getSettings());
+});
+
+app.post("/api/admin/settings", requireAdmin, async (req, res) => {
+  try {
+    const old = await getSettings();
+    const updated = { ...old, ...req.body };
 
     await pool.query(
-      `UPDATE site_settings SET settings=$1::jsonb WHERE id=1`,
+      `INSERT INTO site_settings(key,value)
+       VALUES('main',$1)
+       ON CONFLICT(key) DO UPDATE SET value=$1`,
+      [JSON.stringify(updated)]
+    );
+
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចរក្សាទុក Settings បានទេ" });
+  }
+});
+
+// ADMIN SAVE IMAGE
+app.post("/api/admin/image", requireAdmin, async (req, res) => {
+  try {
+    const { type, image } = req.body;
+
+    if (!["qr", "logo", "background"].includes(type)) {
+      return res.status(400).json({ error: "ប្រភេទរូបភាពមិនត្រឹមត្រូវ" });
+    }
+
+    const match = String(image || "").match(/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/);
+
+    if (!match) {
+      return res.status(400).json({ error: "រូបភាពមិនត្រឹមត្រូវ" });
+    }
+
+    const ext = match[1] === "jpeg" ? "jpg" : match[1];
+    const folder = path.join(__dirname, "images");
+
+    fs.mkdirSync(folder, { recursive: true });
+
+    const filename = type === "qr"
+      ? `payment-qr.${ext}`
+      : `${type}.${ext}`;
+
+    fs.writeFileSync(
+      path.join(folder, filename),
+      Buffer.from(match[2], "base64")
+    );
+
+    const settings = await getSettings();
+
+    if (type === "qr") settings.paymentQr = `/images/${filename}`;
+    if (type === "logo") settings.logo = `/images/${filename}`;
+    if (type === "background") settings.background = `/images/${filename}`;
+
+    await pool.query(
+      `INSERT INTO site_settings(key,value)
+       VALUES('main',$1)
+       ON CONFLICT(key) DO UPDATE SET value=$1`,
       [JSON.stringify(settings)]
     );
 
-    res.json({
-      ok: true,
-      message: "រក្សាទុកការកំណត់បានជោគជ័យ!",
-      settings: {
-        siteName: settings.siteName,
-        telegramLink: settings.telegramLink,
-        heroText: settings.heroText,
-        paymentQr: settings.paymentQr,
-        logo: settings.logo,
-        background: settings.background
-      }
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(400).json({
-      error: e.message || "Cannot save settings"
-    });
+    res.json({ success: true, url: `/images/${filename}` });
+  } catch (error) {
+    res.status(500).json({ error: "មិនអាចរក្សាទុករូបភាពបានទេ" });
   }
 });
 
-// OWNER dashboard
+// ADMIN PAGE
 app.get("/admin", (req, res) => {
-  res.type("html").send(ADMIN_HTML);
+  res.send(ADMIN_HTML);
 });
 
 const ADMIN_HTML = `<!DOCTYPE html>
@@ -1055,460 +908,191 @@ const ADMIN_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAK STORE OWNER</title>
+<title>SAK STORE ADMIN</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#050d1c;color:#f3f7ff;font-family:Arial}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.box{background:#10213d;border:1px solid #29466f;border-radius:14px;padding:18px;margin:15px 0}
-input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #345;background:#071225;color:white;margin:7px 0}
-textarea{min-height:140px}
-button{padding:10px 13px;border:0;border-radius:8px;color:white;background:#0878db;cursor:pointer;margin:4px}
-.ok{background:#087b50}.no{background:#a83245}.gold{background:#a77916}
-.card{padding:14px;border:1px solid #29466f;border-radius:10px;margin:10px 0;line-height:1.8;overflow-wrap:anywhere}
-.muted{color:#aabbd5}.hidden{display:none!important}
-.tabs{display:flex;flex-wrap:wrap;gap:5px}
-.stat{display:inline-block;background:#071225;border:1px solid #29466f;padding:14px;border-radius:10px;margin:5px;min-width:130px}
-img.preview{max-width:180px;max-height:180px;display:block;margin:10px 0;background:white;padding:5px;border-radius:8px}
-h1{color:#29c7ff}
+body{margin:0;padding:20px;background:#071126;color:white;font-family:Arial}
+main{max-width:1000px;margin:auto}
+section{background:#10203b;padding:18px;border-radius:12px;margin:15px 0}
+input,button,select{padding:11px;border-radius:8px;border:0;margin:5px}
+input{background:#071126;color:white;border:1px solid #345}
+button{background:#0879dc;color:white;font-weight:bold;cursor:pointer}
+.card{background:#071126;border:1px solid #345;padding:12px;border-radius:10px;margin:10px 0;line-height:1.8}
+small{color:#a9c1e4}
 </style>
 </head>
 <body>
 <main>
-<h1>👑 SAK STORE - OWNER</h1>
-<p class="muted">ប្រព័ន្ធគ្រប់គ្រង Website</p>
-
-<div class="box" id="loginBox">
-<h2>ចូល OWNER</h2>
-<input id="pass" type="password" placeholder="Admin Password">
-<button onclick="login()">ចូលប្រព័ន្ធ</button>
-<p id="loginMsg"></p>
-</div>
-
-<div id="dashboard" class="hidden">
-<div class="box">
-<button onclick="loadAll()">🔄 Refresh</button>
-<button class="no" onclick="logout()">ចាកចេញ</button>
+<h1>👑 SAK STORE OWNER</h1>
+<section id="login">
+<h3>ចូលប្រព័ន្ធម្ចាស់ហាង</h3>
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="login()">ចូល</button>
+<p id="msg"></p>
+</section>
+<div id="dashboard" style="display:none">
+<section>
+<h2>📊 ស្ថិតិហាង</h2>
 <div id="stats"></div>
-</div>
-
-<div class="box">
-<h2>📋 មុខងារ OWNER</h2>
-<div class="tabs">
-<button onclick="tab('settings')">ការកំណត់ Website</button>
-<button onclick="tab('packages')">តម្លៃ Robux</button>
-<button onclick="tab('wallets')">Wallet</button>
-<button onclick="tab('orders')">Order</button>
-<button onclick="tab('users')">អតិថិជន</button>
-<button onclick="tab('resellers')">RESELLER</button>
-</div>
-</div>
-
-<div class="box" id="settings">
-<h2>⚙️ កែព័ត៌មាន Website</h2>
-<label>ឈ្មោះហាង</label>
-<input id="siteName">
-<label>Telegram Link</label>
-<input id="telegramLink">
-<label>អត្ថបទស្វាគមន៍</label>
-<input id="heroText">
-<label>QR បង់ប្រាក់</label>
-<img id="qrPreview" class="preview">
-<input type="file" id="qrFile" accept="image/png,image/jpeg,image/webp">
-<label>Logo</label>
-<img id="logoPreview" class="preview">
-<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp">
-<label>Background</label>
-<img id="bgPreview" class="preview">
-<input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp">
-<button class="ok" onclick="saveSettings()">រក្សាទុកការកំណត់</button>
-</div>
-
-<div class="box hidden" id="packages">
-<h2>💵 តម្លៃ Robux សាធារណៈ</h2>
-<p class="muted">មួយជួរមួយកញ្ចប់៖ Robux,Price ឧទាហរណ៍ 50,0.45</p>
-<textarea id="publicPackages"></textarea>
-<h2>តម្លៃ RESELLER ឯកជន</h2>
-<p class="muted">តម្លៃនេះមិនបង្ហាញជាសាធារណៈទេ។ មួយជួរមួយកញ្ចប់៖ Robux,Price</p>
-<textarea id="resellerPrices"></textarea>
-<button class="ok" onclick="savePrices()">រក្សាទុកតម្លៃ</button>
-</div>
-
-<div class="box hidden" id="wallets">
-<h2>💰 សំណើដាក់ប្រាក់ / ដកប្រាក់</h2>
-<div id="walletList"></div>
-</div>
-
-<div class="box hidden" id="orders">
-<h2>📦 ការកម្មង់ Robux</h2>
-<div id="orderList"></div>
-</div>
-
-<div class="box hidden" id="users">
+<button onclick="refreshAll()">ធ្វើបច្ចុប្បន្នភាព</button>
+</section>
+<section>
+<h2>🛒 ការកម្មង់</h2>
+<div id="orders"></div>
+</section>
+<section>
+<h2>💰 សំណើ Wallet</h2>
+<div id="wallets"></div>
+</section>
+<section>
 <h2>👥 គណនីអតិថិជន</h2>
-<div id="userList"></div>
-</div>
-
-<div class="box hidden" id="resellers">
+<div id="users"></div>
+</section>
+<section>
 <h2>🤝 សំណើ RESELLER</h2>
-<div id="resellerList"></div>
-</div>
+<div id="resellers"></div>
+</section>
+<section>
+<h2>⚙️ កំណត់ Website</h2>
+<label>ឈ្មោះហាង</label><br><input id="siteName"><br>
+<label>Telegram Link</label><br><input id="telegramLink" style="width:90%"><br>
+<label>Hero Text</label><br><input id="heroText" style="width:90%"><br>
+<button onclick="saveSettings()">រក្សាទុក</button>
+<p id="settingMsg"></p>
+</section>
+<section>
+<h2>💵 កែតម្លៃកញ្ចប់សាធារណៈ</h2>
+<textarea id="packages" rows="10" style="width:95%;background:#071126;color:white"></textarea><br>
+<button onclick="savePackages()">រក្សាទុកតម្លៃ</button>
+<p id="packageMsg"></p>
+</section>
 </div>
 </main>
-
 <script>
-let key=sessionStorage.getItem("sakAdminPassword")||"";
-const $=id=>document.getElementById(id);
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-
-async function call(url,method="GET",body){
- const r=await fetch(url,{
-  method,
-  headers:{
-   "Content-Type":"application/json",
-   "x-admin-password":key
-  },
-  body:body?JSON.stringify(body):undefined
- });
+let pw="";
+async function call(url,options={}){
+ const r=await fetch(url,{...options,headers:{
+  "Content-Type":"application/json",
+  "x-admin-password":pw,
+  ...(options.headers||{})
+ }});
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw Error(d.error||"មានបញ្ហា");
  return d;
 }
-
 async function login(){
- key=$("pass").value;
- if(!key)return;
- $("loginMsg").textContent="កំពុងពិនិត្យ...";
+ pw=document.getElementById("password").value;
  try{
   await call("/api/admin/stats");
-  sessionStorage.setItem("sakAdminPassword",key);
-  show();
- }catch(e){
-  $("loginMsg").textContent=e.message;
- }
+  sessionStorage.setItem("sakAdmin",pw);
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  refreshAll();
+ }catch(e){document.getElementById("msg").textContent=e.message;}
 }
-
-function show(){
- $("loginBox").classList.add("hidden");
- $("dashboard").classList.remove("hidden");
- loadAll();
-}
-
-function logout(){
- key="";
- sessionStorage.removeItem("sakAdminPassword");
- $("dashboard").classList.add("hidden");
- $("loginBox").classList.remove("hidden");
- $("pass").value="";
-}
-
-function tab(id){
- ["settings","packages","wallets","orders","users","resellers"]
- .forEach(x=>$(x).classList.toggle("hidden",x!==id));
-}
-
-async function loadAll(){
+async function refreshAll(){
  try{
-  await Promise.all([
-   loadStats(),
-   loadSettings(),
-   loadWallets(),
-   loadOrders(),
-   loadUsers(),
-   loadResellers()
+  const [s,o,w,u,r]=await Promise.all([
+   call("/api/admin/stats"),
+   call("/api/admin/orders"),
+   call("/api/admin/wallet-requests"),
+   call("/api/admin/users"),
+   call("/api/admin/resellers")
   ]);
- }catch(e){
-  alert(e.message);
-  logout();
- }
-}
+  document.getElementById("stats").textContent=
+   "អតិថិជន៖ "+s.users+" | Order៖ "+s.orders+
+   " | សរុបការលក់៖ $"+Number(s.sales).toFixed(2)+
+   " | កំពុងរង់ចាំ៖ "+s.pending;
 
-async function loadStats(){
- const s=await call("/api/admin/stats");
- $("stats").innerHTML=
- '<div class="stat">អតិថិជន<br><b>'+s.users+'</b></div>'+
- '<div class="stat">Order<br><b>'+s.orders+'</b></div>'+
- '<div class="stat">លក់បាន<br><b>$'+Number(s.completedSales).toFixed(2)+'</b></div>'+
- '<div class="stat">រង់ចាំ<br><b>'+s.pendingOrders+'</b></div>'+
- '<div class="stat">Reseller<br><b>'+s.resellers+'</b></div>';
-}
+  document.getElementById("orders").innerHTML=o.orders.map(x=>
+   '<div class="card"><b>'+x.invoice_no+'</b><br>'+
+   'អតិថិជន៖ '+x.customer+'<br>Roblox៖ '+x.username+
+   '<br>'+x.robux+' Robux | $'+Number(x.amount).toFixed(2)+
+   '<br>បង់តាម៖ '+x.payment_method+' | '+x.status+
+   '<br><select id="st'+x.id+'">'+
+   ['awaiting_payment','payment_submitted','paid','processing','completed','rejected'].map(v=>
+   '<option '+(v===x.status?'selected':'')+'>'+v+'</option>').join('')+
+   '</select><button onclick="orderStatus('+x.id+')">ប្ដូរស្ថានភាព</button></div>'
+  ).join("")||"មិនទាន់មាន Order";
 
-async function loadSettings(){
- const s=await call("/api/admin/settings");
- $("siteName").value=s.siteName||"";
- $("telegramLink").value=s.telegramLink||"";
- $("heroText").value=s.heroText||"";
- $("qrPreview").src=s.paymentQr||"/images/payment-qr.jpg";
- $("logoPreview").src=s.logo||"";
- $("bgPreview").src=s.background||"";
- $("publicPackages").value=(s.publicPackages||[])
- .map(x=>x.robux+","+x.price).join("\\n");
- $("resellerPrices").value=(s.resellerPrices||[])
- .map(x=>x.robux+","+x.price).join("\\n");
-}
+  document.getElementById("wallets").innerHTML=w.requests.map(x=>
+   '<div class="card">#'+x.id+' | '+x.username+' | '+x.type+
+   ' | $'+Number(x.amount).toFixed(2)+' | '+x.status+
+   '<br>'+x.note+
+   (x.status==="pending"?
+   '<br><button onclick="walletStatus('+x.id+',\\'approved\\')">អនុម័ត</button>'+
+   '<button onclick="walletStatus('+x.id+',\\'rejected\\')">បដិសេធ</button>':'')+
+   '</div>'
+  ).join("")||"មិនមានសំណើ";
 
-function readPackages(id){
- return $(id).value.split("\\n")
- .map(x=>x.trim()).filter(Boolean).map(line=>{
-  const p=line.split(",");
-  if(p.length!==2)throw Error("សូមប្រើទម្រង់ Robux,Price");
-  return {robux:Number(p[0]),price:Number(p[1])};
- });
-}
+  document.getElementById("users").innerHTML=u.users.map(x=>
+   '<div class="card">'+x.username+' | សមតុល្យ $'+Number(x.balance).toFixed(2)+
+   '<br><input id="bal'+x.id+'" type="number" step="0.01" placeholder="ចំនួនប្រាក់ + ឬ -">'+
+   '<button onclick="balance('+x.id+')">កែសមតុល្យ</button></div>'
+  ).join("");
 
-async function imageData(id){
- const file=$(id).files[0];
- if(!file)return undefined;
- if(file.size>4*1024*1024)throw Error("រូបភាពធំពេក។ អតិបរមា 4MB");
- return await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=()=>reject(Error("មិនអាចអានរូបភាពបាន"));
-  reader.readAsDataURL(file);
- });
-}
+  document.getElementById("resellers").innerHTML=r.resellers.map(x=>
+   '<div class="card">'+x.name+' | '+x.telegram+' | '+x.status+
+   (x.status==="pending"?
+   '<br><button onclick="resellerStatus('+x.id+',\\'approved\\')">អនុម័ត</button>'+
+   '<button onclick="resellerStatus('+x.id+',\\'rejected\\')">បដិសេធ</button>':'')+
+   '</div>'
+  ).join("")||"មិនមានសំណើ";
 
+  const settings=await call("/api/admin/settings");
+  document.getElementById("siteName").value=settings.siteName||"";
+  document.getElementById("telegramLink").value=settings.telegramLink||"";
+  document.getElementById("heroText").value=settings.heroText||"";
+  document.getElementById("packages").value=JSON.stringify(settings.publicPackages,null,2);
+ }catch(e){alert(e.message);}
+}
+async function orderStatus(id){
+ await call("/api/admin/orders/"+id+"/status",{method:"POST",body:JSON.stringify({status:document.getElementById("st"+id).value})});
+ refreshAll();
+}
+async function walletStatus(id,status){
+ await call("/api/admin/wallet-requests/"+id+"/status",{method:"POST",body:JSON.stringify({status})});
+ refreshAll();
+}
+async function resellerStatus(id,status){
+ await call("/api/admin/resellers/"+id+"/status",{method:"POST",body:JSON.stringify({status})});
+ refreshAll();
+}
+async function balance(id){
+ const amount=Number(document.getElementById("bal"+id).value);
+ await call("/api/admin/users/"+id+"/balance",{method:"POST",body:JSON.stringify({amount})});
+ refreshAll();
+}
 async function saveSettings(){
+ await call("/api/admin/settings",{method:"POST",body:JSON.stringify({
+  siteName:document.getElementById("siteName").value,
+  telegramLink:document.getElementById("telegramLink").value,
+  heroText:document.getElementById("heroText").value
+ })});
+ document.getElementById("settingMsg").textContent="បានរក្សាទុក!";
+}
+async function savePackages(){
  try{
-  const body={
-   siteName:$("siteName").value,
-   telegramLink:$("telegramLink").value,
-   heroText:$("heroText").value
-  };
-  const qr=await imageData("qrFile");
-  const logo=await imageData("logoFile");
-  const bg=await imageData("bgFile");
-  if(qr)body.qrImage=qr;
-  if(logo)body.logoImage=logo;
-  if(bg)body.backgroundImage=bg;
-  await call("/api/admin/settings","PATCH",body);
-  alert("រក្សាទុកបានជោគជ័យ!");
-  loadSettings();
- }catch(e){alert(e.message);}
+  const publicPackages=JSON.parse(document.getElementById("packages").value);
+  await call("/api/admin/settings",{method:"POST",body:JSON.stringify({publicPackages})});
+  document.getElementById("packageMsg").textContent="បានរក្សាទុក!";
+ }catch(e){document.getElementById("packageMsg").textContent=e.message;}
 }
-
-async function savePrices(){
- try{
-  await call("/api/admin/settings","PATCH",{
-   publicPackages:readPackages("publicPackages"),
-   resellerPrices:readPackages("resellerPrices")
-  });
-  alert("រក្សាទុកតម្លៃបានជោគជ័យ!");
- }catch(e){alert(e.message);}
-}
-
-async function loadWallets(){
- const rows=await call("/api/admin/wallet-requests");
- $("walletList").innerHTML=rows.length?rows.map(x=>
- '<div class="card">'+
- '<b>សំណើលេខ៖</b> '+esc(x.id)+'<br>'+
- '<b>គណនី៖</b> '+esc(x.username)+'<br>'+
- '<b>ប្រភេទ៖</b> '+(x.type==="deposit"?"ដាក់ប្រាក់":"ដកប្រាក់")+'<br>'+
- '<b>ចំនួន៖</b> $'+Number(x.amount).toFixed(2)+'<br>'+
- '<b>ព័ត៌មាន៖</b> '+esc(x.note||"")+'<br>'+
- '<b>ស្ថានភាព៖</b> '+esc(x.status)+
- (x.status==="pending"?
- '<br><button class="ok" onclick="reviewWallet('+x.id+',\\'approved\\')">អនុម័ត</button>'+
- '<button class="no" onclick="reviewWallet('+x.id+',\\'rejected\\')">បដិសេធ</button>':'')+
- '</div>'
- ).join(""):"មិនមានសំណើទេ";
-}
-
-async function reviewWallet(id,status){
- if(!confirm("តើអ្នកចង់បន្តមែនទេ?"))return;
- try{
-  await call("/api/admin/wallet-requests/"+id,"PATCH",{status});
-  await loadWallets();
-  await loadStats();
-  alert("បានធ្វើបច្ចុប្បន្នភាព!");
- }catch(e){alert(e.message);}
-}
-
-async function loadOrders(){
- const rows=await call("/api/admin/orders");
- $("orderList").innerHTML=rows.length?rows.map(x=>
- '<div class="card">'+
- '<b>លេខ៖</b> '+esc(x.invoice_no)+'<br>'+
- '<b>អតិថិជន៖</b> '+esc(x.customer)+'<br>'+
- '<b>Roblox៖</b> '+esc(x.username)+'<br>'+
- '<b>Robux៖</b> '+esc(x.robux)+'<br>'+
- '<b>តម្លៃ៖</b> $'+Number(x.amount).toFixed(2)+'<br>'+
- '<b>ស្ថានភាព៖</b> '+esc(x.status)+'<br>'+
- '<button onclick="setOrder('+x.id+',\\'paid\\')">បានបង់</button>'+
- '<button onclick="setOrder('+x.id+',\\'processing\\')">កំពុងផ្ញើ</button>'+
- '<button class="ok" onclick="setOrder('+x.id+',\\'completed\\')">បានផ្ញើរួច</button>'+
- '<button class="no" onclick="setOrder('+x.id+',\\'rejected\\')">បដិសេធ</button>'+
- '</div>'
- ).join(""):"មិនមាន Order ទេ";
-}
-
-async function setOrder(id,status){
- if(status==="paid"&&!confirm("តើអ្នកបានពិនិត្យប្រាក់ចូលពិតប្រាកដហើយឬនៅ?"))return;
- try{
-  await call("/api/admin/orders/"+id,"PATCH",{status});
-  await loadOrders();
-  await loadStats();
-  alert("បានកែស្ថានភាព Order!");
- }catch(e){alert(e.message);}
-}
-
-async function loadUsers(){
- const rows=await call("/api/admin/users");
- $("userList").innerHTML=rows.length?rows.map(x=>
- '<div class="card">'+
- '<b>គណនី៖</b> '+esc(x.username)+'<br>'+
- '<b>ID៖</b> '+esc(x.id)+'<br>'+
- '<b>សមតុល្យ៖</b> $'+Number(x.balance).toFixed(2)+'<br>'+
- '<button class="ok" onclick="changeBalance('+x.id+',\\'add\\')">បន្ថែមប្រាក់</button>'+
- '<button class="no" onclick="changeBalance('+x.id+',\\'subtract\\')">ដកប្រាក់</button>'+
- '</div>'
- ).join(""):"មិនមានអតិថិជនទេ";
-}
-
-async function changeBalance(id,action){
- const value=prompt("បញ្ចូលចំនួនប្រាក់ USD:");
- if(value===null)return;
- const amount=Number(value);
- if(!Number.isFinite(amount)||amount<=0)return alert("ចំនួនមិនត្រឹមត្រូវ");
- if(!confirm("តើអ្នកចង់ "+(action==="add"?"បន្ថែម":"ដក")+
- " $"+amount.toFixed(2)+" មែនទេ?"))return;
- try{
-  await call("/api/admin/users/"+id+"/balance","PATCH",{action,amount});
-  await loadUsers();
-  alert("បានកែសមតុល្យរួចរាល់!");
- }catch(e){alert(e.message);}
-}
-
-async function loadResellers(){
- const rows=await call("/api/admin/resellers");
- $("resellerList").innerHTML=rows.length?rows.map(x=>
- '<div class="card">'+
- '<b>ឈ្មោះ៖</b> '+esc(x.name)+'<br>'+
- '<b>Telegram៖</b> '+esc(x.telegram)+'<br>'+
- '<b>ទំនាក់ទំនង៖</b> '+esc(x.contact||"")+'<br>'+
- '<b>ស្ថានភាព៖</b> '+esc(x.status)+'<br>'+
- '<button class="ok" onclick="reviewReseller('+x.id+',\\'approved\\')">អនុម័ត</button>'+
- '<button class="no" onclick="reviewReseller('+x.id+',\\'rejected\\')">បដិសេធ</button>'+
- '</div>'
- ).join(""):"មិនមានពាក្យសុំទេ";
-}
-
-async function reviewReseller(id,status){
- try{
-  await call("/api/admin/resellers/"+id,"PATCH",{status});
-  await loadResellers();
-  alert("បានធ្វើបច្ចុប្បន្នភាព!");
- }catch(e){alert(e.message);}
-}
-
-if(key){
- call("/api/admin/stats").then(show).catch(logout);
-}
+pw=sessionStorage.getItem("sakAdmin")||"";
+if(pw)login();
 </script>
 </body>
 </html>`;
 
-// Database and server startup
-async function start() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS site_settings(
-      id INTEGER PRIMARY KEY CHECK(id=1),
-      settings JSONB NOT NULL
-    )
-  `);
+// START SERVER
+const PORT = process.env.PORT || 3000;
 
-  await pool.query(
-    `INSERT INTO site_settings(id,settings)
-     VALUES(1,$1::jsonb) ON CONFLICT(id) DO NOTHING`,
-    [JSON.stringify(DEFAULT_SETTINGS)]
-  );
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS reseller_applications(
-      id BIGSERIAL PRIMARY KEY,
-      name VARCHAR(80) NOT NULL,
-      telegram VARCHAR(100) UNIQUE NOT NULL,
-      contact VARCHAR(100),
-      status VARCHAR(20) DEFAULT 'pending',
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS users(
-      id BIGSERIAL PRIMARY KEY,
-      username VARCHAR(24) NOT NULL,
-      username_lower VARCHAR(24) UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      password_salt TEXT NOT NULL,
-      balance NUMERIC(12,2) NOT NULL DEFAULT 0
-        CHECK(balance>=0),
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS user_sessions(
-      id BIGSERIAL PRIMARY KEY,
-      user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      token_hash TEXT UNIQUE NOT NULL,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      expires_at TIMESTAMPTZ DEFAULT NOW()+INTERVAL '30 days'
-    )
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS orders(
-      id BIGSERIAL PRIMARY KEY,
-      invoice_no VARCHAR(40) UNIQUE,
-      user_id BIGINT NOT NULL REFERENCES users(id),
-      username VARCHAR(40) NOT NULL,
-      robux INTEGER NOT NULL,
-      amount NUMERIC(12,2) NOT NULL,
-      status VARCHAR(30) NOT NULL DEFAULT 'payment_submitted',
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS wallet_requests(
-      id BIGSERIAL PRIMARY KEY,
-      user_id BIGINT NOT NULL REFERENCES users(id),
-      type VARCHAR(20) NOT NULL
-        CHECK(type IN('deposit','withdraw')),
-      amount NUMERIC(12,2) NOT NULL,
-      note TEXT,
-      status VARCHAR(20) NOT NULL DEFAULT 'pending',
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      reviewed_at TIMESTAMPTZ
-    )
-  `);
-
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS orders_user_idx
-    ON orders(user_id,created_at DESC)
-  `);
-
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS wallet_requests_user_idx
-    ON wallet_requests(user_id,created_at DESC)
-  `);
-
-  await pool.query(`
-    UPDATE orders
-    SET invoice_no='K'||LPAD(id::text,5,'0')
-    WHERE invoice_no IS NULL
-  `);
-
-  const port = process.env.PORT || 3000;
-
-  app.listen(port, () => {
-    console.log("SAK STORE running on port " + port);
+initDatabase()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log("SAK STORE running on port " + PORT);
+    });
+  })
+  .catch(error => {
+    console.error("Database initialization failed:", error);
+    process.exit(1);
   });
-}
-
-start().catch(e => {
-  console.error("Startup error:", e);
-  process.exit(1);
-});
