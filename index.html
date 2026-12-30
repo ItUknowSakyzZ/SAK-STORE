@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SAK STORE - Robux Top Up</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090e1b;color:white;font-family:Arial,sans-serif}
@@ -15,6 +16,7 @@ header{background:#111a2d;padding:18px 5%;display:flex;justify-content:space-bet
 .nav a,.nav button{color:white;text-decoration:none;padding:10px 12px;border:0;border-radius:9px;font-size:12px;font-weight:bold;cursor:pointer}
 .telegram{background:#168b59}
 .reseller{background:#ed414b}
+.owner{background:linear-gradient(135deg,#d99b19,#ffca45);color:#111!important}
 .container{max-width:850px;margin:30px auto;padding:15px}
 .hero{background:linear-gradient(135deg,#182b4b,#111827);border:1px solid #30415e;border-radius:18px;padding:28px;text-align:center}
 .hero h1{font-size:30px;margin:10px 0}
@@ -49,47 +51,34 @@ footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
 }
 </style>
 </head>
+
 <body>
 
-
 <header>
-  <div class="logo">SAK <span>STORE</span></div>
+  <div class="logo" id="logo">SAK <span>STORE</span></div>
 
   <div class="nav">
-    <a class="telegram"
+    <a class="telegram" id="telegramLink"
        href="https://t.me/ItUknowSakyzZ"
-       target="_blank">TELEGRAM</a>
+       target="_blank" rel="noopener">TELEGRAM</a>
 
     <a class="owner" href="/admin">👑 OWNER</a>
 
-    <button class="reseller"
-       onclick="showReseller()">RESELLER</button>
+    <button class="reseller" onclick="showReseller()">RESELLER</button>
   </div>
 </header>
-
-<style>
-.owner {
-  display: inline-block;
-  background: linear-gradient(135deg, #d99b19, #ffca45);
-  color: #111;
-  padding: 10px 16px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: bold;
-}
-</style>
-
 
 <div class="container">
 
   <section class="hero">
     <div class="status" id="status">កំពុងពិនិត្យ Stock...</div>
-    <h1>ROBLOX ROBUX TOP UP</h1>
-    <p>សូមស្វាគមន៍មកកាន់ SAK STORE</p>
+    <h1 id="heroTitle">ROBLOX ROBUX TOP UP</h1>
+    <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
   </section>
 
   <section class="panel">
     <h2>🛒 បញ្ជាទិញ Robux</h2>
+
     <label>Roblox Username</label>
     <input id="username" placeholder="បញ្ចូល Roblox Username របស់អ្នក">
 
@@ -98,7 +87,7 @@ footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
 
     <div class="total">
       <span>តម្លៃសរុប</span>
-      <strong id="price">$0.45</strong>
+      <strong id="price">$0.00</strong>
     </div>
 
     <button class="buy" onclick="buy()">ទិញឥឡូវនេះ</button>
@@ -107,22 +96,30 @@ footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
   <section class="panel" id="payment">
     <h2>💳 ការទូទាត់ប្រាក់</h2>
     <p id="details"></p>
-    <img class="qr" src="/payment-qr.png" alt="SAK STORE ACLEDA QR"
+
+    <img class="qr" id="paymentQr"
+      src="/payment-qr.png"
+      alt="SAK STORE ACLEDA QR"
       onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
+
     <p id="qrerror" class="note" style="display:none;color:#ff8888">
       មិនទាន់រកឃើញរូប QR ទេ។ សូមពិនិត្យឈ្មោះរូប QR ក្នុង GitHub។
     </p>
+
     <p class="note">
       1. សូមស្កេន QR ដើម្បីបង់ប្រាក់។<br>
       2. សូមរក្សាទុកវិក្កយបត្រទូទាត់។<br>
       3. ផ្ញើវិក្កយបត្រទៅ Admin ដើម្បីផ្ទៀងផ្ទាត់។
     </p>
-    <a href="https://t.me/ItUknowSakyzZ" style="display:block;text-align:center;background:#168b59;color:white;text-decoration:none;padding:14px;border-radius:10px">
+
+    <a id="paymentTelegram"
+      href="https://t.me/ItUknowSakyzZ"
+      target="_blank" rel="noopener"
+      style="display:block;text-align:center;background:#168b59;color:white;text-decoration:none;padding:14px;border-radius:10px">
       ផ្ញើវិក្កយបត្រទៅ Admin
     </a>
   </section>
 
-  <!-- Reseller Registration -->
   <section class="panel" id="resellerForm">
     <h2>🤝 ចុះឈ្មោះធ្វើ RESELLER</h2>
     <p class="note">សូមបំពេញព័ត៌មានខាងក្រោម ដើម្បីស្នើសុំធ្វើ Reseller ជាមួយ SAK STORE។</p>
@@ -141,125 +138,220 @@ footer{text-align:center;color:#8290a8;padding:30px;font-size:13px}
     </form>
 
     <div class="message success" id="applySuccess">
-      ✅ ពាក្យសុំរបស់អ្នកត្រូវបានផ្ញើជោគជ័យ! សូមរង់ចាំ Admin ពិនិត្យ និងអនុម័ត។
+      ✅ ពាក្យសុំរបស់អ្នកត្រូវបានផ្ញើជោគជ័យ!
     </div>
+
     <div class="message error" id="applyError"></div>
   </section>
 
 </div>
 
-<footer>© 2026 SAK STORE | All Rights Reserved</footer>
+<footer id="footer">© 2026 SAK STORE | All Rights Reserved</footer>
 
 <script>
-const products = [
-  {amount:50,price:0.45},
-  {amount:100,price:0.85},
-  {amount:200,price:1.70},
-  {amount:300,price:2.55},
-  {amount:400,price:3.40},
-  {amount:500,price:4.25},
-  {amount:1000,price:8.25}
-];
+let products = [];
+let selected = null;
 
-let selected=products[0];
-const packageBox=document.getElementById("packages");
-
-products.forEach((p,index)=>{
-  const button=document.createElement("button");
-  button.className="package"+(index===0?" active":"");
-  button.innerHTML=`<strong>${p.amount} Robux</strong><small>$${p.price.toFixed(2)}</small>`;
-  button.onclick=()=>{
-    selected=p;
-    document.querySelectorAll(".package").forEach(el=>el.classList.remove("active"));
-    button.classList.add("active");
-    document.getElementById("price").textContent="$"+p.price.toFixed(2);
-  };
-  packageBox.appendChild(button);
-});
-
-function buy(){
-  const username=document.getElementById("username").value.trim();
-  if(!username){alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");return;}
-
-  document.getElementById("details").innerHTML=
-    "Roblox Username: <b>"+escapeHTML(username)+"</b><br>"+
-    "Robux: <b>"+selected.amount+"</b><br>"+
-    "តម្លៃ: <b>$"+selected.price.toFixed(2)+"</b>";
-
-  document.getElementById("payment").style.display="block";
-  document.getElementById("payment").scrollIntoView({behavior:"smooth"});
-}
-
-function escapeHTML(text){
-  return String(text).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function escapeHTML(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
-function showReseller(){
-  const form=document.getElementById("resellerForm");
-  form.style.display="block";
+function renderPackages() {
+  const box = document.getElementById("packages");
+  box.innerHTML = "";
+
+  if (!products.length) {
+    box.textContent = "មិនទាន់មានតម្លៃ Robux ទេ។";
+    document.getElementById("price").textContent = "$0.00";
+    selected = null;
+    return;
+  }
+
+  products.forEach((p, index) => {
+    const button = document.createElement("button");
+    button.className = "package";
+
+    const name = document.createElement("strong");
+    name.textContent = Number(p.robux).toLocaleString() + " Robux";
+
+    const price = document.createElement("small");
+    price.textContent = "$" + Number(p.price).toFixed(2);
+
+    button.append(name, price);
+
+    button.onclick = () => {
+      selected = p;
+
+      document.querySelectorAll(".package").forEach(el => {
+        el.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      document.getElementById("price").textContent =
+        "$" + Number(p.price).toFixed(2);
+    };
+
+    box.appendChild(button);
+
+    if (index === 0) {
+      selected = p;
+      button.classList.add("active");
+      document.getElementById("price").textContent =
+        "$" + Number(p.price).toFixed(2);
+    }
+  });
+}
+
+// Load settings saved by Owner
+async function loadSettings() {
+  try {
+    const response = await fetch("/api/settings");
+    if (!response.ok) throw new Error("Cannot load settings");
+
+    const settings = await response.json();
+
+    if (settings.siteName) {
+      document.title = settings.siteName + " - Robux Top Up";
+      document.getElementById("logo").textContent = settings.siteName;
+    }
+
+    if (settings.telegramLink) {
+      document.getElementById("telegramLink").href = settings.telegramLink;
+      document.getElementById("paymentTelegram").href = settings.telegramLink;
+    }
+
+    if (settings.heroText) {
+      document.getElementById("heroText").textContent = settings.heroText;
+    }
+
+    if (settings.paymentQr) {
+      document.getElementById("paymentQr").src = settings.paymentQr;
+    }
+
+    if (Array.isArray(settings.publicPackages)) {
+      products = settings.publicPackages.filter(p =>
+        Number.isInteger(Number(p.robux)) &&
+        Number(p.robux) > 0 &&
+        Number.isFinite(Number(p.price)) &&
+        Number(p.price) > 0
+      );
+
+      renderPackages();
+    }
+
+  } catch (error) {
+    console.error("Settings error:", error);
+    document.getElementById("packages").textContent =
+      "មិនអាចទាញតម្លៃបានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  }
+}
+
+function buy() {
+  const username = document.getElementById("username").value.trim();
+
+  if (!username) {
+    alert("សូមបញ្ចូល Roblox Username ជាមុនសិន!");
+    return;
+  }
+
+  if (!selected) {
+    alert("មិនមានកញ្ចប់ Robux ទេ!");
+    return;
+  }
+
+  document.getElementById("details").innerHTML =
+    "Roblox Username: <b>" + escapeHTML(username) + "</b><br>" +
+    "Robux: <b>" + Number(selected.robux).toLocaleString() + "</b><br>" +
+    "តម្លៃ: <b>$" + Number(selected.price).toFixed(2) + "</b>";
+
+  document.getElementById("payment").style.display = "block";
+  document.getElementById("payment").scrollIntoView({behavior:"smooth"});
+}
+
+function showReseller() {
+  const form = document.getElementById("resellerForm");
+  form.style.display = "block";
   form.scrollIntoView({behavior:"smooth"});
 }
 
-document.getElementById("applyForm").addEventListener("submit",async function(e){
+// Reseller application
+document.getElementById("applyForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const btn=document.getElementById("submitBtn");
-  const success=document.getElementById("applySuccess");
-  const error=document.getElementById("applyError");
+  const btn = document.getElementById("submitBtn");
+  const success = document.getElementById("applySuccess");
+  const error = document.getElementById("applyError");
 
-  success.style.display="none";
-  error.style.display="none";
-  btn.disabled=true;
-  btn.textContent="កំពុងផ្ញើ...";
+  success.style.display = "none";
+  error.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "កំពុងផ្ញើ...";
 
-  try{
-    const response=await fetch("/api/reseller/apply",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        name:document.getElementById("resellerName").value.trim(),
-        telegram:document.getElementById("resellerTelegram").value.trim(),
-        contact:document.getElementById("resellerContact").value.trim()
+  try {
+    const response = await fetch("/api/reseller/apply", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        name: document.getElementById("resellerName").value.trim(),
+        telegram: document.getElementById("resellerTelegram").value.trim(),
+        contact: document.getElementById("resellerContact").value.trim()
       })
     });
 
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error || "មិនអាចផ្ញើពាក្យសុំបានទេ");
+    const data = await response.json();
 
-    success.textContent="✅ "+data.message;
-    success.style.display="block";
+    if (!response.ok) {
+      throw new Error(data.error || "មិនអាចផ្ញើពាក្យសុំបានទេ");
+    }
+
+    success.textContent = "✅ " + data.message;
+    success.style.display = "block";
     document.getElementById("applyForm").reset();
 
-  }catch(err){
-    error.textContent="❌ "+err.message;
-    error.style.display="block";
-  }finally{
-    btn.disabled=false;
-    btn.textContent="ផ្ញើពាក្យសុំ Reseller";
+  } catch (err) {
+    error.textContent = "❌ " + err.message;
+    error.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "ផ្ញើពាក្យសុំ Reseller";
   }
 });
 
-async function loadStock(){
-  const status=document.getElementById("status");
-  try{
-    const response=await fetch("/api/stock");
-    const data=await response.json();
-    if(!response.ok||!data.ok)throw new Error("API error");
+// Stock
+async function loadStock() {
+  const status = document.getElementById("status");
 
-    const stock=data.robux.stock;
-    const online=data.robux.online;
-    status.textContent=online
-      ?"🟢 ONLINE | Stock: "+Number(stock).toLocaleString()+" Robux"
-      :"🔴 OFFLINE | Stock: "+Number(stock).toLocaleString()+" Robux";
-  }catch(error){
-    status.textContent="🔴 មិនអាចទាញ Stock បានទេ";
+  try {
+    const response = await fetch("/api/stock");
+    const data = await response.json();
+
+    if (!response.ok || !data.robux) {
+      throw new Error("API error");
+    }
+
+    const stock = data.robux.stock;
+    const online = data.robux.online;
+
+    status.textContent = online
+      ? "🟢 ONLINE | Stock: " + Number(stock).toLocaleString() + " Robux"
+      : "🔴 OFFLINE | Stock: " + Number(stock).toLocaleString() + " Robux";
+
+  } catch (error) {
+    status.textContent = "🔴 មិនអាចទាញ Stock បានទេ";
   }
 }
 
+loadSettings();
 loadStock();
-setInterval(loadStock,30000);
+
+setInterval(loadStock, 30000);
 </script>
+
 </body>
 </html>
