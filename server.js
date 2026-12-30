@@ -4,7 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { Pool } = require("pg");
 
-const app = express();
+app.use("/images", express.static(path.join(__dirname, "images")));
 app.use(express.json({ limit: "1mb" }));
 
 const pool = new Pool({
