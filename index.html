@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAK STORE</title>
+<style>
+body{margin:0;background:#080d19;color:white;font-family:Arial;padding:25px}
+main{max-width:500px;margin:40px auto;background:#131d30;padding:25px;border-radius:18px}
+h1{color:#ff354d;text-align:center}
+input,select,button{width:100%;padding:14px;margin:10px 0;border-radius:9px;box-sizing:border-box}
+input,select{background:#080d19;color:white;border:1px solid #445}
+button{background:#ff354d;color:white;border:0;font-weight:bold;font-size:17px}
+.stock{color:#35e59b;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>🔥 SAK STORE</h1>
+<p class="stock" id="stock">កំពុងពិនិត្យ Stock Robux...</p>
+<label>Roblox Username</label>
+<input id="username" placeholder="បញ្ចូល Username">
+<label>សូមជ្រើសរើសកញ្ចប់</label>
+<select id="package">
+<option value="">ជ្រើសរើស Robux</option>
+<option value="50|0.45">50 Robux - $0.45</option>
+<option value="100|0.85">100 Robux - $0.85</option>
+<option value="200|1.70">200 Robux - $1.70</option>
+<option value="300|2.55">300 Robux - $2.55</option>
+<option value="400|3.40">400 Robux - $3.40</option>
+<option value="500|4.25">500 Robux - $4.25</option>
+<option value="1000|8.25">1000 Robux - $8.25</option>
+</select>
+<p id="price">តម្លៃសរុប៖ $0.00</p>
+<button onclick="buy()">ទិញឥឡូវនេះ</button>
+<div id="payment" hidden>
+<h3>ការទូទាត់ប្រាក់</h3>
+<p id="details"></p>
+<p>សូមទាក់ទង Admin ដើម្បីទទួល QR ពិត។</p>
+<p>ការបញ្ជាទិញនឹងដំណើរការបន្ទាប់ពីផ្ទៀងផ្ទាត់ប្រាក់រួច។</p>
+</div>
+</main>
+<script>
+const pkg=document.getElementById('package');
+pkg.onchange=()=>{
+const p=pkg.value.split('|');
+document.getElementById('price').textContent=
+'តម្លៃសរុប៖ $'+(Number(p[1]||0)).toFixed(2);
+};
+async function loadStock(){
+try{
+const r=await fetch('/api/stock');
+if(!r.ok)throw Error();
+const d=await r.json();
+document.getElementById('stock').textContent=
+'ស្តុក Robux: '+d.stock+' | '+(d.online?'Online':'Offline');
+}catch(e){
+document.getElementById('stock').textContent='មិនទាន់អាចភ្ជាប់ Stock API បាន';
+}
+}
+function buy(){
+const u=document.getElementById('username').value.trim();
+if(!u||!pkg.value){alert('សូមបញ្ចូល Username និងជ្រើសរើសកញ្ចប់');return;}
+const p=pkg.value.split('|');
+document.getElementById('details').textContent=
+u+' | '+p[0]+' Robux | $'+p[1];
+document.getElementById('payment').hidden=false;
+}
+loadStock();
+setInterval(loadStock,30000);
+</script>
+</body>
+</html>
