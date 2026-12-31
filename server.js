@@ -1443,8 +1443,14 @@ async function start() {
       password_salt TEXT NOT NULL,
       balance NUMERIC(12,2) NOT NULL DEFAULT 0
         CHECK(balance>=0),
+      is_reseller BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS is_reseller BOOLEAN NOT NULL DEFAULT FALSE
   `);
 
   await pool.query(`
