@@ -1,183 +1,513 @@
+
 <!DOCTYPE html>
 <html lang="km">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAK STORE</title>
+
+<!-- Font អក្សរខ្មែរ និងអង់គ្លេស -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
-:root{--bg:#050b18;--panel:#0d1930;--header:#081225;--input:#071126;--text:#f4f8ff;--muted:#9fb2d0;--border:#20385d;--blue:#1677e8;--cyan:#20c5ff;--green:#12a66a;--red:#e44858}
-body.light{--bg:#edf4ff;--panel:#fff;--header:#fff;--input:#f3f7ff;--text:#14223a;--muted:#61738f;--border:#cbd9ed}
-body{margin:0;background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{background:var(--header);border-bottom:1px solid var(--border);padding:13px 3%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 18px #168bff66}
+:root{
+ --bg:#050b18;
+ --panel:#0d1930;
+ --header:#081225;
+ --input:#071126;
+ --text:#f4f8ff;
+ --muted:#9fb2d0;
+ --border:#20385d;
+ --blue:#1677e8;
+ --cyan:#20c5ff;
+ --green:#12a66a;
+ --red:#e44858
+}
+body.light{
+ --bg:#edf4ff;
+ --panel:#fff;
+ --header:#fff;
+ --input:#f3f7ff;
+ --text:#14223a;
+ --muted:#61738f;
+ --border:#cbd9ed
+}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);
+ color:var(--text);
+ font-family:'Kantumruy Pro','Inter',sans-serif;
+ min-height:100vh;
+ line-height:1.7
+}
+button,input{
+ font-family:'Kantumruy Pro','Inter',sans-serif
+}
+header{
+ background:var(--header);
+ border-bottom:1px solid var(--border);
+ padding:13px 3%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap
+}
+.logo{
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:1px;
+ color:var(--cyan);
+ text-shadow:0 0 18px #168bff66
+}
 .logo span{color:var(--text)}
-.nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.nav a,.nav button{border:0;border-radius:9px;padding:10px 12px;color:white;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer}
-.telegram{background:#168b59}.ordersBtn{background:#6541a8}.reseller{background:#176bd0}.owner{background:#b7831c}.theme{background:#465a78}
-.container{max-width:950px;margin:24px auto;padding:14px}
-.hero{background:linear-gradient(130deg,#102e5d,#071329 75%);border:1px solid #23518b;border-radius:18px;padding:30px 18px;text-align:center;box-shadow:0 12px 40px #001b3d66}
-.hero h1{font-size:30px;margin:14px 0}.hero p{color:#b7c9e5}
-.status{display:inline-block;background:#103c35;color:#70f4bd;padding:8px 15px;border-radius:30px;font-size:13px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 8px 28px #0002}
+.nav{
+ display:flex;
+ gap:7px;
+ align-items:center;
+ flex-wrap:wrap
+}
+.nav a,.nav button{
+ border:0;
+ border-radius:9px;
+ padding:10px 12px;
+ color:white;
+ text-decoration:none;
+ font-size:12px;
+ font-weight:bold;
+ cursor:pointer
+}
+.telegram{background:#168b59}
+.ordersBtn{background:#6541a8}
+.reseller{background:#176bd0}
+.owner{background:#b7831c}
+.theme{background:#465a78}
+.container{
+ max-width:950px;
+ margin:24px auto;
+ padding:14px
+}
+.hero{
+ background:linear-gradient(130deg,#102e5d,#071329 75%);
+ border:1px solid #23518b;
+ border-radius:18px;
+ padding:30px 18px;
+ text-align:center;
+ box-shadow:0 12px 40px #001b3d66
+}
+.hero h1{font-size:30px;margin:14px 0}
+.hero p{color:#b7c9e5}
+.status{
+ display:inline-block;
+ background:#103c35;
+ color:#70f4bd;
+ padding:8px 15px;
+ border-radius:30px;
+ font-size:13px
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:20px;
+ margin-top:18px;
+ box-shadow:0 8px 28px #0002
+}
 h2{font-size:19px;margin:0 0 12px}
-label{display:block;margin:14px 0 8px;color:var(--muted)}
-input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:16px;outline:none}
+label{
+ display:block;
+ margin:14px 0 8px;
+ color:var(--muted)
+}
+input{
+ width:100%;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid var(--border);
+ background:var(--input);
+ color:var(--text);
+ font-size:16px;
+ outline:none
+}
 input:focus{border-color:var(--cyan)}
-.packages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-.package{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:18px 8px;cursor:pointer;text-align:center}
-.package strong{display:block;font-size:19px}.package small{color:var(--muted);display:block;margin-top:7px}
-.package.active{border:2px solid var(--cyan);background:#12325a}
-.total{display:flex;justify-content:space-between;align-items:center;background:var(--input);padding:16px;border-radius:10px;margin-top:18px}
-.total strong{color:var(--cyan);font-size:23px}
-.buy,.submit{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:14px}
-.green{background:linear-gradient(110deg,#087b50,#13b878)}.secondary{background:#344b70}.danger{background:#a83245}
+input::placeholder{color:var(--muted);opacity:.8}
+.packages{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-top:12px
+}
+.package{
+ background:var(--input);
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:18px 8px;
+ cursor:pointer;
+ text-align:center
+}
+.package strong{
+ display:block;
+ font-size:19px
+}
+.package small{
+ color:var(--muted);
+ display:block;
+ margin-top:7px
+}
+.package.active{
+ border:2px solid var(--cyan);
+ background:#12325a
+}
+.total{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:var(--input);
+ padding:16px;
+ border-radius:10px;
+ margin-top:18px
+}
+.total strong{
+ color:var(--cyan);
+ font-size:23px;
+ font-family:'Inter','Kantumruy Pro',sans-serif
+}
+.buy,.submit{
+ width:100%;
+ border:0;
+ border-radius:11px;
+ padding:14px;
+ background:linear-gradient(110deg,#0869d8,#16a5ec);
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:14px
+}
+.green{background:linear-gradient(110deg,#087b50,#13b878)}
+.secondary{background:#344b70}
+.danger{background:#a83245}
 #payment,#resellerForm,#historyPanel,#orderDetail{display:none}
-.qr{display:block;width:100%;max-width:430px;margin:18px auto;background:white;padding:12px;border-radius:15px;box-shadow:0 5px 28px #0005}
-.qrTitle{text-align:center;font-size:21px;font-weight:bold;margin:18px 0 5px}
-.note{color:var(--muted);font-size:13px;line-height:1.8}
-footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
-.message{margin-top:14px;padding:13px;border-radius:10px;display:none;line-height:1.6}
-.success{background:#103d31;color:#82f5c1}.error{background:#48202a;color:#ff9b9b}
+.qr{
+ display:block;
+ width:100%;
+ max-width:430px;
+ margin:18px auto;
+ background:white;
+ padding:12px;
+ border-radius:15px;
+ box-shadow:0 5px 28px #0005
+}
+.qrTitle{
+ text-align:center;
+ font-size:21px;
+ font-weight:bold;
+ margin:18px 0 5px
+}
+.note{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.9
+}
+footer{
+ text-align:center;
+ color:var(--muted);
+ padding:30px;
+ font-size:13px
+}
+.message{
+ margin-top:14px;
+ padding:13px;
+ border-radius:10px;
+ display:none;
+ line-height:1.8
+}
+.success{background:#103d31;color:#82f5c1}
+.error{background:#48202a;color:#ff9b9b}
 .hidden{display:none!important}
-.orderCard{border:1px solid var(--border);background:var(--input);padding:15px;border-radius:12px;margin:12px 0;line-height:1.9}
-.orderStatus{display:inline-block;padding:5px 10px;border-radius:20px;background:#59421b;color:#ffd36a;font-size:12px;font-weight:bold}
-.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:15px 0}
-.steps span{padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:12px}
-.botLink{display:block;text-align:center;background:#168bce;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:bold;margin-top:12px}
-.codeDisplay{font-size:21px;font-weight:bold;letter-spacing:1px;text-align:center;background:var(--input);border:1px dashed var(--cyan);padding:15px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.orderCard{
+ border:1px solid var(--border);
+ background:var(--input);
+ padding:15px;
+ border-radius:12px;
+ margin:12px 0;
+ line-height:2
+}
+.orderStatus{
+ display:inline-block;
+ padding:5px 10px;
+ border-radius:20px;
+ background:#59421b;
+ color:#ffd36a;
+ font-size:12px;
+ font-weight:bold
+}
+.steps{
+ display:flex;
+ gap:6px;
+ justify-content:center;
+ flex-wrap:wrap;
+ margin:15px 0
+}
+.steps span{
+ padding:7px 10px;
+ background:var(--input);
+ border:1px solid var(--border);
+ border-radius:20px;
+ font-size:12px
+}
+.botLink{
+ display:block;
+ text-align:center;
+ background:#168bce;
+ color:white;
+ text-decoration:none;
+ padding:13px;
+ border-radius:10px;
+ font-weight:bold;
+ margin-top:12px
+}
+.codeDisplay{
+ font-size:21px;
+ font-weight:bold;
+ letter-spacing:1px;
+ text-align:center;
+ background:var(--input);
+ border:1px dashed var(--cyan);
+ padding:15px;
+ border-radius:10px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+ font-family:'Inter',sans-serif
+}
 
-/* LIVE CHAT - បន្ថែមថ្មី */
+/* ប្រអប់ជជែកផ្ទាល់ */
 #sakChatButton{
- position:fixed;right:20px;bottom:20px;width:58px;height:58px;
- border:0;border-radius:50%;background:linear-gradient(135deg,#0878e8,#20c5ff);
- color:white;font-size:26px;cursor:pointer;z-index:9998;
- box-shadow:0 5px 22px #0007;
+ position:fixed;
+ right:20px;
+ bottom:20px;
+ width:58px;
+ height:58px;
+ border:0;
+ border-radius:50%;
+ background:linear-gradient(135deg,#0878e8,#20c5ff);
+ color:white;
+ font-size:26px;
+ cursor:pointer;
+ z-index:9998;
+ box-shadow:0 5px 22px #0007
 }
 #sakChatPanel{
- display:none;position:fixed;right:20px;bottom:90px;width: min(360px,calc(100vw - 28px));
- height:470px;max-height:calc(100vh - 120px);
- background:var(--panel);border:1px solid var(--border);
- border-radius:16px;z-index:9999;overflow:hidden;
- box-shadow:0 12px 40px #0008;
+ display:none;
+ position:fixed;
+ right:20px;
+ bottom:90px;
+ width:min(360px,calc(100vw - 28px));
+ height:470px;
+ max-height:calc(100vh - 120px);
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:16px;
+ z-index:9999;
+ overflow:hidden;
+ box-shadow:0 12px 40px #0008
 }
 .sakChatHeader{
  background:linear-gradient(110deg,#0869d8,#16a5ec);
- color:white;padding:14px;display:flex;justify-content:space-between;align-items:center;
+ color:white;
+ padding:14px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center
 }
 .sakChatHeader strong{font-size:16px}
-#sakChatClose{background:transparent;border:0;color:white;font-size:23px;cursor:pointer}
+#sakChatClose{
+ background:transparent;
+ border:0;
+ color:white;
+ font-size:23px;
+ cursor:pointer
+}
 #sakChatMessages{
- height:285px;overflow-y:auto;padding:12px;background:var(--input);
+ height:285px;
+ overflow-y:auto;
+ padding:12px;
+ background:var(--input)
 }
 .sakChatBubble{
- max-width:85%;padding:10px 12px;border-radius:12px;margin:8px 0;
- white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px;
+ max-width:85%;
+ padding:10px 12px;
+ border-radius:12px;
+ margin:8px 0;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.7;
+ font-size:14px
 }
-.sakChatBubble.visitor{background:#0878c9;color:white;margin-left:auto}
-.sakChatBubble.owner{background:#263c5c;color:white;margin-right:auto}
-.sakChatTime{font-size:10px;opacity:.7;margin-top:5px}
-.sakChatForm{padding:10px;border-top:1px solid var(--border)}
-.sakChatForm input{font-size:14px;padding:10px;margin:0 0 7px}
-.sakChatSendRow{display:flex;gap:7px}
-.sakChatSendRow input{flex:1;min-width:0;margin:0}
+.sakChatBubble.visitor{
+ background:#0878c9;
+ color:white;
+ margin-left:auto
+}
+.sakChatBubble.owner{
+ background:#263c5c;
+ color:white;
+ margin-right:auto
+}
+.sakChatTime{
+ font-size:10px;
+ opacity:.7;
+ margin-top:5px
+}
+.sakChatForm{
+ padding:10px;
+ border-top:1px solid var(--border)
+}
+.sakChatForm input{
+ font-size:14px;
+ padding:10px;
+ margin:0 0 7px
+}
+.sakChatSendRow{
+ display:flex;
+ gap:7px
+}
+.sakChatSendRow input{
+ flex:1;
+ min-width:0;
+ margin:0
+}
 #sakChatSend{
- border:0;border-radius:9px;background:#0878db;color:white;
- padding:0 15px;font-weight:bold;cursor:pointer;
+ border:0;
+ border-radius:9px;
+ background:#0878db;
+ color:white;
+ padding:0 15px;
+ font-weight:bold;
+ cursor:pointer
 }
 #sakChatSend:disabled{opacity:.5}
-#sakChatStatus{font-size:11px;color:var(--muted);margin:5px 0 0}
+#sakChatStatus{
+ font-size:11px;
+ color:var(--muted);
+ margin:5px 0 0
+}
 @media(max-width:520px){
  .packages{grid-template-columns:repeat(2,1fr)}
  .hero h1{font-size:24px}
  header{padding:12px 3%}
  .logo{font-size:20px}
  .nav{gap:5px}
- .nav a,.nav button{padding:9px 8px;font-size:10px}
+ .nav a,.nav button{
+  padding:9px 8px;
+  font-size:10px
+ }
  .qr{max-width:100%}
  #sakChatButton{right:14px;bottom:14px}
  #sakChatPanel{right:14px;bottom:82px}
 }
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">SAK <span>STORE</span></div>
  <nav class="nav">
-  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">TELEGRAM</a>
-  <button class="ordersBtn" onclick="openMyOrders()">📦 Order របស់ខ្ញុំ</button>
-  <button class="theme" onclick="toggleTheme()">🌙/☀️</button>
+  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
+  <button class="ordersBtn" onclick="openMyOrders()">📦 ប្រវត្តិការកម្មង់</button>
+  <button class="theme" onclick="toggleTheme()">🌙 / ☀️ ប្ដូរពណ៌</button>
   <a class="owner" href="/admin">👑 ម្ចាស់ហាង</a>
-  <button class="reseller" onclick="showReseller()">RESELLER</button>
+  <button class="reseller" onclick="showReseller()">អ្នកលក់បន្ត</button>
  </nav>
 </header>
 
 <main class="container">
  <section class="hero">
   <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
-  <h1>SAK STORE - Robux Top Up</h1>
+  <h1>SAK STORE - បញ្ចូល Robux</h1>
   <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
  </section>
 
  <section class="panel" id="shopPanel">
   <h2>🛒 បញ្ជាទិញ Robux</h2>
   <label>ឈ្មោះគណនី Roblox</label>
-  <input id="username" maxlength="40" placeholder="បញ្ចូល Roblox Username">
+  <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox">
   <label>ជ្រើសរើសចំនួន Robux</label>
   <div class="packages" id="packages"></div>
-  <div class="total"><span>តម្លៃសរុប</span><strong id="price">$0.00</strong></div>
+  <div class="total">
+   <span>តម្លៃសរុប</span>
+   <strong id="price">$0.00</strong>
+  </div>
   <button class="buy" id="buyButton" onclick="buy()">ទិញឥឡូវនេះ</button>
  </section>
 
  <section class="panel" id="payment">
   <h2>💳 បង់ប្រាក់តាម QR</h2>
   <p id="details"></p>
-  <div class="total"><span>ចំនួនត្រូវបង់</span><strong id="paymentTotal">$0.00</strong></div>
+  <div class="total">
+   <span>ចំនួនប្រាក់ត្រូវបង់</span>
+   <strong id="paymentTotal">$0.00</strong>
+  </div>
   <div class="qrTitle">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
-  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="ACLEDA Payment QR" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
-  <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR។ សូមទាក់ទងម្ចាស់ហាង។</p>
-  <p class="note">១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្រ។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។</p>
+  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="QR បង់ប្រាក់" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
+  <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។</p>
+  <p class="note">
+   ១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>
+   ២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>
+   ៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>
+   ៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។
+  </p>
   <button class="buy green" onclick="confirmPayment()">✅ ខ្ញុំបានបង់ប្រាក់ហើយ</button>
-  <button class="buy secondary" onclick="copyOrder()">📋 ចម្លងព័ត៌មាន Order</button>
+  <button class="buy secondary" onclick="copyOrder()">📋 ចម្លងព័ត៌មានការកម្មង់</button>
   <p id="copyMessage" class="note"></p>
  </section>
 
  <section class="panel" id="orderDetail">
   <h2>🧾 វិក្កយបត្រកម្មង់</h2>
   <div id="orderReceipt" class="orderCard"></div>
-  <button class="buy secondary" onclick="openMyOrders()">មើល Order របស់ខ្ញុំ</button>
-  <button class="buy" onclick="goHome()">ទំព័រដើម</button>
+  <button class="buy secondary" onclick="openMyOrders()">មើលប្រវត្តិការកម្មង់</button>
+  <button class="buy" onclick="goHome()">ត្រឡប់ទៅទំព័រដើម</button>
  </section>
 
  <section class="panel" id="historyPanel">
-  <h2>📦 ការកម្មង់របស់ខ្ញុំ</h2>
-  <p class="note">ប្រវត្តិ Order ត្រូវបានរក្សាទុកក្នុង Browser នេះ។ សូមកុំលុប Browser Data ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។</p>
+  <h2>📦 ប្រវត្តិការកម្មង់របស់ខ្ញុំ</h2>
+  <p class="note">ប្រវត្តិការកម្មង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ សូមកុំលុបទិន្នន័យកម្មវិធីរុករក ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។</p>
   <div id="historyList" class="note"></div>
   <button class="buy secondary" onclick="goHome()">ត្រឡប់ទៅទំព័រដើម</button>
  </section>
 
  <section class="panel" id="resellerForm">
-  <h2>🤝 RESELLER</h2>
-  <p class="note">មាន RESELLER CODE? បញ្ចូលកូដដើម្បីបើកតម្លៃពិសេស។ អ្នកក៏អាចដាក់ពាក្យសុំធ្វើអ្នកលក់បន្តបានដែរ។</p>
-  <label>RESELLER CODE</label>
+  <h2>🤝 កម្មវិធីអ្នកលក់បន្ត</h2>
+  <p class="note">មានលេខកូដអ្នកលក់បន្តមែនទេ? បញ្ចូលកូដដើម្បីបើកតម្លៃពិសេស។ អ្នកក៏អាចដាក់ពាក្យសុំធ្វើជាអ្នកលក់បន្តបានដែរ។</p>
+
+  <label>លេខកូដអ្នកលក់បន្ត</label>
   <input id="resellerCode" maxlength="40" placeholder="ឧទាហរណ៍ SAK-RS-XXXXXXXX">
-  <button class="buy" id="verifyCodeBtn" onclick="verifyResellerCode()">ពិនិត្យ RESELLER CODE</button>
-  <button class="buy secondary" onclick="removeResellerCode()">ដក RESELLER CODE</button>
+  <button class="buy" id="verifyCodeBtn" onclick="verifyResellerCode()">ពិនិត្យលេខកូដអ្នកលក់បន្ត</button>
+  <button class="buy secondary" onclick="removeResellerCode()">បិទតម្លៃអ្នកលក់បន្ត</button>
   <p id="resellerCodeMessage" class="message"></p>
 
   <div class="panel" style="margin-top:20px">
-   <h2>📝 ស្នើសុំធ្វើ RESELLER</h2>
+   <h2>📝 ស្នើសុំធ្វើជាអ្នកលក់បន្ត</h2>
    <p class="note">សូមបំពេញព័ត៌មានខាងក្រោម។ មិនចាំបាច់បង្កើតគណនីទេ។</p>
    <p id="resellerStatusMessage" class="message"></p>
+
    <form id="applyForm">
     <label>ឈ្មោះរបស់អ្នក</label>
-    <input id="resellerName" maxlength="80" required placeholder="ឈ្មោះ">
-    <label>ឈ្មោះ Telegram</label>
+    <input id="resellerName" maxlength="80" required placeholder="សូមបញ្ចូលឈ្មោះរបស់អ្នក">
+
+    <label>ឈ្មោះគណនី Telegram</label>
     <input id="resellerTelegram" maxlength="100" required placeholder="@YourUsername">
+
     <label>ព័ត៌មានទំនាក់ទំនងបន្ថែម</label>
-    <input id="resellerContact" maxlength="100" placeholder="Facebook ឬ លេខទូរស័ព្ទ">
+    <input id="resellerContact" maxlength="100" placeholder="គណនី Facebook ឬលេខទូរស័ព្ទ">
+
     <button class="submit" id="submitBtn">ផ្ញើពាក្យសុំ</button>
    </form>
+
    <div class="message success" id="applySuccess"></div>
    <div class="message error" id="applyError"></div>
   </div>
@@ -186,24 +516,26 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 
 <footer>© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
 
-<!-- LIVE CHAT BUTTON + PANEL -->
-<button id="sakChatButton" type="button" aria-label="បើក Live Chat" onclick="toggleSakChat()">💬</button>
+<!-- ប៊ូតុង និងផ្ទាំងជជែកផ្ទាល់ -->
+<button id="sakChatButton" type="button" aria-label="បើកការជជែកផ្ទាល់" onclick="toggleSakChat()">💬</button>
 
 <div id="sakChatPanel">
  <div class="sakChatHeader">
   <div>
-   <strong>💬 SAK STORE Support</strong>
+   <strong>💬 ជំនួយអតិថិជន SAK STORE</strong>
    <div style="font-size:11px;margin-top:4px">សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់</div>
   </div>
   <button id="sakChatClose" type="button" onclick="toggleSakChat()">×</button>
  </div>
+
  <div id="sakChatMessages">
   <div class="sakChatBubble owner">សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?</div>
  </div>
+
  <div class="sakChatForm">
-  <input id="sakChatName" maxlength="80" placeholder="ឈ្មោះរបស់អ្នក (មិនចាំបាច់)">
+  <input id="sakChatName" maxlength="80" placeholder="ឈ្មោះរបស់អ្នក (មិនចាំបាច់បញ្ចូល)">
   <div class="sakChatSendRow">
-   <input id="sakChatInput" maxlength="1000" placeholder="សរសេរសាររបស់អ្នក...">
+   <input id="sakChatInput" maxlength="1000" placeholder="សរសេរសាររបស់អ្នកនៅទីនេះ...">
    <button id="sakChatSend" type="button" onclick="sendSakChatMessage()">ផ្ញើ</button>
   </div>
   <div id="sakChatStatus">អ្នកអាចផ្ញើសារដោយមិនចាំបាច់បង្កើតគណនី។</div>
@@ -311,7 +643,7 @@ async function verifySavedCode(){
   const d=await api("/api/reseller/verify",{
    method:"POST",body:JSON.stringify({code:resellerCode})
   });
-  if(!d.ok)throw new Error("Invalid code");
+  if(!d.ok)throw new Error("លេខកូដមិនត្រឹមត្រូវ");
   const p=await api("/api/reseller/prices?code="+encodeURIComponent(resellerCode));
   isReseller=true;
   resellerProducts=Array.isArray(p.prices)?p.prices:[];
@@ -333,13 +665,13 @@ async function loadSettings(){
   publicProducts=Array.isArray(s.publicPackages)?s.publicPackages:[];
   await verifySavedCode();
  }catch(e){
-  $("packages").textContent="មិនអាចទាញតម្លៃបានទេ";
+  $("packages").textContent="មិនអាចទាញយកតម្លៃបានទេ";
  }
 }
 
 async function verifyResellerCode(){
  const code=$("resellerCode").value.trim().toUpperCase();
- if(!code)return codeMessage("សូមបញ្ចូល RESELLER CODE","error");
+ if(!code)return codeMessage("សូមបញ្ចូលលេខកូដអ្នកលក់បន្ត","error");
  $("verifyCodeBtn").disabled=true;
  try{
   const d=await api("/api/reseller/verify",{
@@ -352,7 +684,7 @@ async function verifyResellerCode(){
   resellerProducts=Array.isArray(p.prices)?p.prices:[];
   products=resellerProducts.slice();
   renderPackages();
-  codeMessage("✅ "+d.message+"។ តម្លៃ RESELLER ត្រូវបានបើកហើយ។","success");
+  codeMessage("✅ "+d.message+"។ តម្លៃអ្នកលក់បន្តត្រូវបានបើកហើយ។","success");
  }catch(e){
   resellerCode="";
   localStorage.removeItem("sakResellerCode");
@@ -369,7 +701,7 @@ function removeResellerCode(){
  localStorage.removeItem("sakResellerCode");
  $("resellerCode").value="";
  usePublicPrices();
- codeMessage("បានបិទតម្លៃ RESELLER។ ឥឡូវបង្ហាញតម្លៃសាធារណៈ។","success");
+ codeMessage("បានបិទតម្លៃអ្នកលក់បន្ត។ ឥឡូវនេះបង្ហាញតម្លៃទូទៅ។","success");
 }
 
 function codeMessage(message,type){
@@ -381,12 +713,12 @@ function codeMessage(message,type){
 async function buy(){
  const username=$("username").value.trim();
  if(!/^[a-zA-Z0-9_]{3,40}$/.test(username)){
-  return alert("សូមបញ្ចូល Roblox Username ឱ្យបានត្រឹមត្រូវ");
+  return alert("សូមបញ្ចូលឈ្មោះគណនី Roblox ឱ្យបានត្រឹមត្រូវ");
  }
  if(!selected)return alert("សូមជ្រើសរើសកញ្ចប់ Robux");
 
  $("buyButton").disabled=true;
- $("buyButton").textContent="កំពុងបង្កើត Order...";
+ $("buyButton").textContent="កំពុងបង្កើតការកម្មង់...";
  try{
   const d=await api("/api/orders",{
    method:"POST",
@@ -400,9 +732,9 @@ async function buy(){
   saveOrders();
 
   $("details").innerHTML=
-   "លេខ Order៖ <b>"+esc(currentOrder.id)+"</b><br>"+
-   "Roblox៖ <b>"+esc(username)+"</b><br>"+
-   "Robux៖ <b>"+Number(currentOrder.robux).toLocaleString()+"</b>";
+   "លេខការកម្មង់៖ <b>"+esc(currentOrder.id)+"</b><br>"+
+   "គណនី Roblox៖ <b>"+esc(username)+"</b><br>"+
+   "ចំនួន Robux៖ <b>"+Number(currentOrder.robux).toLocaleString()+"</b>";
 
   $("paymentTotal").textContent="$"+Number(currentOrder.amount).toFixed(2);
   $("paymentQr").style.display="block";
@@ -420,21 +752,21 @@ function statusText(status){
  const labels={
   unpaid:"មិនទាន់ឃើញប្រាក់ចូលទេ",
   payment_submitted:"មិនទាន់ឃើញប្រាក់ចូលទេ",
-  paid:"បានបង់ប្រាក់",
+  paid:"បានបង់ប្រាក់រួចរាល់",
   processing:"កំពុងផ្ញើ Robux",
-  completed:"បានផ្ញើរួចរាល់",
-  rejected:"Order ត្រូវបានបដិសេធ"
+  completed:"បានផ្ញើ Robux រួចរាល់",
+  rejected:"ការកម្មង់ត្រូវបានបដិសេធ"
  };
  return labels[status]||status;
 }
 
 function showOrderReceipt(o){
- const resellerLabel=o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> RESELLER":"";
+ const resellerLabel=o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> អ្នកលក់បន្ត":"";
  $("orderReceipt").innerHTML=
-  "<b>លេខកម្មង់៖</b> "+esc(o.id)+
-  "<br><b>ផលិតផល៖</b> Robux Send"+
+  "<b>លេខការកម្មង់៖</b> "+esc(o.id)+
+  "<br><b>ផលិតផល៖</b> Robux"+
   "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
-  "<br><b>Roblox៖</b> "+esc(o.username)+
+  "<br><b>គណនី Roblox៖</b> "+esc(o.username)+
   "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
   resellerLabel+
   "<br><b>ស្ថានភាព៖</b> <span class='orderStatus'>"+esc(statusText(o.status))+"</span>";
@@ -444,39 +776,39 @@ function showOrderReceipt(o){
 async function confirmPayment(){
  if(!currentOrder)return;
  $("orderReceipt").innerHTML=
-  "<b>លេខកម្មង់៖</b> "+esc(currentOrder.id)+
+  "<b>លេខការកម្មង់៖</b> "+esc(currentOrder.id)+
   "<br><b>ស្ថានភាព៖</b> មិនទាន់ឃើញប្រាក់ចូលទេ"+
   "<br><br>សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់។";
  showOrderReceipt(currentOrder);
- alert("បានរក្សាទុក Order រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។");
+ alert("បានរក្សាទុកការកម្មង់រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។");
 }
 
 async function copyOrder(){
  if(!currentOrder)return;
  const text=
-  "SAK STORE ORDER\n"+
-  "Invoice: "+currentOrder.id+
-  "\nRoblox: "+currentOrder.username+
-  "\nRobux: "+currentOrder.robux+
-  "\nTotal: $"+Number(currentOrder.amount).toFixed(2);
+  "SAK STORE - ព័ត៌មានការកម្មង់\n"+
+  "លេខការកម្មង់៖ "+currentOrder.id+
+  "\nគណនី Roblox៖ "+currentOrder.username+
+  "\nចំនួន Robux៖ "+currentOrder.robux+
+  "\nតម្លៃសរុប៖ $"+Number(currentOrder.amount).toFixed(2);
  try{
   await navigator.clipboard.writeText(text);
-  $("copyMessage").textContent="បានចម្លងព័ត៌មាន Order ហើយ";
+  $("copyMessage").textContent="បានចម្លងព័ត៌មានការកម្មង់ហើយ";
  }catch(e){
-  $("copyMessage").textContent="មិនអាចចម្លងបានទេ";
+  $("copyMessage").textContent="មិនអាចចម្លងព័ត៌មានបានទេ";
  }
 }
 
 async function openMyOrders(){
  showPanel("historyPanel");
- $("historyList").textContent="កំពុងទាញទិន្នន័យ...";
+ $("historyList").textContent="កំពុងទាញយកប្រវត្តិការកម្មង់...";
  try{
   savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");
   if(!Array.isArray(savedOrders))savedOrders=[];
  }catch(e){savedOrders=[];}
 
  if(!savedOrders.length){
-  $("historyList").textContent="មិនទាន់មាន Order ទេ";
+  $("historyList").textContent="មិនទាន់មានការកម្មង់ទេ";
   return;
  }
 
@@ -490,17 +822,17 @@ async function openMyOrders(){
  }));
  const valid=results.filter(Boolean);
  if(!valid.length){
-  $("historyList").textContent="មិនអាចរកប្រវត្តិ Order បានទេ។ សូមពិនិត្យ Browser Data របស់អ្នក។";
+  $("historyList").textContent="មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។";
   return;
  }
 
  $("historyList").innerHTML=valid.map(o=>
   "<div class='orderCard'>"+
-  "<b>លេខកម្មង់៖</b> "+esc(o.id)+
-  "<br><b>Roblox៖</b> "+esc(o.username)+
+  "<b>លេខការកម្មង់៖</b> "+esc(o.id)+
+  "<br><b>គណនី Roblox៖</b> "+esc(o.username)+
   "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
   "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
-  (o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> RESELLER":"")+
+  (o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> អ្នកលក់បន្ត":"")+
   "<br><b>ស្ថានភាព៖</b> <span class='orderStatus'>"+esc(statusText(o.status))+"</span>"+
   "</div>"
  ).join("");
@@ -534,10 +866,10 @@ async function pollResellerApplication(){
    $("resellerCode").value=resellerCode;
    showApplicationMessage(
     "🎉 ពាក្យសុំរបស់អ្នកត្រូវបានអនុម័តហើយ!<br>"+
-    "RESELLER CODE របស់អ្នក៖"+
+    "លេខកូដអ្នកលក់បន្តរបស់អ្នក៖"+
     "<div class='codeDisplay'>"+esc(resellerCode)+"</div>"+
-    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 ចម្លង RESELLER CODE</button>"+
-    "<br>សូមបញ្ចូលកូដនេះក្នុងប្រអប់ RESELLER CODE ដើម្បីបើកតម្លៃពិសេស។"
+    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 ចម្លងលេខកូដ</button>"+
+    "<br>សូមបញ្ចូលកូដនេះក្នុងប្រអប់ខាងលើ ដើម្បីបើកតម្លៃពិសេស។"
    );
    await verifySavedCode();
    $("resellerCode").value=resellerCode;
@@ -546,25 +878,25 @@ async function pollResellerApplication(){
   }
 
   if(d.status==="rejected"){
-   showApplicationMessage("❌ សំណើ Reseller របស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។");
+   showApplicationMessage("❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។");
    clearTimeout(applicationPollTimer);
    return;
   }
 
   const botStatus=d.telegramConnected
-   ?"✅ Telegram Bot បានភ្ជាប់រួចរាល់។"
-   :"⚠️ សូមចុចប៊ូតុង Telegram Bot ខាងក្រោម ហើយចុច Start។";
+   ?"✅ តេឡេក្រាមបូតបានភ្ជាប់រួចរាល់។"
+   :"⚠️ សូមចុចប៊ូតុងតេឡេក្រាមបូតខាងក្រោម ហើយចុចចាប់ផ្ដើម។";
 
   showApplicationMessage(
    "⏳ ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងពិនិត្យ។<br>"+
    botStatus+
    "<br><a class='botLink' href='"+esc(resellerApplication.botLink)+
-   "' target='_blank' rel='noopener'>🤖 ភ្ជាប់ Telegram Bot @Alertsakstore_BOT</a>"+
-   "<br>ពេលបានអនុម័ត កូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅ Telegram Bot។"
+   "' target='_blank' rel='noopener'>🤖 ភ្ជាប់តេឡេក្រាមបូត @Alertsakstore_BOT</a>"+
+   "<br>ពេលបានអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅតេឡេក្រាមបូត។"
   );
   applicationPollTimer=setTimeout(pollResellerApplication,5000);
  }catch(e){
-  showApplicationMessage("មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូម Refresh Website។");
+  showApplicationMessage("មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។");
  }
 }
 
@@ -572,9 +904,9 @@ async function copyResellerCode(){
  if(!resellerCode)return;
  try{
   await navigator.clipboard.writeText(resellerCode);
-  alert("បានចម្លង RESELLER CODE ហើយ!");
+  alert("បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!");
  }catch(e){
-  prompt("សូម Copy កូដនេះ",resellerCode);
+  prompt("សូមចម្លងលេខកូដនេះ",resellerCode);
  }
 }
 
@@ -602,11 +934,11 @@ $("applyForm").addEventListener("submit",async e=>{
   $("applyForm").reset();
 
   showApplicationMessage(
-   "✅ បានផ្ញើពាក្យសុំ Reseller រួចរាល់!<br>"+
-   "សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់ Telegram Bot។"+
+   "✅ បានផ្ញើពាក្យសុំអ្នកលក់បន្តរួចរាល់!<br>"+
+   "សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់តេឡេក្រាមបូត។"+
    "<a class='botLink' href='"+esc(d.botLink)+
-   "' target='_blank' rel='noopener'>🤖 ភ្ជាប់ Telegram Bot @Alertsakstore_BOT</a>"+
-   "<br>បន្ទាប់ពីចុច សូមចុច Start ក្នុង Bot។ ក្រោយម្ចាស់ហាងអនុម័ត កូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅ Bot។"
+   "' target='_blank' rel='noopener'>🤖 ភ្ជាប់តេឡេក្រាមបូត @Alertsakstore_BOT</a>"+
+   "<br>បន្ទាប់ពីចុច សូមចុចចាប់ផ្ដើមក្នុងបូត។ ក្រោយម្ចាស់ហាងអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅបូត។"
   );
   pollResellerApplication();
  }catch(err){
@@ -623,13 +955,13 @@ async function loadStock(){
   const s=d.robux;
   $("status").textContent=s.online
    ?"🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux"
-   :"🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux";
+   :"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux";
  }catch(e){
-  $("status").textContent="🔴 មិនអាចទាញស្តុកបានទេ";
+  $("status").textContent="🔴 មិនអាចទាញយកស្តុកបានទេ";
  }
 }
 
-/* LIVE CHAT CUSTOMER */
+/* ប្រព័ន្ធជជែកផ្ទាល់របស់អតិថិជន */
 let sakChatToken=localStorage.getItem("sakChatToken")||"";
 let sakChatStarted=false;
 let sakChatOpen=false;
@@ -674,11 +1006,11 @@ async function startSakChat(){
    method:"POST",
    body:JSON.stringify({token:sakChatToken,name})
   });
-  if(!d.ok)throw new Error("Cannot start chat");
+  if(!d.ok)throw new Error("មិនអាចចាប់ផ្ដើមការជជែកបានទេ");
 
   sakChatStarted=true;
   $("sakChatName").value=localStorage.getItem("sakChatName")||"";
-  $("sakChatStatus").textContent="បានភ្ជាប់ហើយ។ អ្នកអាចផ្ញើសារបាន។";
+  $("sakChatStatus").textContent="បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
   await loadSakChatMessages();
   startSakChatPolling();
  }catch(e){
@@ -711,7 +1043,7 @@ async function loadSakChatMessages(){
   }
   if(nearBottom)box.scrollTop=box.scrollHeight;
  }catch(e){
-  console.error("Cannot load chat messages",e);
+  console.error("មិនអាចទាញយកសារជជែកបានទេ",e);
  }
 }
 
