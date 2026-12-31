@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -54,16 +54,33 @@ header{
 .homeBtn{background:#176bd0}
 .language{background:#344b70;color:white;border:0;border-radius:9px;padding:9px 11px;font-size:12px;min-height:37px;margin:1px}
 .container{max-width:950px;margin:20px auto;padding:12px}
+
+/* CLEAN BACKGROUND - NO TEXT */
 .hero{
- position:relative;overflow:hidden;
- background:linear-gradient(130deg,#102e5d,#071329 75%);
- border:1px solid #23518b;border-radius:17px;
- padding:15px 15px 19px;text-align:center;
- box-shadow:0 10px 32px #001b3d55
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(135deg,#102e5d 0%,#071329 100%);
+ border:1px solid #23518b;
+ border-radius:17px;
+ padding:15px 15px 19px;
+ text-align:center;
+ box-shadow:0 10px 32px #001b3d55;
 }
-.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:#168bff12}
-.hero:before{width:190px;height:190px;top:-90px;left:-65px}
-.hero:after{width:160px;height:160px;bottom:-90px;right:-50px}
+.hero:before,.hero:after{
+ content:"";
+ position:absolute;
+ border-radius:50%;
+ pointer-events:none;
+ background:#168bff12;
+}
+.hero:before{
+ width:190px;height:190px;
+ top:-90px;left:-65px;
+}
+.hero:after{
+ width:160px;height:160px;
+ bottom:-90px;right:-50px;
+}
 .heroContent{position:relative;z-index:1}
 .heroPoster{display:none;max-width:620px;margin:0 auto 12px;overflow:hidden;border:1px solid #3976b8;border-radius:11px;background:#071a35;text-align:center}
 .heroPoster img{display:none;width:100%;max-height:175px;object-fit:cover}
@@ -160,9 +177,12 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
 <header>
  <div class="logo">SAK <span>STORE</span></div>
  <nav class="nav">
-  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
 
+  <!-- HOME BUTTON FIRST -->
   <button class="homeBtn" onclick="goHome()" data-km="🏠 ទំព័រដើម" data-en="🏠 Home">🏠 ទំព័រដើម</button>
+
+  <!-- TELEGRAM AFTER HOME -->
+  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
 
   <button class="ordersBtn" onclick="openMyOrders()" data-km="🔎 មើលស្ថានភាពការកម្មង់" data-en="🔎 Check Order Status">🔎 មើលស្ថានភាពការកម្មង់</button>
 
@@ -264,7 +284,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
   <h2 data-km="📦 ប្រវត្តិការកម្មង់របស់ខ្ញុំ" data-en="📦 My Order History">📦 ប្រវត្តិការកម្មង់របស់ខ្ញុំ</h2>
   <p class="note" data-km="ប្រវត្តិការកម្មង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ សូមកុំលុបទិន្នន័យកម្មវិធីរុករក ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។" data-en="Your order history is saved in this browser. Do not clear browser data if you want to keep your history.">ប្រវត្តិការកម្មង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ សូមកុំលុបទិន្នន័យកម្មវិធីរុករក ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។</p>
 
-  <!-- NEW: REFRESH ORDER STATUS -->
   <button class="buy green" id="refreshOrdersBtn" type="button" onclick="openMyOrders()" data-km="🔄 Refresh ស្ថានភាពការកម្មង់" data-en="🔄 Refresh Order Status">🔄 Refresh ស្ថានភាពការកម្មង់</button>
 
   <div id="historyList" class="note"></div>
@@ -679,7 +698,7 @@ async function loadSakChatMessages(){
   const box=$("sakChatMessages");const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   const result=await api("/api/chat/messages?token="+encodeURIComponent(sakChatToken));
   const messages=Array.isArray(result.messages)?result.messages:[];
-  box.innerHTML=messages.map(message=>'<div class="sakChatBubble '+(message.sender==="visitor"?"visitor":"owner")+'">'+esc(message.message)+'<div class="sakChatTime">'+(message.sender==="visitor"?(currentLanguage==="en"?"You":"អ្នក"):"SAK STORE")+" · "+sakChatTime(message.created_at)+"</div></div>").join("");
+  box.innerHTML=messages.map(message=>'<div class="sakChatBubble '+(message.sender==="visitor"?"visitor":"owner")+'">'+esc(message.message)+'<div class="sakChatTime">'+(message.sender==="visitor"?(currentLanguage==="en"?"You":"អ្នក"):"SAK STORE")+" · "+sakChatTime(message.created_at)+"</div></div>').join("");
   if(!messages.length)box.innerHTML='<div class="sakChatBubble owner">'+(currentLanguage==="en"?"Hello! Welcome to SAK STORE. How can I help you?":"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?")+"</div>";
   if(nearBottom)box.scrollTop=box.scrollHeight;
  }catch(error){console.error("Unable to load chat messages",error)}
@@ -728,4 +747,3 @@ if(resellerApplication)pollResellerApplication();
 </script>
 </body>
 </html>
-```</
