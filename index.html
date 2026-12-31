@@ -62,7 +62,6 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <button class="reseller" onclick="showReseller()">RESELLER</button>
  </nav>
 </header>
-
 <main class="container">
  <section class="hero">
   <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
@@ -71,7 +70,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
  </section>
 
  <section class="panel" id="shopPanel">
-  <h2>🛒 បញ្ជាទិញ Robux <span id="priceType" class="note"></span></h2>
+  <h2>🛒 បញ្ជាទិញ Robux</h2>
   <label>ឈ្មោះគណនី Roblox</label>
   <input id="username" maxlength="40" placeholder="បញ្ចូល Roblox Username">
   <label>ជ្រើសរើសចំនួន Robux</label>
@@ -85,7 +84,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
   <p id="details"></p>
   <div class="total"><span>ចំនួនត្រូវបង់</span><strong id="paymentTotal">$0.00</strong></div>
   <div class="qrTitle">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
-  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="ACLEDA Payment QR">
+  <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="ACLEDA Payment QR" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
   <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR។ សូមទាក់ទងម្ចាស់ហាង។</p>
   <p class="note">១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្រ។<br>៣. ចុចបញ្ជាក់ការបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។</p>
   <button class="buy green" onclick="confirmPayment()">✅ ខ្ញុំបានបង់ប្រាក់ហើយ</button>
@@ -138,10 +137,11 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
  <section class="panel" id="moneyPanel">
   <h2 id="moneyTitle">ស្នើសុំដាក់ប្រាក់</h2>
   <p class="note">បញ្ចូលចំនួនប្រាក់ USD។ សំណើនឹងរង់ចាំម្ចាស់ហាងពិនិត្យ។</p>
-  <label>ចំនួនប្រាក់ ($ USD)</label><input id="moneyAmount" type="number" min="0.01" max="100000" step="0.01">
+  <label>ចំនួនប្រាក់ ($ USD)</label><input id="moneyAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="ឧទាហរណ៍ 5.00">
   <div id="depositQrArea">
    <p class="qrTitle">QR សម្រាប់ដាក់ប្រាក់</p>
-   <img class="qr" id="depositQr" src="/images/payment-qr.jpg" alt="ACLEDA QR">
+   <img class="qr" src="/images/payment-qr.jpg" alt="ACLEDA QR" onerror="this.style.display='none';document.getElementById('depositQrError').style.display='block'">
+   <p id="depositQrError" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញ QR ទេ។</p>
    <p class="note">សូមស្កេន QR ហើយផ្ទេរចំនួនដូចដែលអ្នកបានបញ្ចូល។ បន្ទាប់មកដាក់លេខប្រតិបត្តិការខាងក្រោម រួចផ្ញើសំណើ។</p>
   </div>
   <label>លេខប្រតិបត្តិការ / ព័ត៌មានបន្ថែម</label><input id="moneyNote" maxlength="300" placeholder="បញ្ចូលលេខប្រតិបត្តិការ">
@@ -151,43 +151,53 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 
  <section class="panel" id="resellerForm">
   <h2>🤝 RESELLER</h2>
-  <div id="resellerStatus" class="note">កំពុងពិនិត្យស្ថានភាព...</div>
-  <div id="resellerApplyArea">
-   <p class="note">សូមបំពេញព័ត៌មានដើម្បីស្នើសុំធ្វើអ្នកលក់បន្ត។ អ្នកត្រូវចូលគណនីជាមុនសិន។</p>
-   <form id="applyForm">
-    <label>ឈ្មោះរបស់អ្នក</label><input id="resellerName" maxlength="80" required placeholder="ឈ្មោះ">
-    <label>ឈ្មោះ Telegram</label><input id="resellerTelegram" maxlength="100" required placeholder="@YourUsername">
-    <label>ព័ត៌មានទំនាក់ទំនងបន្ថែម</label><input id="resellerContact" maxlength="100" placeholder="Facebook ឬ លេខទូរស័ព្ទ">
-    <button class="submit" id="submitBtn">ផ្ញើពាក្យសុំ</button>
-   </form>
-  </div>
-  <div id="resellerApprovedArea" class="hidden">
-   <p class="message success" style="display:block">✅ គណនីអ្នកត្រូវបានអនុម័តជា RESELLER ហើយ!</p>
-   <p class="note">តម្លៃខាងក្រោមជាតម្លៃឯកជនរបស់ RESELLER។ អ្នកអាចជ្រើសរើសកញ្ចប់នៅផ្នែកទិញ Robux ខាងលើ។</p>
-   <div id="resellerPriceList"></div>
-   <button class="buy" onclick="goHome()">ទៅទិញ Robux</button>
-  </div>
-  <div class="message success" id="applySuccess"></div>
-  <div class="message error" id="applyError"></div>
+  <p class="note">សូមបំពេញព័ត៌មានដើម្បីស្នើសុំធ្វើអ្នកលក់បន្ត។</p>
+  <p id="resellerStatusMessage" class="message"></p>
+  <form id="applyForm">
+   <label>ឈ្មោះរបស់អ្នក</label><input id="resellerName" maxlength="80" required placeholder="ឈ្មោះ">
+   <label>ឈ្មោះ Telegram</label><input id="resellerTelegram" maxlength="32" required placeholder="@YourUsername">
+   <label>ព័ត៌មានទំនាក់ទំនងបន្ថែម</label><input id="resellerContact" maxlength="100" placeholder="Facebook ឬ លេខទូរស័ព្ទ">
+   <button class="submit" id="submitBtn">ផ្ញើពាក្យសុំ</button>
+  </form>
+  <div class="message success" id="applySuccess"></div><div class="message error" id="applyError"></div>
  </section>
 </main>
 <footer>© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
 
 <script>
-let products=[],publicProducts=[],selected=null,currentOrder=null,currentMoneyType="deposit";
-let authToken=localStorage.getItem("sakToken")||"";
-let paymentQrPath="/images/payment-qr.jpg";
+let products=[];
+let publicProducts=[];
+let resellerProducts=[];
+let selected=null;
+let currentOrder=null;
+let currentMoneyType="deposit";
 let isReseller=false;
+let resellerApplication=null;
+let authToken=localStorage.getItem("sakToken")||"";
+
 const panels=["payment","orderDetail","historyPanel","walletPanel","accountPanel","moneyPanel","resellerForm"];
 const $=id=>document.getElementById(id);
 
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");
+}
 if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
 
 function hidePanels(){panels.forEach(id=>$(id).style.display="none");}
-function showPanel(id){hidePanels();$(id).style.display="block";$(id).scrollIntoView({behavior:"smooth"});}
-function goHome(){hidePanels();$("shopPanel").scrollIntoView({behavior:"smooth"});}
+function showPanel(id){
+ hidePanels();
+ $(id).style.display="block";
+ $(id).scrollIntoView({behavior:"smooth"});
+}
+function goHome(){
+ hidePanels();
+ $("shopPanel").scrollIntoView({behavior:"smooth"});
+}
 
 async function api(url,options={}){
  const headers={...(options.headers||{})};
@@ -199,10 +209,17 @@ async function api(url,options={}){
  return d;
 }
 
+// Display packages. Only approved resellers receive private prices.
 function renderPackages(){
  const box=$("packages");
  box.innerHTML="";
- if(!products.length){box.textContent="មិនទាន់មានកញ្ចប់ Robux ទេ";selected=null;return;}
+ if(!products.length){
+  box.textContent="មិនទាន់មានកញ្ចប់ Robux ទេ";
+  selected=null;
+  $("price").textContent="$0.00";
+  return;
+ }
+
  products.forEach((p,i)=>{
   const b=document.createElement("button");
   b.className="package"+(i===0?" active":"");
@@ -214,9 +231,45 @@ function renderPackages(){
    $("price").textContent="$"+Number(p.price).toFixed(2);
   };
   box.appendChild(b);
-  if(i===0){selected=p;$("price").textContent="$"+Number(p.price).toFixed(2);}
+  if(i===0){
+   selected=p;
+   $("price").textContent="$"+Number(p.price).toFixed(2);
+  }
  });
- $("priceType").textContent=isReseller?"(តម្លៃ RESELLER)":"";
+}
+
+function usePublicPrices(){
+ isReseller=false;
+ resellerProducts=[];
+ products=publicProducts.slice();
+ renderPackages();
+}
+
+async function refreshResellerStatus(){
+ if(!authToken){
+  resellerApplication=null;
+  usePublicPrices();
+  return;
+ }
+
+ try{
+  const d=await api("/api/reseller/status");
+  isReseller=d.isReseller===true;
+  resellerApplication=d.application||null;
+
+  if(isReseller){
+   const prices=await api("/api/reseller/prices");
+   resellerProducts=Array.isArray(prices.prices)?prices.prices:[];
+   products=resellerProducts.slice();
+  }else{
+   resellerProducts=[];
+   products=publicProducts.slice();
+  }
+  renderPackages();
+ }catch(e){
+  // If status cannot be checked, never show private prices.
+  usePublicPrices();
+ }
 }
 
 async function loadSettings(){
@@ -224,31 +277,12 @@ async function loadSettings(){
   const s=await api("/api/settings");
   if(s.telegramLink)$("telegramLink").href=s.telegramLink;
   if(s.heroText)$("heroText").textContent=s.heroText;
-  paymentQrPath=s.paymentQr||"/images/payment-qr.jpg";
-  $("paymentQr").src=paymentQrPath;
-  $("depositQr").src=paymentQrPath;
+  $("paymentQr").src="/images/payment-qr.jpg";
   publicProducts=Array.isArray(s.publicPackages)?s.publicPackages:[];
-  products=publicProducts;
-  renderPackages();
- }catch(e){$("packages").textContent="មិនអាចទាញតម្លៃបានទេ";}
-}
-
-async function loadResellerData(){
- if(!authToken){isReseller=false;products=publicProducts;renderPackages();return;}
- try{
-  const status=await api("/api/reseller/status");
-  isReseller=!!status.isReseller;
-  if(isReseller){
-   const d=await api("/api/reseller/prices");
-   products=Array.isArray(d.prices)?d.prices:[];
-  }else{
-   products=publicProducts;
-  }
-  renderPackages();
+  usePublicPrices();
+  if(authToken)await refreshResellerStatus();
  }catch(e){
-  isReseller=false;
-  products=publicProducts;
-  renderPackages();
+  $("packages").textContent="មិនអាចទាញតម្លៃបានទេ";
  }
 }
 
@@ -256,49 +290,63 @@ function buy(){
  const username=$("username").value.trim();
  if(!username)return alert("សូមបញ្ចូល Roblox Username");
  if(!selected)return alert("សូមជ្រើសរើសកញ្ចប់ Robux");
- currentOrder={username,robux:Number(selected.robux),amount:Number(selected.price)};
- $("details").innerHTML="Roblox៖ <b>"+esc(username)+"</b><br>Robux៖ <b>"+currentOrder.robux+"</b>"+(isReseller?"<br><b>តម្លៃ RESELLER</b>":"");
+
+ currentOrder={
+  username,
+  robux:Number(selected.robux),
+  amount:Number(selected.price),
+  price_type:isReseller?"reseller":"public"
+ };
+
+ $("details").innerHTML="Roblox៖ <b>"+esc(username)+"</b><br>Robux៖ <b>"+currentOrder.robux+"</b>";
  $("paymentTotal").textContent="$"+currentOrder.amount.toFixed(2);
- $("paymentQr").src=paymentQrPath;
  showPanel("payment");
 }
 
 async function confirmPayment(){
  if(!currentOrder)return;
- if(!authToken){alert("សូមចូលគណនីជាមុនសិន");showAccount();return;}
+ if(!authToken){
+  alert("សូមចូលគណនីជាមុនសិន");
+  showAccount();
+  return;
+ }
  try{
-  const d=await api("/api/orders",{method:"POST",body:JSON.stringify({username:currentOrder.username,robux:currentOrder.robux})});
+  const d=await api("/api/orders",{
+   method:"POST",
+   body:JSON.stringify({username:currentOrder.username,robux:currentOrder.robux})
+  });
   currentOrder=d.order;
   showOrderReceipt(currentOrder);
- }catch(e){alert(e.message);}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 function showOrderReceipt(o){
- const statusText={
-  payment_submitted:"រង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់",
-  paid:"បានបង់ប្រាក់",
-  processing:"កំពុងផ្ញើ",
-  completed:"បានផ្ញើរួចរាល់!",
-  rejected:"ត្រូវបានបដិសេធ"
- };
+ const resellerLabel=o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> RESELLER":"";
  $("orderReceipt").innerHTML=
- "<h2>"+(o.status==="completed"?"បានផ្ញើរួចរាល់!":"វិក្កយបត្រកម្មង់")+"</h2>"+
- "<p>សូមអរគុណដែលបានប្រើប្រាស់ SAK STORE។</p>"+
- "<b>លេខកម្មង់៖</b> "+esc(o.id)+"<br>"+
- "<b>ផលិតផល៖</b> Robux Send<br>"+
- "<b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux<br>"+
- "<b>Roblox៖</b> "+esc(o.username)+"<br>"+
- "<b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+"<br>"+
- "<b>ស្ថានភាព៖</b> <span class='orderStatus'>"+esc(statusText[o.status]||o.status)+"</span>";
+  "<b>លេខកម្មង់៖</b> "+esc(o.id)+
+  "<br><b>ផលិតផល៖</b> Robux Send"+
+  "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
+  "<br><b>Roblox៖</b> "+esc(o.username)+
+  "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
+  resellerLabel+
+  "<br><b>ស្ថានភាព៖</b> <span class='orderStatus'>រង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់</span>";
  showPanel("orderDetail");
 }
 
 async function copyOrder(){
  if(!currentOrder)return;
  try{
-  await navigator.clipboard.writeText("SAK STORE ORDER\nRoblox: "+currentOrder.username+"\nRobux: "+currentOrder.robux+"\nTotal: $"+Number(currentOrder.amount).toFixed(2));
+  await navigator.clipboard.writeText(
+   "SAK STORE ORDER\nRoblox: "+currentOrder.username+
+   "\nRobux: "+currentOrder.robux+
+   "\nTotal: $"+Number(currentOrder.amount).toFixed(2)
+  );
   $("copyMessage").textContent="បានចម្លងព័ត៌មាន Order ហើយ";
- }catch(e){$("copyMessage").textContent="មិនអាចចម្លងបានទេ";}
+ }catch(e){
+  $("copyMessage").textContent="មិនអាចចម្លងបានទេ";
+ }
 }
 
 function showAccount(){showPanel("accountPanel");}
@@ -307,42 +355,59 @@ async function accountAction(action){
  const username=$("accountUsername").value.trim();
  const password=$("accountPassword").value;
  if(!username||!password)return accountMessage("សូមបញ្ចូល Username និង Password");
+
  try{
-  const d=await api("/api/auth/"+action,{method:"POST",body:JSON.stringify({username,password})});
+  const d=await api("/api/auth/"+action,{
+   method:"POST",
+   body:JSON.stringify({username,password})
+  });
   authToken=d.token;
   localStorage.setItem("sakToken",authToken);
   $("accountPassword").value="";
   $("accountMessage").style.display="none";
-  await loadResellerData();
-  openWallet();
- }catch(e){accountMessage(e.message);}
-}
-function accountMessage(m){$("accountMessage").textContent="❌ "+m;$("accountMessage").style.display="block";}
 
-function openWallet(){showPanel("walletPanel");updateWalletView();}
+  await refreshResellerStatus();
+  openWallet();
+ }catch(e){
+  accountMessage(e.message);
+ }
+}
+
+function accountMessage(m){
+ $("accountMessage").textContent="❌ "+m;
+ $("accountMessage").style.display="block";
+}
+
+function openWallet(){
+ showPanel("walletPanel");
+ updateWalletView();
+}
+
 function updateWalletView(){
  $("walletLoggedOut").classList.toggle("hidden",!!authToken);
  $("walletLoggedIn").classList.toggle("hidden",!authToken);
  if(authToken)loadWallet();
 }
+
 async function loadWallet(){
  try{
   const d=await api("/api/wallet");
   $("balanceAmount").textContent="$"+Number(d.balance).toFixed(2);
-  $("accountName").textContent="គណនី៖ "+d.username+(isReseller?" · RESELLER":"");
+  $("accountName").textContent="គណនី៖ "+d.username;
  }catch(e){
-  authToken="";localStorage.removeItem("sakToken");
-  isReseller=false;products=publicProducts;renderPackages();
+  authToken="";
+  localStorage.removeItem("sakToken");
+  usePublicPrices();
   updateWalletView();
  }
 }
+
 async function logout(){
  try{await api("/api/auth/logout",{method:"POST"});}catch(e){}
  authToken="";
  localStorage.removeItem("sakToken");
- isReseller=false;
- products=publicProducts;
- renderPackages();
+ resellerApplication=null;
+ usePublicPrices();
  updateWalletView();
  alert("បានចាកចេញពីគណនី");
 }
@@ -355,17 +420,26 @@ function showMoney(type){
  $("moneyMessage").style.display="none";
  showPanel("moneyPanel");
 }
+
 async function submitMoneyRequest(){
  const amount=Number($("moneyAmount").value);
  const note=$("moneyNote").value.trim();
  if(!Number.isFinite(amount)||amount<=0)return moneyMessage("សូមបញ្ចូលចំនួនប្រាក់ត្រឹមត្រូវ","error");
  if(currentMoneyType==="deposit"&&!note)return moneyMessage("សូមបញ្ចូលលេខប្រតិបត្តិការ បន្ទាប់ពីបានបង់ប្រាក់","error");
+
  try{
-  const d=await api("/api/wallet/"+currentMoneyType,{method:"POST",body:JSON.stringify({amount,note})});
+  const d=await api("/api/wallet/"+currentMoneyType,{
+   method:"POST",
+   body:JSON.stringify({amount,note})
+  });
   moneyMessage("បានផ្ញើសំណើរួចហើយ។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យ។ លេខសំណើ៖ "+d.requestId,"success");
-  $("moneyAmount").value="";$("moneyNote").value="";
- }catch(e){moneyMessage(e.message,"error");}
+  $("moneyAmount").value="";
+  $("moneyNote").value="";
+ }catch(e){
+  moneyMessage(e.message,"error");
+ }
 }
+
 function moneyMessage(m,type){
  $("moneyMessage").textContent=(type==="success"?"✅ ":"❌ ")+m;
  $("moneyMessage").className="message "+type;
@@ -374,68 +448,94 @@ function moneyMessage(m,type){
 
 async function openMyOrders(){
  showPanel("historyPanel");
- if(!authToken){$("historyList").textContent="សូមចូលគណនីជាមុនសិន";return;}
+ if(!authToken){
+  $("historyList").textContent="សូមចូលគណនីជាមុនសិន";
+  return;
+ }
  $("historyList").textContent="កំពុងទាញទិន្នន័យ...";
  try{
   const d=await api("/api/orders");
-  if(!d.orders.length){$("historyList").textContent="មិនទាន់មាន Order ទេ";return;}
+  if(!d.orders.length){
+   $("historyList").textContent="មិនទាន់មាន Order ទេ";
+   return;
+  }
   $("historyList").innerHTML=d.orders.map(o=>
    "<div class='orderCard'><b>លេខកម្មង់៖</b> "+esc(o.id)+
    "<br><b>Roblox៖</b> "+esc(o.username)+
    "<br><b>កញ្ចប់៖</b> "+esc(o.robux)+" Robux"+
    "<br><b>តម្លៃ៖</b> $"+Number(o.amount).toFixed(2)+
+   (o.price_type==="reseller"?"<br><b>ប្រភេទតម្លៃ៖</b> RESELLER":"")+
    "<br><b>ស្ថានភាព៖</b> "+esc(o.status)+"</div>"
   ).join("");
- }catch(e){$("historyList").textContent=e.message;}
+ }catch(e){
+  $("historyList").textContent=e.message;
+ }
 }
 
+// RESELLER panel
 async function showReseller(){
  showPanel("resellerForm");
- $("resellerApplyArea").classList.remove("hidden");
- $("resellerApprovedArea").classList.add("hidden");
- $("resellerStatus").textContent="កំពុងពិនិត្យស្ថានភាព...";
  $("applySuccess").style.display="none";
  $("applyError").style.display="none";
+ $("resellerStatusMessage").style.display="none";
 
  if(!authToken){
-  $("resellerStatus").innerHTML="សូម <b>ចូលគណនី</b> ជាមុនសិន ដើម្បីស្នើសុំ RESELLER។";
+  $("resellerStatusMessage").textContent="សូមចូលគណនីជាមុនសិន ដើម្បីដាក់ពាក្យសុំ RESELLER។";
+  $("resellerStatusMessage").className="message error";
+  $("resellerStatusMessage").style.display="block";
+  $("applyForm").classList.add("hidden");
   return;
  }
+
+ $("applyForm").classList.add("hidden");
+ $("resellerStatusMessage").textContent="កំពុងពិនិត្យស្ថានភាព...";
+ $("resellerStatusMessage").className="message";
+ $("resellerStatusMessage").style.display="block";
+
  try{
   const d=await api("/api/reseller/status");
-  if(d.isReseller){
-   const prices=await api("/api/reseller/prices");
-   isReseller=true;
-   products=prices.prices||[];
-   renderPackages();
-   $("resellerStatus").textContent="គណនីរបស់អ្នកត្រូវបានអនុម័តរួចហើយ។";
-   $("resellerApplyArea").classList.add("hidden");
-   $("resellerApprovedArea").classList.remove("hidden");
-   $("resellerPriceList").innerHTML=products.map(p=>
-    "<div class='orderCard'><b>"+Number(p.robux).toLocaleString()+" Robux</b><br>តម្លៃ៖ $"+Number(p.price).toFixed(2)+"</div>"
-   ).join("");
+  isReseller=d.isReseller===true;
+  resellerApplication=d.application||null;
+
+  if(isReseller){
+   $("resellerStatusMessage").textContent="✅ គណនីរបស់អ្នកត្រូវបានអនុម័តជា RESELLER រួចហើយ។ តម្លៃពិសេសត្រូវបានបង្ហាញនៅកន្លែងជ្រើសរើស Robux។";
+   $("resellerStatusMessage").className="message success";
+   $("applyForm").classList.add("hidden");
+   await refreshResellerStatus();
+  }else if(resellerApplication&&resellerApplication.status==="pending"){
+   $("resellerStatusMessage").textContent="⏳ ពាក្យសុំ RESELLER របស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងអនុម័ត។";
+   $("resellerStatusMessage").className="message";
+   $("applyForm").classList.add("hidden");
+  }else if(resellerApplication&&resellerApplication.status==="rejected"){
+   $("resellerStatusMessage").textContent="❌ ពាក្យសុំមុនរបស់អ្នកត្រូវបានបដិសេធ។ អ្នកអាចដាក់ពាក្យសុំម្ដងទៀតបាន។";
+   $("resellerStatusMessage").className="message error";
+   $("applyForm").classList.remove("hidden");
   }else{
-   isReseller=false;
-   products=publicProducts;
-   renderPackages();
-   if(d.application&&d.application.status==="pending"){
-    $("resellerStatus").textContent="⏳ ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំ OWNER ពិនិត្យ។";
-    $("resellerApplyArea").classList.add("hidden");
-   }else if(d.application&&d.application.status==="rejected"){
-    $("resellerStatus").textContent="ពាក្យសុំមុនត្រូវបានបដិសេធ។ អ្នកអាចដាក់ពាក្យសុំម្ដងទៀត។";
-   }else{
-    $("resellerStatus").textContent="អ្នកមិនទាន់បានដាក់ពាក្យសុំ RESELLER ទេ។";
-   }
+   $("resellerStatusMessage").textContent="សូមបំពេញព័ត៌មានខាងក្រោម ដើម្បីស្នើសុំធ្វើ RESELLER។";
+   $("resellerStatusMessage").className="message";
+   $("applyForm").classList.remove("hidden");
   }
+  $("resellerStatusMessage").style.display="block";
  }catch(e){
-  $("resellerStatus").textContent=e.message;
+  $("resellerStatusMessage").textContent=e.message;
+  $("resellerStatusMessage").className="message error";
+  $("resellerStatusMessage").style.display="block";
  }
 }
 
 $("applyForm").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!authToken){alert("សូមចូលគណនីជាមុនសិន");showAccount();return;}
+
+ if(!authToken){
+  $("applyError").textContent="សូមចូលគណនីជាមុនសិន";
+  $("applyError").style.display="block";
+  return;
+ }
+
  $("submitBtn").disabled=true;
+ $("applySuccess").style.display="none";
+ $("applyError").style.display="none";
+
  try{
   const d=await api("/api/reseller/apply",{
    method:"POST",
@@ -461,19 +561,17 @@ async function loadStock(){
  try{
   const d=await api("/api/stock");
   const s=d.robux;
-  $("status").textContent=s.online?
-   "🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux":
-   "🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux";
- }catch(e){$("status").textContent="🔴 មិនអាចទាញស្តុកបានទេ";}
+  $("status").textContent=s.online
+   ?"🟢 កំពុងដំណើរការ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux"
+   :"🔴 ក្រៅប្រព័ន្ធ | ស្តុក៖ "+Number(s.stock).toLocaleString()+" Robux";
+ }catch(e){
+  $("status").textContent="🔴 មិនអាចទាញស្តុកបានទេ";
+ }
 }
 
-async function init(){
- await loadSettings();
- if(authToken)await loadResellerData();
- loadStock();
- updateWalletView();
-}
-init();
+loadSettings();
+loadStock();
+updateWalletView();
 setInterval(loadStock,30000);
 </script>
 </body>
