@@ -93,6 +93,7 @@ header{
 .reseller{background:#176bd0}
 .owner{background:#b7831c}
 .theme{background:#465a78}
+.homeBtn{background:#087b69}
 .language{
  background:#344b70;
  color:white;
@@ -308,6 +309,7 @@ input::placeholder{color:var(--muted);opacity:.8}
 .danger{background:#a83245}
 #shopPanel,#payment,#resellerForm,#historyPanel,#orderDetail{display:none}
 
+/* PAYMENT QR */
 .qr{
  display:block;
  width:100%;
@@ -346,6 +348,8 @@ footer{
 .success{background:#103d31;color:#82f5c1}
 .error{background:#48202a;color:#ff9b9b}
 .hidden{display:none!important}
+
+/* ORDER CARD */
 .orderCard{
  border:1px solid var(--border);
  background:var(--input);
@@ -421,6 +425,64 @@ footer{
 @keyframes pageIn{
  from{opacity:0;transform:translateY(9px)}
  to{opacity:1;transform:translateY(0)}
+}
+
+/* LARGE ORDER STATUS PANEL */
+#historyPanel{
+ width:100%;
+ max-width:100%;
+ padding:22px;
+ border:1px solid #2675c8;
+ border-radius:17px;
+ background:var(--panel);
+ box-shadow:0 10px 30px #0003
+}
+#historyPanel h2{
+ font-size:19px;
+ margin-bottom:12px
+}
+#historyList{width:100%}
+#historyList .orderCard{
+ width:100%;
+ padding:18px;
+ margin:14px 0;
+ border-radius:14px;
+ border:1px solid var(--border);
+ background:var(--input);
+ font-size:14px;
+ line-height:2.1
+}
+.statusRefresh{
+ width:100%;
+ min-height:48px;
+ border:0;
+ border-radius:11px;
+ margin:10px 0 14px;
+ background:linear-gradient(110deg,#0872dc,#20b9f4);
+ color:white;
+ font-size:14px;
+ font-weight:700;
+ cursor:pointer
+}
+.statusHome{
+ width:100%;
+ min-height:48px;
+ border:1px solid var(--border);
+ border-radius:11px;
+ background:var(--input);
+ color:var(--text);
+ font-size:14px;
+ font-weight:600;
+ cursor:pointer;
+ margin-top:12px
+}
+.statusInfo{
+ padding:14px;
+ border-radius:12px;
+ background:var(--input);
+ border:1px solid var(--border);
+ margin:12px 0;
+ line-height:1.9
 }
 
 /* LIVE CHAT */
@@ -557,6 +619,8 @@ footer{
  .heroBuy{width:90%;font-size:17px;min-height:51px}
  .heroPoster img{max-height:145px}
  .panel{padding:14px}
+ #historyPanel{padding:15px}
+ #historyList .orderCard{padding:15px;font-size:13px}
 }
 @media(max-width:380px){
  .nav{gap:5px}
@@ -574,9 +638,11 @@ footer{
  <div class="logo">SAK <span>STORE</span></div>
 
  <nav class="nav">
-  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
+  <button class="homeBtn" onclick="goHome()" data-km="🏠 ទំព័រដើម" data-en="🏠 Home">🏠 ទំព័រដើម</button>
 
-  <button class="ordersBtn" onclick="openMyOrders()" data-km="📦 ប្រវត្តិការកម្មង់" data-en="📦 Order History">📦 ប្រវត្តិការកម្មង់</button>
+  <button class="ordersBtn" onclick="openMyOrders()" data-km="🔎 មើលស្ថានភាព" data-en="🔎 Track Order">🔎 មើលស្ថានភាព</button>
+
+  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
 
   <button class="theme" onclick="toggleTheme()" data-km="🌙 / ☀️ ប្ដូរពណ៌" data-en="🌙 / ☀️ Theme">🌙 / ☀️ ប្ដូរពណ៌</button>
 
@@ -597,7 +663,6 @@ footer{
  <section class="hero" id="homePage">
   <div class="heroContent">
 
-   <!-- OWNER EDITABLE POSTER -->
    <div class="heroPoster" id="heroPoster">
     <img id="posterImage" alt="SAK STORE Poster">
     <div class="posterContent" id="posterContent">
@@ -606,7 +671,6 @@ footer{
     </div>
    </div>
 
-   <!-- ROBUX SENT -->
    <img class="heroImage" id="heroImage" alt="Robux Sent">
 
    <svg class="heroArt" id="heroArt" viewBox="0 0 420 230" role="img" aria-label="Robux sent illustration">
@@ -620,7 +684,6 @@ footer{
     <circle cx="210" cy="115" r="94" fill="#168bff" opacity=".12"/>
     <circle cx="210" cy="115" r="73" fill="#20c5ff" opacity=".08"/>
     <path d="M78 174 Q210 206 342 174" fill="none" stroke="#3a9fff" stroke-width="2" opacity=".5"/>
-
     <g transform="translate(133 49)">
      <path d="M12 50 L77 18 L144 50 L77 83Z" fill="#69d8ff"/>
      <path d="M12 50 L77 83 L77 153 L12 119Z" fill="#1766c7"/>
@@ -630,23 +693,19 @@ footer{
      <path d="M55 29 L99 50 L99 66 L55 44Z" fill="#fff" opacity=".8"/>
      <path d="M99 50 L119 40 L119 56 L99 66Z" fill="#fff" opacity=".7"/>
     </g>
-
     <g transform="translate(275 36) rotate(13)">
      <circle cx="28" cy="28" r="27" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="3"/>
      <path d="M17 13 H38 V22 H26 V28 H37 V37 H26 V44 H17 V13Z" fill="#a65b05"/>
     </g>
-
     <g transform="translate(85 91) rotate(-15)">
      <circle cx="22" cy="22" r="21" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="3"/>
      <path d="M13 10 H31 V17 H20 V22 H30 V30 H20 V35 H13 V10Z" fill="#a65b05"/>
     </g>
-
     <path d="M309 103 l7 12 14 2 -10 9 2 14 -13 -7 -12 7 2 -14 -10 -9 14 -2Z" fill="#fff0a0"/>
     <path d="M105 39 l5 9 10 2 -8 7 2 10 -9 -5 -9 5 2 -10 -8 -7 10 -2Z" fill="#20c5ff"/>
     <text x="210" y="218" text-anchor="middle" fill="#bfeaff" font-size="15" font-weight="800" font-family="Arial,sans-serif" letter-spacing="4">ROBUX SENT</text>
    </svg>
 
-   <!-- STOCK UNDER IMAGE -->
    <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
 
    <button class="heroBuy" onclick="openShopPage()" data-km="បញ្ចូល" data-en="TOP UP">បញ្ចូល</button>
@@ -715,15 +774,23 @@ footer{
   <button class="buy" onclick="goHome()" data-km="ត្រឡប់ទៅទំព័រដើម" data-en="Back to Home">ត្រឡប់ទៅទំព័រដើម</button>
  </section>
 
- <!-- ORDER HISTORY -->
+ <!-- ORDER STATUS / HISTORY -->
  <section class="panel" id="historyPanel">
-  <h2 data-km="📦 ប្រវត្តិការកម្មង់របស់ខ្ញុំ" data-en="📦 My Order History">📦 ប្រវត្តិការកម្មង់របស់ខ្ញុំ</h2>
+  <h2 data-km="🔎 ស្ថានភាពការកម្មង់របស់ខ្ញុំ" data-en="🔎 Track My Orders">🔎 ស្ថានភាពការកម្មង់របស់ខ្ញុំ</h2>
 
-  <p class="note" data-km="ប្រវត្តិការកម្មង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ សូមកុំលុបទិន្នន័យកម្មវិធីរុករក ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។" data-en="Your order history is saved in this browser. Do not clear browser data if you want to keep your history.">ប្រវត្តិការកម្មង់ត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ សូមកុំលុបទិន្នន័យកម្មវិធីរុករក ប្រសិនបើអ្នកចង់រក្សាប្រវត្តិ។</p>
+  <div class="statusInfo note" data-km="នៅទីនេះ អ្នកអាចពិនិត្យមើលការកម្មង់ និងស្ថានភាពបច្ចុប្បន្នរបស់អ្នក។ ចុចប៊ូតុងពិនិត្យស្ថានភាពថ្មី ដើម្បីទាញយកព័ត៌មានចុងក្រោយពីប្រព័ន្ធ។" data-en="View your orders and their current status here. Press refresh to retrieve the latest information from the system.">
+   នៅទីនេះ អ្នកអាចពិនិត្យមើលការកម្មង់ និងស្ថានភាពបច្ចុប្បន្នរបស់អ្នក។ ចុចប៊ូតុងពិនិត្យស្ថានភាពថ្មី ដើម្បីទាញយកព័ត៌មានចុងក្រោយពីប្រព័ន្ធ។
+  </div>
+
+  <button class="statusRefresh" id="statusRefresh" onclick="openMyOrders()">
+   🔄 ពិនិត្យស្ថានភាពថ្មី
+  </button>
 
   <div id="historyList" class="note"></div>
 
-  <button class="buy secondary" onclick="goHome()" data-km="ត្រឡប់ទៅទំព័រដើម" data-en="Back to Home">ត្រឡប់ទៅទំព័រដើម</button>
+  <button class="statusHome" onclick="goHome()">
+   🏠 ត្រឡប់ទៅទំព័រដើម
+  </button>
  </section>
 
  <!-- RESELLER -->
@@ -888,6 +955,14 @@ function setLanguage(lang){
  $("paymentInstructions").innerHTML=currentLanguage==="en"
   ?"1. Scan the QR and pay the amount shown above.<br>2. Keep your payment receipt.<br>3. Click the button to confirm payment.<br>4. The store owner will check the payment manually."
   :"១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
+
+ $("statusRefresh").textContent=currentLanguage==="en"
+  ?"🔄 Refresh Order Status"
+  :"🔄 ពិនិត្យស្ថានភាពថ្មី";
+
+ $("statusHome").textContent=currentLanguage==="en"
+  ?"🏠 Back to Home"
+  :"🏠 ត្រឡប់ទៅទំព័រដើម";
 
  if(sakChatStarted){
   $("sakChatStatus").textContent=currentLanguage==="en"
@@ -1294,15 +1369,15 @@ async function buy(){
  }
 }
 
-/* ORDER STATUS */
+/* ORDER STATUS LABELS */
 function statusText(status){
  const labels={
-  unpaid:currentLanguage==="en"?"Unpaid":"មិនទាន់ឃើញប្រាក់ចូលទេ",
-  payment_submitted:currentLanguage==="en"?"Payment submitted":"មិនទាន់ឃើញប្រាក់ចូលទេ",
-  paid:currentLanguage==="en"?"Payment received":"បានបង់ប្រាក់រួចរាល់",
+  unpaid:currentLanguage==="en"?"Awaiting Payment":"កំពុងរង់ចាំការបង់ប្រាក់",
+  payment_submitted:currentLanguage==="en"?"Payment Submitted":"បានដាក់ស្នើការបង់ប្រាក់",
+  paid:currentLanguage==="en"?"Payment Received":"បានទទួលប្រាក់",
   processing:currentLanguage==="en"?"Sending Robux":"កំពុងផ្ញើ Robux",
-  completed:currentLanguage==="en"?"Robux delivered":"បានផ្ញើ Robux រួចរាល់",
-  rejected:currentLanguage==="en"?"Order rejected":"ការកម្មង់ត្រូវបានបដិសេធ"
+  completed:currentLanguage==="en"?"Robux Delivered":"បានផ្ញើ Robux រួចរាល់",
+  rejected:currentLanguage==="en"?"Order Rejected":"ការកម្មង់ត្រូវបានបដិសេធ"
  };
 
  return labels[status]||status;
@@ -1357,8 +1432,8 @@ async function confirmPayment(){
   "<br><br>"+
 
   (currentLanguage==="en"
-   ?"Please wait while the store owner checks your payment."
-   :"សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់។");
+   ?"Your order is saved. The store owner must verify the payment."
+   :"ការកម្មង់របស់អ្នកត្រូវបានរក្សាទុក។ ម្ចាស់ហាងត្រូវពិនិត្យប្រាក់ជាមុន។");
 
  showPanel("orderDetail");
 
@@ -1394,12 +1469,24 @@ async function copyOrder(){
  }
 }
 
-/* ORDER HISTORY */
+/* ORDER HISTORY / TRACKING */
+let orderHistoryLoading=false;
+
 async function openMyOrders(){
  showPanel("historyPanel");
 
+ if(orderHistoryLoading)return;
+
+ orderHistoryLoading=true;
+
+ const refreshButton=$("statusRefresh");
+ refreshButton.disabled=true;
+ refreshButton.textContent=currentLanguage==="en"
+  ?"⏳ Checking order status..."
+  :"⏳ កំពុងពិនិត្យស្ថានភាព...";
+
  $("historyList").textContent=currentLanguage==="en"
-  ?"Loading order history..."
+  ?"Loading your order history..."
   :"កំពុងទាញយកប្រវត្តិការកម្មង់...";
 
  try{
@@ -1414,68 +1501,107 @@ async function openMyOrders(){
  }
 
  if(!savedOrders.length){
-  $("historyList").textContent=currentLanguage==="en"
-   ?"No orders yet"
-   :"មិនទាន់មានការកម្មង់ទេ";
+  $("historyList").innerHTML=
+   "<div class='orderCard'>"+
+   (currentLanguage==="en"
+    ?"You have no saved orders yet. Place an order first and it will appear here."
+    :"អ្នកមិនទាន់មានការកម្មង់ទេ។ សូមធ្វើការកម្មង់ជាមុនសិន ហើយវានឹងបង្ហាញនៅទីនេះ។")+
+   "</div>";
+
+  orderHistoryLoading=false;
+  refreshButton.disabled=false;
+  refreshButton.textContent=currentLanguage==="en"
+   ?"🔄 Refresh Order Status"
+   :"🔄 ពិនិត្យស្ថានភាពថ្មី";
   return;
  }
 
- const results=await Promise.all(
-  savedOrders.map(async item=>{
-   try{
-    const result=await api(
-     "/api/orders/"+
-     encodeURIComponent(item.id)+
-     "?access="+
-     encodeURIComponent(item.token)
-    );
+ try{
+  const results=await Promise.all(
+   savedOrders.map(async item=>{
+    try{
+     const result=await api(
+      "/api/orders/"+
+      encodeURIComponent(item.id)+
+      "?access="+
+      encodeURIComponent(item.token)
+     );
 
-    return result.order;
+     return result.order||null;
 
-   }catch(error){
-    return null;
-   }
-  })
- );
+    }catch(error){
+     return null;
+    }
+   })
+  );
 
- const valid=results.filter(Boolean);
+  const valid=results.filter(Boolean);
 
- if(!valid.length){
-  $("historyList").textContent=currentLanguage==="en"
-   ?"Unable to retrieve order history."
-   :"មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។";
-  return;
+  if(!valid.length){
+   $("historyList").innerHTML=
+    "<div class='orderCard'>"+
+    (currentLanguage==="en"
+     ?"Unable to retrieve your orders. Please check your internet connection or contact the store owner."
+     :"មិនអាចទាញយកការកម្មង់បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ឬទាក់ទងម្ចាស់ហាង។")+
+    "</div>";
+   return;
+  }
+
+  $("historyList").innerHTML=
+   "<div class='statusInfo'>"+
+   "<b>"+(currentLanguage==="en"
+    ?"Total orders: "
+    :"ចំនួនការកម្មង់សរុប៖ ")+
+   valid.length+
+   "</b><br>"+
+   (currentLanguage==="en"
+    ?"Your latest order information is shown below."
+    :"ព័ត៌មានការកម្មង់ចុងក្រោយរបស់អ្នកបង្ហាញនៅខាងក្រោម។")+
+   "</div>"+
+
+   valid.map(order=>
+    "<div class='orderCard'>"+
+
+    "<b>"+(currentLanguage==="en"?"📦 Order ID: ":"📦 លេខការកម្មង់៖ ")+"</b>"+
+    esc(order.id)+"<br>"+
+
+    "<b>"+(currentLanguage==="en"?"👤 Roblox Username: ":"👤 គណនី Roblox៖ ")+"</b>"+
+    esc(order.username)+"<br>"+
+
+    "<b>"+(currentLanguage==="en"?"💎 Package: ":"💎 កញ្ចប់៖ ")+"</b>"+
+    Number(order.robux).toLocaleString()+" Robux<br>"+
+
+    "<b>"+(currentLanguage==="en"?"💵 Price: ":"💵 តម្លៃ៖ ")+"</b>"+
+    "$"+Number(order.amount).toFixed(2)+
+
+    (order.price_type==="reseller"
+     ?"<br><b>"+
+      (currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+
+      "</b>"+
+      (currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត")
+     :"")+
+
+    "<br><b>"+(currentLanguage==="en"?"📍 Current Status: ":"📍 ស្ថានភាពបច្ចុប្បន្ន៖ ")+"</b>"+
+    "<span class='orderStatus'>"+
+    esc(statusText(order.status))+
+    "</span>"+
+
+    "<div class='note' style='margin-top:9px'>"+
+    (currentLanguage==="en"
+     ?"This status is retrieved from the store server."
+     :"ស្ថានភាពនេះត្រូវបានទាញយកពី Server របស់ហាង។")+
+    "</div>"+
+
+    "</div>"
+   ).join("");
+
+ }finally{
+  orderHistoryLoading=false;
+  refreshButton.disabled=false;
+  refreshButton.textContent=currentLanguage==="en"
+   ?"🔄 Refresh Order Status"
+   :"🔄 ពិនិត្យស្ថានភាពថ្មី";
  }
-
- $("historyList").innerHTML=valid.map(order=>
-  "<div class='orderCard'>"+
-
-  "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+
-  esc(order.id)+"<br>"+
-
-  "<b>"+(currentLanguage==="en"?"Roblox Username: ":"គណនី Roblox៖ ")+"</b>"+
-  esc(order.username)+"<br>"+
-
-  "<b>"+(currentLanguage==="en"?"Package: ":"កញ្ចប់៖ ")+"</b>"+
-  esc(order.robux)+" Robux<br>"+
-
-  "<b>"+(currentLanguage==="en"?"Price: ":"តម្លៃ៖ ")+"</b>"+
-  "$"+Number(order.amount).toFixed(2)+
-
-  (order.price_type==="reseller"
-   ?"<br><b>"+
-    (currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+
-    "</b>"+
-    (currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត")
-   :"")+
-
-  "<br><b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b>"+
-  "<span class='orderStatus'>"+
-  esc(statusText(order.status))+
-  "</span>"+
-
-  "</div>"
- ).join("");
 }
 
 /* RESELLER PAGE */
@@ -1684,8 +1810,6 @@ let stockLoading=false;
 
 async function loadStock(){
  if(stockLoading)return;
-
- /* កុំទាញ Stock បើ User បើក Tab ផ្សេង */
  if(document.hidden)return;
 
  stockLoading=true;
@@ -1924,7 +2048,6 @@ async function sendSakChatMessage(){
 function startSakChatPolling(){
  stopSakChatPolling();
 
- /* Polling រៀងរាល់ 5 វិនាទី ជំនួស 3 វិនាទី */
  sakChatPoll=setInterval(()=>{
   if(sakChatOpen&&!document.hidden){
    loadSakChatMessages();
@@ -1977,7 +2100,7 @@ setLanguage(currentLanguage);
 loadSettings();
 loadStock();
 
-/* Stock refresh រៀងរាល់ 60 វិនាទី */
+/* Refresh stock every 60 seconds */
 setInterval(()=>{
  if(!document.hidden){
   loadStock();
