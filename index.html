@@ -40,10 +40,11 @@ body{
  background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);
  color:var(--text);
  font-family:'Kantumruy Pro','Inter',sans-serif;
+ font-size:14px;
  min-height:100vh;
- line-height:1.7
+ line-height:1.65
 }
-button,input{
+button,input,textarea{
  font-family:'Kantumruy Pro','Inter',sans-serif
 }
 header{
@@ -57,8 +58,8 @@ header{
  flex-wrap:wrap
 }
 .logo{
- font-size:24px;
- font-weight:900;
+ font-size:21px;
+ font-weight:800;
  letter-spacing:1px;
  color:var(--cyan);
  text-shadow:0 0 18px #168bff66
@@ -73,11 +74,11 @@ header{
 .nav a,.nav button{
  border:0;
  border-radius:9px;
- padding:10px 12px;
+ padding:9px 11px;
  color:white;
  text-decoration:none;
  font-size:12px;
- font-weight:bold;
+ font-weight:600;
  cursor:pointer
 }
 .telegram{background:#168b59}
@@ -94,42 +95,54 @@ header{
  background:linear-gradient(130deg,#102e5d,#071329 75%);
  border:1px solid #23518b;
  border-radius:18px;
- padding:30px 18px;
+ padding:27px 18px;
  text-align:center;
  box-shadow:0 12px 40px #001b3d66
 }
-.hero h1{font-size:30px;margin:14px 0}
-.hero p{color:#b7c9e5}
+.hero h1{
+ font-size:24px;
+ font-weight:700;
+ margin:12px 0
+}
+.hero p{
+ color:#b7c9e5;
+ font-size:14px
+}
 .status{
  display:inline-block;
  background:#103c35;
  color:#70f4bd;
- padding:8px 15px;
+ padding:7px 13px;
  border-radius:30px;
- font-size:13px
+ font-size:12px
 }
 .panel{
  background:var(--panel);
  border:1px solid var(--border);
  border-radius:16px;
- padding:20px;
+ padding:18px;
  margin-top:18px;
  box-shadow:0 8px 28px #0002
 }
-h2{font-size:19px;margin:0 0 12px}
+h2{
+ font-size:17px;
+ font-weight:700;
+ margin:0 0 12px
+}
 label{
  display:block;
- margin:14px 0 8px;
- color:var(--muted)
+ margin:13px 0 7px;
+ color:var(--muted);
+ font-size:13px
 }
 input{
  width:100%;
- padding:13px;
+ padding:11px 12px;
  border-radius:10px;
  border:1px solid var(--border);
  background:var(--input);
  color:var(--text);
- font-size:16px;
+ font-size:14px;
  outline:none
 }
 input:focus{border-color:var(--cyan)}
@@ -145,18 +158,20 @@ input::placeholder{color:var(--muted);opacity:.8}
  color:var(--text);
  border:1px solid var(--border);
  border-radius:12px;
- padding:18px 8px;
+ padding:16px 8px;
  cursor:pointer;
  text-align:center
 }
 .package strong{
  display:block;
- font-size:19px
+ font-size:16px;
+ font-weight:700
 }
 .package small{
  color:var(--muted);
  display:block;
- margin-top:7px
+ margin-top:6px;
+ font-size:12px
 }
 .package.active{
  border:2px solid var(--cyan);
@@ -167,24 +182,25 @@ input::placeholder{color:var(--muted);opacity:.8}
  justify-content:space-between;
  align-items:center;
  background:var(--input);
- padding:16px;
+ padding:14px;
  border-radius:10px;
- margin-top:18px
+ margin-top:18px;
+ font-size:14px
 }
 .total strong{
  color:var(--cyan);
- font-size:23px;
+ font-size:20px;
  font-family:'Inter','Kantumruy Pro',sans-serif
 }
 .buy,.submit{
  width:100%;
  border:0;
  border-radius:11px;
- padding:14px;
+ padding:12px;
  background:linear-gradient(110deg,#0869d8,#16a5ec);
  color:white;
- font-size:15px;
- font-weight:bold;
+ font-size:14px;
+ font-weight:600;
  cursor:pointer;
  margin-top:14px
 }
@@ -204,27 +220,28 @@ input::placeholder{color:var(--muted);opacity:.8}
 }
 .qrTitle{
  text-align:center;
- font-size:21px;
- font-weight:bold;
+ font-size:18px;
+ font-weight:700;
  margin:18px 0 5px
 }
 .note{
  color:var(--muted);
- font-size:13px;
+ font-size:12px;
  line-height:1.9
 }
 footer{
  text-align:center;
  color:var(--muted);
  padding:30px;
- font-size:13px
+ font-size:12px
 }
 .message{
  margin-top:14px;
- padding:13px;
+ padding:12px;
  border-radius:10px;
  display:none;
- line-height:1.8
+ line-height:1.8;
+ font-size:13px
 }
 .success{background:#103d31;color:#82f5c1}
 .error{background:#48202a;color:#ff9b9b}
@@ -232,10 +249,11 @@ footer{
 .orderCard{
  border:1px solid var(--border);
  background:var(--input);
- padding:15px;
+ padding:14px;
  border-radius:12px;
  margin:12px 0;
- line-height:2
+ line-height:2;
+ font-size:13px
 }
 .orderStatus{
  display:inline-block;
@@ -243,8 +261,8 @@ footer{
  border-radius:20px;
  background:#59421b;
  color:#ffd36a;
- font-size:12px;
- font-weight:bold
+ font-size:11px;
+ font-weight:600
 }
 .steps{
  display:flex;
@@ -258,7 +276,7 @@ footer{
  background:var(--input);
  border:1px solid var(--border);
  border-radius:20px;
- font-size:12px
+ font-size:11px
 }
 .botLink{
  display:block;
@@ -266,19 +284,20 @@ footer{
  background:#168bce;
  color:white;
  text-decoration:none;
- padding:13px;
+ padding:12px;
  border-radius:10px;
- font-weight:bold;
+ font-weight:600;
+ font-size:13px;
  margin-top:12px
 }
 .codeDisplay{
- font-size:21px;
- font-weight:bold;
+ font-size:19px;
+ font-weight:700;
  letter-spacing:1px;
  text-align:center;
  background:var(--input);
  border:1px dashed var(--cyan);
- padding:15px;
+ padding:14px;
  border-radius:10px;
  margin-top:12px;
  overflow-wrap:anywhere;
@@ -290,13 +309,13 @@ footer{
  position:fixed;
  right:20px;
  bottom:20px;
- width:58px;
- height:58px;
+ width:56px;
+ height:56px;
  border:0;
  border-radius:50%;
  background:linear-gradient(135deg,#0878e8,#20c5ff);
  color:white;
- font-size:26px;
+ font-size:24px;
  cursor:pointer;
  z-index:9998;
  box-shadow:0 5px 22px #0007
@@ -319,17 +338,17 @@ footer{
 .sakChatHeader{
  background:linear-gradient(110deg,#0869d8,#16a5ec);
  color:white;
- padding:14px;
+ padding:13px;
  display:flex;
  justify-content:space-between;
  align-items:center
 }
-.sakChatHeader strong{font-size:16px}
+.sakChatHeader strong{font-size:14px}
 #sakChatClose{
  background:transparent;
  border:0;
  color:white;
- font-size:23px;
+ font-size:22px;
  cursor:pointer
 }
 #sakChatMessages{
@@ -346,7 +365,7 @@ footer{
  white-space:pre-wrap;
  overflow-wrap:anywhere;
  line-height:1.7;
- font-size:14px
+ font-size:13px
 }
 .sakChatBubble.visitor{
  background:#0878c9;
@@ -368,7 +387,7 @@ footer{
  border-top:1px solid var(--border)
 }
 .sakChatForm input{
- font-size:14px;
+ font-size:13px;
  padding:10px;
  margin:0 0 7px
 }
@@ -387,7 +406,8 @@ footer{
  background:#0878db;
  color:white;
  padding:0 15px;
- font-weight:bold;
+ font-size:12px;
+ font-weight:600;
  cursor:pointer
 }
 #sakChatSend:disabled{opacity:.5}
@@ -398,12 +418,12 @@ footer{
 }
 @media(max-width:520px){
  .packages{grid-template-columns:repeat(2,1fr)}
- .hero h1{font-size:24px}
+ .hero h1{font-size:21px}
  header{padding:12px 3%}
- .logo{font-size:20px}
+ .logo{font-size:19px}
  .nav{gap:5px}
  .nav a,.nav button{
-  padding:9px 8px;
+  padding:8px 8px;
   font-size:10px
  }
  .qr{max-width:100%}
