@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -6,12 +5,28 @@ const fs = require("fs");
 const { Pool } = require("pg");
 
 const app = express();
+
+app.disable("x-powered-by");
 app.use(express.json({ limit: "8mb" }));
-app.use("/images", express.static(path.join(__dirname, "images")));
+
+app.use("/images", express.static(path.join(__dirname, "images"), {
+  maxAge: "7d",
+  etag: true
+}));
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : undefined
+  ssl: process.env.DATABASE_URL
+    ? { rejectUnauthorized: false }
+    : undefined,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+  keepAlive: true
+});
+
+pool.on("error", err => {
+  console.error("PostgreSQL pool error:", err);
 });
 
 const API_KEY = process.env.BUYSELLROBUX_API_KEY;
@@ -63,6 +78,40 @@ const DEFAULT_SETTINGS = {
   ]
 };
 
+/* PERFORMANCE CACHE */
+let settingsCache = null;
+let settingsCacheTime = 0;
+const SETTINGS_CACHE_MS = 5000;
+
+let stockCache = null;
+let stockCacheTime = 0;
+const STOCK_CACHE_MS = 5000;
+
+async function getSettings() {
+  const now = Date.now();
+
+  if (settingsCache && now - settingsCacheTime < SETTINGS_CACHE_MS) {
+    return settingsCache;
+  }
+
+  const r = await pool.query(
+    "SELECT settings FROM site_settings WHERE id=1"
+  );
+
+  settingsCache = {
+    ...DEFAULT_SETTINGS,
+    ...(r.rows[0]?.settings || {})
+  };
+
+  settingsCacheTime = now;
+  return settingsCache;
+}
+
+function clearSettingsCache() {
+  settingsCache = null;
+  settingsCacheTime = 0;
+}
+
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
@@ -81,17 +130,27 @@ function money(value) {
 
 async function sendTelegramToChat(chatId, message) {
   if (!process.env.TELEGRAM_BOT_TOKEN || !chatId) return false;
+
   try {
-    const r = await fetch(
-      `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text: message })
-      }
-    );
-    const data = await r.json();
-    return Boolean(r.ok && data.ok);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const r = await fetch(
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: message }),
+          signal: controller.signal
+        }
+      );
+
+      const data = await r.json();
+      return Boolean(r.ok && data.ok);
+    } finally {
+      clearTimeout(timer);
+    }
   } catch (e) {
     console.error("Telegram send error:", e);
     return false;
@@ -103,20 +162,20 @@ async function telegramText(message) {
   return sendTelegramToChat(process.env.TELEGRAM_CHAT_ID, message);
 }
 
-async function getSettings() {
-  const r = await pool.query("SELECT settings FROM site_settings WHERE id=1");
-  return { ...DEFAULT_SETTINGS, ...(r.rows[0]?.settings || {}) };
-}
-
 async function transaction(callback) {
   const c = await pool.connect();
+
   try {
     await c.query("BEGIN");
     const result = await callback(c);
     await c.query("COMMIT");
     return result;
   } catch (e) {
-    await c.query("ROLLBACK");
+    try {
+      await c.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Transaction rollback error:", rollbackError);
+    }
     throw e;
   } finally {
     c.release();
@@ -126,26 +185,33 @@ async function transaction(callback) {
 function requireAdmin(req, res, next) {
   const expected = process.env.ADMIN_PASSWORD || "";
   const supplied = String(req.headers["x-admin-password"] || "");
+
   if (!expected || !supplied) {
     return res.status(401).json({ error: "សូមបញ្ចូល Admin Password" });
   }
+
   const a = Buffer.from(expected);
   const b = Buffer.from(supplied);
+
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return res.status(401).json({ error: "Admin Password មិនត្រឹមត្រូវទេ" });
   }
+
   next();
 }
 
 async function findApprovedReseller(code) {
   const normalized = String(code || "").trim().toUpperCase();
   if (!normalized) return null;
+
   const r = await pool.query(
     `SELECT id,name,telegram,reseller_code
      FROM reseller_applications
-     WHERE reseller_code=$1 AND status='approved' LIMIT 1`,
+     WHERE reseller_code=$1 AND status='approved'
+     LIMIT 1`,
     [normalized]
   );
+
   return r.rows[0] || null;
 }
 
@@ -158,6 +224,7 @@ app.get("/", (req, res) => {
 app.post("/telegram/webhook", async (req, res) => {
   try {
     const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+
     if (!secret || req.headers["x-telegram-bot-api-secret-token"] !== secret) {
       return res.sendStatus(401);
     }
@@ -166,9 +233,12 @@ app.post("/telegram/webhook", async (req, res) => {
     const text = String(message?.text || "");
     const chatId = message?.chat?.id;
 
-    if (!chatId || message?.chat?.type !== "private") return res.sendStatus(200);
+    if (!chatId || message?.chat?.type !== "private") {
+      return res.sendStatus(200);
+    }
 
     const match = text.match(/^\/start(?:@\w+)?\s+(\d+)_([a-f0-9]{64})$/i);
+
     if (!match) {
       if (text.startsWith("/start")) {
         await sendTelegramToChat(
@@ -181,6 +251,7 @@ app.post("/telegram/webhook", async (req, res) => {
 
     const applicationId = match[1];
     const linkToken = match[2];
+
     const result = await pool.query(
       `UPDATE reseller_applications
        SET telegram_chat_id=$1
@@ -205,6 +276,7 @@ app.post("/telegram/webhook", async (req, res) => {
     await telegramText(
       `🔗 RESELLER TELEGRAM CONNECTED\nApplication ID: ${applicationId}\nName: ${result.rows[0].name}`
     );
+
     return res.sendStatus(200);
   } catch (e) {
     console.error("Webhook error:", e);
@@ -216,6 +288,9 @@ app.post("/telegram/webhook", async (req, res) => {
 app.get("/api/settings", async (req, res) => {
   try {
     const s = await getSettings();
+
+    res.set("Cache-Control", "public, max-age=5");
+
     res.json({
       siteName: s.siteName,
       telegramLink: s.telegramLink,
@@ -239,14 +314,24 @@ app.get("/api/settings", async (req, res) => {
 app.post("/api/reseller/verify", async (req, res) => {
   try {
     const code = String(req.body.code || "").trim().toUpperCase();
-    if (!code) return res.status(400).json({ error: "សូមបញ្ចូល RESELLER CODE" });
+
+    if (!code) {
+      return res.status(400).json({ error: "សូមបញ្ចូល RESELLER CODE" });
+    }
+
     const reseller = await findApprovedReseller(code);
+
     if (!reseller) {
       return res.status(403).json({
         error: "RESELLER CODE មិនត្រឹមត្រូវ ឬមិនទាន់ត្រូវបានអនុម័តទេ"
       });
     }
-    res.json({ ok: true, message: "RESELLER CODE ត្រឹមត្រូវ", name: reseller.name });
+
+    res.json({
+      ok: true,
+      message: "RESELLER CODE ត្រឹមត្រូវ",
+      name: reseller.name
+    });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: "មិនអាចពិនិត្យកូដបានទេ" });
@@ -256,11 +341,13 @@ app.post("/api/reseller/verify", async (req, res) => {
 app.get("/api/reseller/prices", async (req, res) => {
   try {
     const reseller = await findApprovedReseller(req.query.code);
+
     if (!reseller) {
       return res.status(403).json({
         error: "សូមបញ្ចូល RESELLER CODE ត្រឹមត្រូវជាមុនសិន"
       });
     }
+
     const s = await getSettings();
     res.json({ ok: true, prices: s.resellerPrices || [] });
   } catch (e) {
@@ -272,7 +359,10 @@ app.get("/api/reseller/prices", async (req, res) => {
 app.get("/api/reseller/application/:id", async (req, res) => {
   try {
     const access = String(req.query.access || "");
-    if (!access) return res.status(401).json({ error: "Access token required" });
+
+    if (!access) {
+      return res.status(401).json({ error: "Access token required" });
+    }
 
     const r = await pool.query(
       `SELECT id,status,reseller_code,telegram_chat_id
@@ -280,12 +370,15 @@ app.get("/api/reseller/application/:id", async (req, res) => {
        WHERE id=$1 AND website_access_hash=$2`,
       [req.params.id, hashToken(access)]
     );
+
     if (!r.rows.length) {
       return res.status(404).json({
         error: "រកមិនឃើញពាក្យសុំ ឬ Token មិនត្រឹមត្រូវ"
       });
     }
+
     const row = r.rows[0];
+
     res.json({
       ok: true,
       status: row.status,
@@ -298,18 +391,55 @@ app.get("/api/reseller/application/:id", async (req, res) => {
   }
 });
 
-/* ROBUX STOCK */
+/* ROBUX STOCK - CACHE 5 SECONDS */
 app.get("/api/stock", async (req, res) => {
   try {
-    if (!API_KEY) return res.status(500).json({ error: "API Key មិនទាន់កំណត់" });
-    const r = await fetch(API_URL, {
-      headers: { Authorization: `Bearer ${API_KEY}` }
-    });
-    if (!r.ok) return res.status(502).json({ error: "BuySellRobux API error" });
-    res.json(await r.json());
+    const now = Date.now();
+
+    if (stockCache && now - stockCacheTime < STOCK_CACHE_MS) {
+      res.set("Cache-Control", "public, max-age=5");
+      return res.json(stockCache);
+    }
+
+    if (!API_KEY) {
+      return res.status(500).json({ error: "API Key មិនទាន់កំណត់" });
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const r = await fetch(API_URL, {
+        headers: { Authorization: `Bearer ${API_KEY}` },
+        signal: controller.signal
+      });
+
+      if (!r.ok) {
+        if (stockCache) return res.json(stockCache);
+
+        return res.status(502).json({
+          error: "BuySellRobux API error"
+        });
+      }
+
+      const data = await r.json();
+
+      stockCache = data;
+      stockCacheTime = Date.now();
+
+      res.set("Cache-Control", "public, max-age=5");
+      return res.json(data);
+    } finally {
+      clearTimeout(timeout);
+    }
   } catch (e) {
-    console.error(e);
-    res.status(502).json({ error: "មិនអាចទាញ Stock បានទេ" });
+    console.error("Stock API error:", e);
+
+    if (stockCache) return res.json(stockCache);
+
+    return res.status(502).json({
+      error: "មិនអាចទាញ Stock បានទេ"
+    });
   }
 });
 
@@ -323,20 +453,32 @@ app.post("/api/orders", async (req, res) => {
     if (!/^[a-zA-Z0-9_]{3,40}$/.test(username)) {
       return res.status(400).json({ error: "Roblox Username មិនត្រឹមត្រូវ" });
     }
+
     if (!Number.isInteger(robux) || robux <= 0) {
       return res.status(400).json({ error: "ចំនួន Robux មិនត្រឹមត្រូវ" });
     }
 
-    const reseller = resellerCode ? await findApprovedReseller(resellerCode) : null;
+    const reseller = resellerCode
+      ? await findApprovedReseller(resellerCode)
+      : null;
+
     if (resellerCode && !reseller) {
-      return res.status(403).json({ error: "RESELLER CODE មិនត្រឹមត្រូវទេ។ សូមពិនិត្យម្ដងទៀត" });
+      return res.status(403).json({
+        error: "RESELLER CODE មិនត្រឹមត្រូវទេ។ សូមពិនិត្យម្ដងទៀត"
+      });
     }
 
     const s = await getSettings();
     const isReseller = Boolean(reseller);
-    const list = isReseller ? (s.resellerPrices || []) : (s.publicPackages || []);
+    const list = isReseller
+      ? (s.resellerPrices || [])
+      : (s.publicPackages || []);
+
     const product = list.find(x => Number(x.robux) === robux);
-    if (!product) return res.status(400).json({ error: "មិនមានកញ្ចប់ Robux នេះទេ" });
+
+    if (!product) {
+      return res.status(400).json({ error: "មិនមានកញ្ចប់ Robux នេះទេ" });
+    }
 
     const amount = money(product.price);
     const accessToken = makeToken();
@@ -346,14 +488,23 @@ app.post("/api/orders", async (req, res) => {
         `INSERT INTO orders
          (user_id,username,robux,amount,status,price_type,access_token_hash)
          VALUES(NULL,$1,$2,$3,'unpaid',$4,$5) RETURNING *`,
-        [username, robux, amount, isReseller ? "reseller" : "public", hashToken(accessToken)]
+        [
+          username,
+          robux,
+          amount,
+          isReseller ? "reseller" : "public",
+          hashToken(accessToken)
+        ]
       );
+
       const row = r.rows[0];
       const invoice = "S" + String(row.id).padStart(5, "0");
+
       const updated = await c.query(
         "UPDATE orders SET invoice_no=$1 WHERE id=$2 RETURNING *",
         [invoice, row.id]
       );
+
       return updated.rows[0];
     });
 
@@ -386,15 +537,24 @@ app.post("/api/orders", async (req, res) => {
 app.get("/api/orders/:invoice", async (req, res) => {
   try {
     const accessToken = String(req.query.access || "");
-    if (!accessToken) return res.status(401).json({ error: "សូមប្រើ Order Access Token" });
+
+    if (!accessToken) {
+      return res.status(401).json({ error: "សូមប្រើ Order Access Token" });
+    }
+
     const r = await pool.query(
       `SELECT invoice_no AS id,username,robux,amount,status,price_type,created_at
-       FROM orders WHERE invoice_no=$1 AND access_token_hash=$2`,
+       FROM orders
+       WHERE invoice_no=$1 AND access_token_hash=$2`,
       [req.params.invoice, hashToken(accessToken)]
     );
+
     if (!r.rows.length) {
-      return res.status(404).json({ error: "រកមិនឃើញ Order ឬ Access Token មិនត្រឹមត្រូវ" });
+      return res.status(404).json({
+        error: "រកមិនឃើញ Order ឬ Access Token មិនត្រឹមត្រូវ"
+      });
     }
+
     res.json({ order: r.rows[0] });
   } catch (e) {
     console.error(e);
@@ -410,8 +570,11 @@ app.post("/api/reseller/apply", async (req, res) => {
     const contact = String(req.body.contact || "").trim();
 
     if (!name || !telegram) {
-      return res.status(400).json({ error: "សូមបំពេញឈ្មោះ និង Telegram" });
+      return res.status(400).json({
+        error: "សូមបំពេញឈ្មោះ និង Telegram"
+      });
     }
+
     if (name.length > 80 || telegram.length > 100 || contact.length > 100) {
       return res.status(400).json({ error: "ព័ត៌មានវែងពេក" });
     }
@@ -440,8 +603,16 @@ app.post("/api/reseller/apply", async (req, res) => {
                reseller_code=NULL,website_access_hash=$4,telegram_link_hash=$5,
                telegram_chat_id=NULL,created_at=NOW()
            WHERE id=$6 RETURNING id`,
-          [name, telegram, contact, hashToken(accessToken), hashToken(linkToken), old.rows[0].id]
+          [
+            name,
+            telegram,
+            contact,
+            hashToken(accessToken),
+            hashToken(linkToken),
+            old.rows[0].id
+          ]
         );
+
         return updated.rows[0];
       }
 
@@ -449,12 +620,20 @@ app.post("/api/reseller/apply", async (req, res) => {
         `INSERT INTO reseller_applications
          (user_id,name,telegram,contact,status,website_access_hash,telegram_link_hash)
          VALUES(NULL,$1,$2,$3,'pending',$4,$5) RETURNING id`,
-        [name, telegram, contact, hashToken(accessToken), hashToken(linkToken)]
+        [
+          name,
+          telegram,
+          contact,
+          hashToken(accessToken),
+          hashToken(linkToken)
+        ]
       );
+
       return inserted.rows[0];
     });
 
     const botLink = `https://t.me/${BOT_USERNAME}?start=${result.id}_${linkToken}`;
+
     await telegramText(
       `📩 RESELLER APPLICATION\nName: ${name}\nTelegram: ${telegram}\n` +
       `Contact: ${contact}\nID: ${result.id}\nសូមចូល Admin ដើម្បីពិនិត្យពាក្យសុំ។`
@@ -468,7 +647,9 @@ app.post("/api/reseller/apply", async (req, res) => {
       botLink
     });
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message || "មានបញ្ហាក្នុងការដាក់ពាក្យ" });
+    res.status(e.status || 500).json({
+      error: e.message || "មានបញ្ហាក្នុងការដាក់ពាក្យ"
+    });
   }
 });
 
@@ -495,7 +676,11 @@ app.post("/api/chat/start", async (req, res) => {
       [hashToken(token), name]
     );
 
-    res.json({ ok: true, conversationId: String(r.rows[0].id), name: r.rows[0].visitor_name });
+    res.json({
+      ok: true,
+      conversationId: String(r.rows[0].id),
+      name: r.rows[0].visitor_name
+    });
   } catch (e) {
     console.error("Chat start:", e);
     res.status(500).json({ error: "មិនអាចបើក Chat បានទេ" });
@@ -505,13 +690,19 @@ app.post("/api/chat/start", async (req, res) => {
 app.get("/api/chat/messages", async (req, res) => {
   try {
     const token = String(req.query.token || "");
-    if (!validChatToken(token)) return res.status(400).json({ error: "Chat token មិនត្រឹមត្រូវ" });
+
+    if (!validChatToken(token)) {
+      return res.status(400).json({ error: "Chat token មិនត្រឹមត្រូវ" });
+    }
 
     const c = await pool.query(
       "SELECT id FROM chat_conversations WHERE visitor_token_hash=$1",
       [hashToken(token)]
     );
-    if (!c.rows.length) return res.json({ messages: [] });
+
+    if (!c.rows.length) {
+      return res.json({ messages: [] });
+    }
 
     const r = await pool.query(
       `SELECT id,sender,message,created_at
@@ -533,27 +724,38 @@ app.post("/api/chat/messages", async (req, res) => {
     const token = String(req.body.token || "");
     const message = String(req.body.message || "").trim();
 
-    if (!validChatToken(token)) return res.status(400).json({ error: "Chat token មិនត្រឹមត្រូវ" });
+    if (!validChatToken(token)) {
+      return res.status(400).json({ error: "Chat token មិនត្រឹមត្រូវ" });
+    }
+
     if (!message || message.length > 1000) {
-      return res.status(400).json({ error: "សារត្រូវមានពី 1 ដល់ 1000 តួអក្សរ" });
+      return res.status(400).json({
+        error: "សារត្រូវមានពី 1 ដល់ 1000 តួអក្សរ"
+      });
     }
 
     const c = await pool.query(
       "SELECT id FROM chat_conversations WHERE visitor_token_hash=$1",
       [hashToken(token)]
     );
-    if (!c.rows.length) return res.status(404).json({ error: "រកមិនឃើញ Chat" });
+
+    if (!c.rows.length) {
+      return res.status(404).json({ error: "រកមិនឃើញ Chat" });
+    }
 
     const result = await transaction(async db => {
       const r = await db.query(
         `INSERT INTO chat_messages(conversation_id,sender,message)
-         VALUES($1,'visitor',$2) RETURNING id,sender,message,created_at`,
+         VALUES($1,'visitor',$2)
+         RETURNING id,sender,message,created_at`,
         [c.rows[0].id, message]
       );
+
       await db.query(
         "UPDATE chat_conversations SET last_message_at=NOW() WHERE id=$1",
         [c.rows[0].id]
       );
+
       return r.rows[0];
     });
 
@@ -579,6 +781,7 @@ app.get("/api/admin/chat/conversations", requireAdmin, async (req, res) => {
        FROM chat_conversations c
        ORDER BY c.last_message_at DESC LIMIT 200`
     );
+
     res.json(r.rows);
   } catch (e) {
     console.error(e);
@@ -589,7 +792,10 @@ app.get("/api/admin/chat/conversations", requireAdmin, async (req, res) => {
 app.get("/api/admin/chat/:id/messages", requireAdmin, async (req, res) => {
   try {
     const id = String(req.params.id);
-    if (!/^\d+$/.test(id)) return res.status(400).json({ error: "Chat ID មិនត្រឹមត្រូវ" });
+
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "Chat ID មិនត្រឹមត្រូវ" });
+    }
 
     await pool.query(
       `UPDATE chat_messages SET read_by_owner=TRUE
@@ -599,10 +805,12 @@ app.get("/api/admin/chat/:id/messages", requireAdmin, async (req, res) => {
 
     const r = await pool.query(
       `SELECT id,sender,message,created_at
-       FROM chat_messages WHERE conversation_id=$1
+       FROM chat_messages
+       WHERE conversation_id=$1
        ORDER BY id DESC LIMIT 200`,
       [id]
     );
+
     res.json({ messages: r.rows.reverse() });
   } catch (e) {
     console.error(e);
@@ -615,13 +823,22 @@ app.post("/api/admin/chat/:id/messages", requireAdmin, async (req, res) => {
     const id = String(req.params.id);
     const message = String(req.body.message || "").trim();
 
-    if (!/^\d+$/.test(id)) return res.status(400).json({ error: "Chat ID មិនត្រឹមត្រូវ" });
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "Chat ID មិនត្រឹមត្រូវ" });
+    }
+
     if (!message || message.length > 1000) {
-      return res.status(400).json({ error: "សារត្រូវមានពី 1 ដល់ 1000 តួអក្សរ" });
+      return res.status(400).json({
+        error: "សារត្រូវមានពី 1 ដល់ 1000 តួអក្សរ"
+      });
     }
 
     const result = await transaction(async db => {
-      const exists = await db.query("SELECT id FROM chat_conversations WHERE id=$1", [id]);
+      const exists = await db.query(
+        "SELECT id FROM chat_conversations WHERE id=$1",
+        [id]
+      );
+
       if (!exists.rows.length) {
         const e = new Error("រកមិនឃើញ Chat នេះទេ");
         e.status = 404;
@@ -630,17 +847,25 @@ app.post("/api/admin/chat/:id/messages", requireAdmin, async (req, res) => {
 
       const r = await db.query(
         `INSERT INTO chat_messages(conversation_id,sender,message,read_by_owner)
-         VALUES($1,'owner',$2,TRUE) RETURNING id,sender,message,created_at`,
+         VALUES($1,'owner',$2,TRUE)
+         RETURNING id,sender,message,created_at`,
         [id, message]
       );
-      await db.query("UPDATE chat_conversations SET last_message_at=NOW() WHERE id=$1", [id]);
+
+      await db.query(
+        "UPDATE chat_conversations SET last_message_at=NOW() WHERE id=$1",
+        [id]
+      );
+
       return r.rows[0];
     });
 
     res.json({ ok: true, message: result });
   } catch (e) {
     console.error(e);
-    res.status(e.status || 500).json({ error: e.message || "មិនអាចឆ្លើយតបបានទេ" });
+    res.status(e.status || 500).json({
+      error: e.message || "មិនអាចឆ្លើយតបបានទេ"
+    });
   }
 });
 
@@ -654,6 +879,7 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
       pool.query("SELECT COUNT(*) FROM orders WHERE status IN('unpaid','payment_submitted')"),
       pool.query("SELECT COUNT(*) FROM reseller_applications")
     ]);
+
     res.json({
       users: Number(users.rows[0].count),
       orders: Number(orders.rows[0].count),
@@ -670,8 +896,10 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
 app.get("/api/admin/users", requireAdmin, async (req, res) => {
   try {
     const r = await pool.query(
-      "SELECT id,username,balance,created_at,is_reseller FROM users ORDER BY created_at DESC LIMIT 500"
+      `SELECT id,username,balance,created_at,is_reseller
+       FROM users ORDER BY created_at DESC LIMIT 500`
     );
+
     res.json(r.rows);
   } catch (e) {
     res.status(500).json({ error: "Cannot load users" });
@@ -681,39 +909,57 @@ app.get("/api/admin/users", requireAdmin, async (req, res) => {
 app.patch("/api/admin/users/:id/balance", requireAdmin, async (req, res) => {
   const amount = Number(req.body.amount);
   const action = req.body.action;
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000 ||
-      !["add", "subtract"].includes(action)) {
+
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 100000 ||
+    !["add", "subtract"].includes(action)
+  ) {
     return res.status(400).json({ error: "ចំនួនប្រាក់មិនត្រឹមត្រូវ" });
   }
 
   try {
     const r = await transaction(async c => {
-      const u = await c.query("SELECT id,balance FROM users WHERE id=$1 FOR UPDATE", [req.params.id]);
+      const u = await c.query(
+        "SELECT id,balance FROM users WHERE id=$1 FOR UPDATE",
+        [req.params.id]
+      );
+
       if (!u.rows.length) {
         const e = new Error("រកមិនឃើញគណនី");
         e.status = 404;
         throw e;
       }
+
       const oldBalance = Number(u.rows[0].balance);
-      const newBalance = action === "add" ? oldBalance + amount : oldBalance - amount;
+      const newBalance = action === "add"
+        ? oldBalance + amount
+        : oldBalance - amount;
+
       if (newBalance < 0) {
         const e = new Error("សមតុល្យមិនគ្រប់គ្រាន់");
         e.status = 400;
         throw e;
       }
+
       const updated = await c.query(
         "UPDATE users SET balance=$1 WHERE id=$2 RETURNING id,username,balance",
         [money(newBalance), req.params.id]
       );
+
       return updated.rows[0];
     });
 
     await telegramText(
       `👑 OWNER BALANCE UPDATE\nUser: ${r.username}\nAction: ${action}\nAmount: $${amount.toFixed(2)}`
     );
+
     res.json({ ok: true, user: r });
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message || "Cannot update balance" });
+    res.status(e.status || 500).json({
+      error: e.message || "Cannot update balance"
+    });
   }
 });
 
@@ -721,9 +967,11 @@ app.get("/api/admin/orders", requireAdmin, async (req, res) => {
   try {
     const r = await pool.query(
       `SELECT o.*,u.username AS customer
-       FROM orders o LEFT JOIN users u ON u.id=o.user_id
+       FROM orders o
+       LEFT JOIN users u ON u.id=o.user_id
        ORDER BY o.created_at DESC LIMIT 500`
     );
+
     res.json(r.rows);
   } catch (e) {
     console.error(e);
@@ -732,36 +980,64 @@ app.get("/api/admin/orders", requireAdmin, async (req, res) => {
 });
 
 app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
-  const allowed = ["unpaid", "payment_submitted", "paid", "processing", "completed", "rejected"];
+  const allowed = [
+    "unpaid",
+    "payment_submitted",
+    "paid",
+    "processing",
+    "completed",
+    "rejected"
+  ];
+
   const status = req.body.status;
-  if (!allowed.includes(status)) return res.status(400).json({ error: "Invalid status" });
+
+  if (!allowed.includes(status)) {
+    return res.status(400).json({ error: "Invalid status" });
+  }
 
   try {
     const r = await transaction(async c => {
-      const found = await c.query("SELECT * FROM orders WHERE id=$1 FOR UPDATE", [req.params.id]);
+      const found = await c.query(
+        "SELECT * FROM orders WHERE id=$1 FOR UPDATE",
+        [req.params.id]
+      );
+
       if (!found.rows.length) {
         const e = new Error("រកមិនឃើញ Order");
         e.status = 404;
         throw e;
       }
+
       const old = found.rows[0];
-      if (["processing", "completed"].includes(status) &&
-          !["paid", "processing", "completed"].includes(old.status)) {
-        const e = new Error("សូមកំណត់ថា បានបង់ប្រាក់ ជាមុនសិន បន្ទាប់ពីពិនិត្យប្រាក់ចូលពិតប្រាកដ");
+
+      if (
+        ["processing", "completed"].includes(status) &&
+        !["paid", "processing", "completed"].includes(old.status)
+      ) {
+        const e = new Error(
+          "សូមកំណត់ថា បានបង់ប្រាក់ ជាមុនសិន បន្ទាប់ពីពិនិត្យប្រាក់ចូលពិតប្រាកដ"
+        );
         e.status = 400;
         throw e;
       }
+
       const updated = await c.query(
         "UPDATE orders SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *",
         [status, req.params.id]
       );
+
       return updated.rows[0];
     });
 
-    await telegramText(`📦 ORDER UPDATE\nInvoice: ${r.invoice_no}\nStatus: ${status}`);
+    await telegramText(
+      `📦 ORDER UPDATE\nInvoice: ${r.invoice_no}\nStatus: ${status}`
+    );
+
     res.json({ ok: true, order: r });
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message || "Cannot update order" });
+    res.status(e.status || 500).json({
+      error: e.message || "Cannot update order"
+    });
   }
 });
 
@@ -773,6 +1049,7 @@ app.get("/api/admin/resellers", requireAdmin, async (req, res) => {
        LEFT JOIN users u ON u.id=a.user_id
        ORDER BY a.created_at DESC`
     );
+
     res.json(r.rows);
   } catch (e) {
     console.error(e);
@@ -782,6 +1059,7 @@ app.get("/api/admin/resellers", requireAdmin, async (req, res) => {
 
 app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
   const status = req.body.status;
+
   if (!["approved", "rejected"].includes(status)) {
     return res.status(400).json({ error: "Invalid status" });
   }
@@ -792,6 +1070,7 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
         "SELECT * FROM reseller_applications WHERE id=$1 FOR UPDATE",
         [req.params.id]
       );
+
       if (!found.rows.length) {
         const e = new Error("រកមិនឃើញពាក្យសុំ");
         e.status = 404;
@@ -804,22 +1083,28 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
       if (status === "approved" && !code) {
         for (let i = 0; i < 10; i++) {
           const candidate = makeResellerCode();
+
           const exists = await c.query(
             "SELECT id FROM reseller_applications WHERE reseller_code=$1",
             [candidate]
           );
+
           if (!exists.rows.length) {
             code = candidate;
             break;
           }
         }
-        if (!code) throw new Error("មិនអាចបង្កើត RESELLER CODE បានទេ");
+
+        if (!code) {
+          throw new Error("មិនអាចបង្កើត RESELLER CODE បានទេ");
+        }
       }
 
       if (status === "rejected") code = null;
 
       const updated = await c.query(
-        `UPDATE reseller_applications SET status=$1,reseller_code=$2
+        `UPDATE reseller_applications
+         SET status=$1,reseller_code=$2
          WHERE id=$3 RETURNING *`,
         [status, code, row.id]
       );
@@ -830,10 +1115,12 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
           [status === "approved", row.user_id]
         );
       }
+
       return updated.rows[0];
     });
 
     let customerTelegramSent = false;
+
     if (status === "approved" && reseller.telegram_chat_id) {
       customerTelegramSent = await sendTelegramToChat(
         reseller.telegram_chat_id,
@@ -845,9 +1132,11 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
 
     await telegramText(
       `🤝 RESELLER ${status.toUpperCase()}\nName: ${reseller.name}\nTelegram: ${reseller.telegram}\n` +
-      (status === "approved"
-        ? `RESELLER CODE: ${reseller.reseller_code}\nCustomer Bot Connected: ${reseller.telegram_chat_id ? "YES" : "NO"}\nCustomer Message Sent: ${customerTelegramSent ? "YES" : "NO"}`
-        : "ពាក្យសុំត្រូវបានបដិសេធ ឬដកសិទ្ធិ Reseller។")
+      (
+        status === "approved"
+          ? `RESELLER CODE: ${reseller.reseller_code}\nCustomer Bot Connected: ${reseller.telegram_chat_id ? "YES" : "NO"}\nCustomer Message Sent: ${customerTelegramSent ? "YES" : "NO"}`
+          : "ពាក្យសុំត្រូវបានបដិសេធ ឬដកសិទ្ធិ Reseller។"
+      )
     );
 
     res.json({
@@ -864,7 +1153,9 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-    res.status(e.status || 500).json({ error: e.message || "Database error" });
+    res.status(e.status || 500).json({
+      error: e.message || "Database error"
+    });
   }
 });
 
@@ -879,15 +1170,31 @@ app.get("/api/admin/settings", requireAdmin, async (req, res) => {
 
 function saveImage(data, filename) {
   if (!data) return null;
-  const match = String(data).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error("រូបភាពត្រូវជា PNG, JPG ឬ WEBP");
-  const buffer = Buffer.from(match[2], "base64");
-  if (buffer.length > 4 * 1024 * 1024) throw new Error("រូបភាពធំពេក។ អតិបរមា 4MB");
 
-  const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[match[1]];
+  const match = String(data).match(
+    /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/
+  );
+
+  if (!match) {
+    throw new Error("រូបភាពត្រូវជា PNG, JPG ឬ WEBP");
+  }
+
+  const buffer = Buffer.from(match[2], "base64");
+
+  if (buffer.length > 4 * 1024 * 1024) {
+    throw new Error("រូបភាពធំពេក។ អតិបរមា 4MB");
+  }
+
+  const ext = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp"
+  }[match[1]];
+
   const folder = path.join(__dirname, "images");
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(path.join(folder, filename + "." + ext), buffer);
+
   return "/images/" + filename + "." + ext;
 }
 
@@ -909,38 +1216,73 @@ app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
       settings.posterText = String(req.body.posterText).slice(0, 1000);
     }
 
-    if (req.body.publicPackages !== undefined) settings.publicPackages = req.body.publicPackages;
-    if (req.body.resellerPrices !== undefined) settings.resellerPrices = req.body.resellerPrices;
+    if (req.body.publicPackages !== undefined) {
+      settings.publicPackages = req.body.publicPackages;
+    }
+
+    if (req.body.resellerPrices !== undefined) {
+      settings.resellerPrices = req.body.resellerPrices;
+    }
 
     for (const key of ["publicPackages", "resellerPrices"]) {
       if (!Array.isArray(settings[key]) || settings[key].length > 100) {
         return res.status(400).json({ error: "បញ្ជីតម្លៃមិនត្រឹមត្រូវ" });
       }
+
       const seen = new Set();
+
       for (const p of settings[key]) {
         const robux = Number(p.robux);
         const price = Number(p.price);
-        if (!Number.isInteger(robux) || robux <= 0 ||
-            !Number.isFinite(price) || price <= 0 || price > 100000) {
-          return res.status(400).json({ error: "តម្លៃ Robux មិនត្រឹមត្រូវ" });
+
+        if (
+          !Number.isInteger(robux) ||
+          robux <= 0 ||
+          !Number.isFinite(price) ||
+          price <= 0 ||
+          price > 100000
+        ) {
+          return res.status(400).json({
+            error: "តម្លៃ Robux មិនត្រឹមត្រូវ"
+          });
         }
+
         if (seen.has(robux)) {
-          return res.status(400).json({ error: "មានកញ្ចប់ Robux ស្ទួនគ្នា" });
+          return res.status(400).json({
+            error: "មានកញ្ចប់ Robux ស្ទួនគ្នា"
+          });
         }
+
         seen.add(robux);
       }
     }
 
-    if (req.body.qrImage) settings.paymentQr = saveImage(req.body.qrImage, "payment-qr");
-    if (req.body.logoImage) settings.logo = saveImage(req.body.logoImage, "site-logo");
-    if (req.body.backgroundImage) settings.background = saveImage(req.body.backgroundImage, "site-background");
-    if (req.body.heroImageImage) settings.heroImage = saveImage(req.body.heroImageImage, "robux-sent");
-    if (req.body.posterImageImage) settings.posterImage = saveImage(req.body.posterImageImage, "store-poster");
+    if (req.body.qrImage) {
+      settings.paymentQr = saveImage(req.body.qrImage, "payment-qr");
+    }
+
+    if (req.body.logoImage) {
+      settings.logo = saveImage(req.body.logoImage, "site-logo");
+    }
+
+    if (req.body.backgroundImage) {
+      settings.background = saveImage(req.body.backgroundImage, "site-background");
+    }
+
+    if (req.body.heroImageImage) {
+      settings.heroImage = saveImage(req.body.heroImageImage, "robux-sent");
+    }
+
+    if (req.body.posterImageImage) {
+      settings.posterImage = saveImage(req.body.posterImageImage, "store-poster");
+    }
 
     await pool.query(
       "UPDATE site_settings SET settings=$1::jsonb WHERE id=1",
       [JSON.stringify(settings)]
     );
+
+    clearSettingsCache();
 
     res.json({
       ok: true,
@@ -960,7 +1302,9 @@ app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-    res.status(400).json({ error: e.message || "Cannot save settings" });
+    res.status(400).json({
+      error: e.message || "Cannot save settings"
+    });
   }
 });
 
@@ -987,7 +1331,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .card{padding:14px;border:1px solid #29466f;border-radius:10px;margin:10px 0;line-height:1.8;overflow-wrap:anywhere}
 img.preview{max-width:180px;max-height:180px;display:block;margin:10px 0;background:white;padding:5px;border-radius:8px}
 h1{color:#29c7ff}
-.chatLayout{display:grid;grid-template-columns:minmax(190px, .8fr) minmax(0,1.5fr);gap:12px}
+.chatLayout{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);gap:12px}
 .chatList{max-height:520px;overflow:auto}
 .chatItem{padding:12px;border:1px solid #29466f;border-radius:9px;margin:7px 0;cursor:pointer;background:#071225}
 .chatItem.active{border-color:#20c5ff}
@@ -1173,8 +1517,18 @@ function tab(id){
 
 async function loadAll(){
  try{
-  await Promise.all([loadStats(),loadSettings(),loadOrders(),loadUsers(),loadResellers(),loadChatConversations()]);
- }catch(e){alert(e.message);logout();}
+  await Promise.all([
+   loadStats(),
+   loadSettings(),
+   loadOrders(),
+   loadUsers(),
+   loadResellers(),
+   loadChatConversations()
+  ]);
+ }catch(e){
+  alert(e.message);
+  logout();
+ }
 }
 
 async function loadStats(){
@@ -1247,13 +1601,17 @@ async function saveSettings(){
 
   await call("/api/admin/settings","PATCH",body);
   alert("រក្សាទុកបានជោគជ័យ!");
+
   $("posterFile").value="";
   $("heroFile").value="";
   $("qrFile").value="";
   $("logoFile").value="";
   $("bgFile").value="";
+
   loadSettings();
- }catch(e){alert(e.message);}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 async function savePrices(){
@@ -1263,11 +1621,14 @@ async function savePrices(){
    resellerPrices:readPackages("resellerPrices")
   });
   alert("រក្សាទុកតម្លៃបានជោគជ័យ!");
- }catch(e){alert(e.message);}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 async function loadOrders(){
  const rows=await call("/api/admin/orders");
+
  $("orderList").innerHTML=rows.length?rows.map(x=>
   '<div class="card">'+
   '<b>លេខ៖</b> '+esc(x.invoice_no)+'<br>'+
@@ -1287,15 +1648,20 @@ async function loadOrders(){
 
 async function setOrder(id,status){
  if(status==="paid"&&!confirm("តើអ្នកបានពិនិត្យប្រាក់ចូលពិតប្រាកដហើយឬនៅ?"))return;
+
  try{
   await call("/api/admin/orders/"+id,"PATCH",{status});
-  await loadOrders();await loadStats();
+  await loadOrders();
+  await loadStats();
   alert("បានកែស្ថានភាព Order!");
- }catch(e){alert(e.message);}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 async function loadUsers(){
  const rows=await call("/api/admin/users");
+
  $("userList").innerHTML=rows.length?rows.map(x=>
   '<div class="card"><b>គណនី៖</b> '+esc(x.username)+'<br>'+
   '<b>ID៖</b> '+esc(x.id)+'<br>'+
@@ -1305,6 +1671,7 @@ async function loadUsers(){
 
 async function loadResellers(){
  const rows=await call("/api/admin/resellers");
+
  $("resellerList").innerHTML=rows.length?rows.map(x=>
   '<div class="card">'+
   '<b>លេខពាក្យសុំ៖</b> '+esc(x.id)+'<br>'+
@@ -1325,8 +1692,12 @@ async function loadResellers(){
 }
 
 async function copyCode(code){
- try{await navigator.clipboard.writeText(code);alert("បានចម្លង RESELLER CODE៖ "+code);}
- catch(e){prompt("សូម Copy កូដនេះ",code);}
+ try{
+  await navigator.clipboard.writeText(code);
+  alert("បានចម្លង RESELLER CODE៖ "+code);
+ }catch(e){
+  prompt("សូម Copy កូដនេះ",code);
+ }
 }
 
 async function reviewReseller(id,status){
@@ -1343,9 +1714,15 @@ async function reviewReseller(id,status){
 
   if(status==="approved"){
    let msg="អនុម័តបានជោគជ័យ!\\nRESELLER CODE៖ "+result.reseller.reseller_code;
-   if(result.telegramSent)msg+="\\n\\nបានផ្ញើកូដទៅ Telegram Bot រួចរាល់!";
-   else if(!result.telegramConnected)msg+="\\n\\nអតិថិជនមិនទាន់ភ្ជាប់ Bot ទេ។ កូដនៅតែបង្ហាញក្នុង Website របស់គាត់។";
-   else msg+="\\n\\nមិនអាចផ្ញើសារទៅ Bot បានទេ។ សូមពិនិត្យ Bot Token។";
+
+   if(result.telegramSent){
+    msg+="\\n\\nបានផ្ញើកូដទៅ Telegram Bot រួចរាល់!";
+   }else if(!result.telegramConnected){
+    msg+="\\n\\nអតិថិជនមិនទាន់ភ្ជាប់ Bot ទេ។ កូដនៅតែបង្ហាញក្នុង Website របស់គាត់។";
+   }else{
+    msg+="\\n\\nមិនអាចផ្ញើសារទៅ Bot បានទេ។ សូមពិនិត្យ Bot Token។";
+   }
+
    alert(msg);
   }else{
    alert("បានដកសិទ្ធិ ឬបដិសេធ Reseller ជោគជ័យហើយ! កូដចាស់ប្រើលែងបាន។");
@@ -1357,15 +1734,25 @@ async function reviewReseller(id,status){
 
 /* ADMIN LIVE CHAT */
 function chatTime(v){
- try{return new Date(v).toLocaleString("km-KH",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});}
- catch(e){return "";}
+ try{
+  return new Date(v).toLocaleString("km-KH",{
+   hour:"2-digit",
+   minute:"2-digit",
+   day:"2-digit",
+   month:"2-digit"
+  });
+ }catch(e){
+  return "";
+ }
 }
 
 async function loadChatConversations(){
  if(!key)return;
+
  try{
   const rows=await call("/api/admin/chat/conversations");
   const unread=rows.reduce((n,x)=>n+Number(x.unread||0),0);
+
   $("chatTabUnread").textContent=unread?"("+unread+")":"";
 
   $("chatConversationList").innerHTML=rows.length?rows.map(x=>
@@ -1379,6 +1766,7 @@ async function loadChatConversations(){
 
   if(selectedChatId){
    const still=rows.find(x=>String(x.id)===String(selectedChatId));
+
    if(!still){
     selectedChatId=null;
     $("chatCurrentName").textContent="សូមជ្រើសរើស Chat មួយ";
@@ -1387,7 +1775,9 @@ async function loadChatConversations(){
     $("adminChatSend").disabled=true;
    }
   }
- }catch(e){console.error(e);}
+ }catch(e){
+  console.error(e);
+ }
 }
 
 async function openChat(id,name){
@@ -1402,37 +1792,63 @@ async function openChat(id,name){
 
 async function loadChatMessages(){
  if(!selectedChatId)return;
+
  try{
   const box=$("adminChatMessages");
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  const d=await call("/api/admin/chat/"+encodeURIComponent(selectedChatId)+"/messages");
+
+  const d=await call(
+   "/api/admin/chat/"+encodeURIComponent(selectedChatId)+"/messages"
+  );
+
   box.innerHTML=(d.messages||[]).map(m=>
    '<div class="chatBubble '+(m.sender==="owner"?"owner":"visitor")+'">'+
-   esc(m.message)+'<div class="chatTime">'+(m.sender==="owner"?"អ្នក":"អតិថិជន")+" · "+chatTime(m.created_at)+'</div></div>'
+   esc(m.message)+
+   '<div class="chatTime">'+
+   (m.sender==="owner"?"អ្នក":"អតិថិជន")+" · "+chatTime(m.created_at)+
+   '</div></div>'
   ).join("");
+
   if(nearBottom)box.scrollTop=box.scrollHeight;
- }catch(e){console.error(e);}
+ }catch(e){
+  console.error(e);
+ }
 }
 
 async function sendChatReply(){
  const message=$("adminChatInput").value.trim();
+
  if(!selectedChatId||!message)return;
+
  $("adminChatSend").disabled=true;
+
  try{
-  await call("/api/admin/chat/"+encodeURIComponent(selectedChatId)+"/messages","POST",{message});
+  await call(
+   "/api/admin/chat/"+encodeURIComponent(selectedChatId)+"/messages",
+   "POST",
+   {message}
+  );
+
   $("adminChatInput").value="";
   await loadChatMessages();
   await loadChatConversations();
- }catch(e){alert(e.message);}
- finally{$("adminChatSend").disabled=false;}
+ }catch(e){
+  alert(e.message);
+ }finally{
+  $("adminChatSend").disabled=false;
+ }
 }
 
 $("adminChatInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChatReply();}
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendChatReply();
+ }
 });
 
 function startChatPolling(){
  stopChatPolling();
+
  chatPollTimer=setInterval(()=>{
   loadChatConversations();
   if(selectedChatId)loadChatMessages();
@@ -1444,9 +1860,12 @@ function stopChatPolling(){
  chatPollTimer=null;
 }
 
-if(key){call("/api/admin/stats").then(show).catch(logout);}
+if(key){
+ call("/api/admin/stats").then(show).catch(logout);
+}
 </script>
-</body></html>`;
+</body>
+</html>`;
 
 app.get("/admin", (req, res) => {
   res.type("html").send(ADMIN_HTML);
@@ -1456,22 +1875,36 @@ app.get("/admin", (req, res) => {
 async function setupTelegramWebhook() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+
   if (!token || !secret) {
     console.log("Telegram webhook skipped: missing bot token or webhook secret.");
     return;
   }
+
   try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: SITE_URL + "/telegram/webhook",
-        secret_token: secret,
-        allowed_updates: ["message"]
-      })
-    });
-    const data = await r.json();
-    console.log("Telegram webhook:", data.description || data.ok);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const r = await fetch(
+        `https://api.telegram.org/bot${token}/setWebhook`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: SITE_URL + "/telegram/webhook",
+            secret_token: secret,
+            allowed_updates: ["message"]
+          }),
+          signal: controller.signal
+        }
+      );
+
+      const data = await r.json();
+      console.log("Telegram webhook:", data.description || data.ok);
+    } finally {
+      clearTimeout(timeout);
+    }
   } catch (e) {
     console.error("Cannot set Telegram webhook:", e);
   }
@@ -1485,9 +1918,11 @@ async function start() {
       settings JSONB NOT NULL
     )
   `);
+
   await pool.query(
     `INSERT INTO site_settings(id,settings)
-     VALUES(1,$1::jsonb) ON CONFLICT(id) DO NOTHING`,
+     VALUES(1,$1::jsonb)
+     ON CONFLICT(id) DO NOTHING`,
     [JSON.stringify(DEFAULT_SETTINGS)]
   );
 
@@ -1503,8 +1938,10 @@ async function start() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+
   await pool.query(`
-    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_reseller BOOLEAN NOT NULL DEFAULT FALSE
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS is_reseller BOOLEAN NOT NULL DEFAULT FALSE
   `);
 
   await pool.query(`
@@ -1522,14 +1959,36 @@ async function start() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
-  await pool.query(`ALTER TABLE reseller_applications ADD COLUMN IF NOT EXISTS reseller_code VARCHAR(40)`);
-  await pool.query(`ALTER TABLE reseller_applications ADD COLUMN IF NOT EXISTS website_access_hash TEXT`);
-  await pool.query(`ALTER TABLE reseller_applications ADD COLUMN IF NOT EXISTS telegram_link_hash TEXT`);
-  await pool.query(`ALTER TABLE reseller_applications ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT`);
-  await pool.query(`ALTER TABLE reseller_applications ALTER COLUMN user_id DROP NOT NULL`);
+
+  await pool.query(`
+    ALTER TABLE reseller_applications
+    ADD COLUMN IF NOT EXISTS reseller_code VARCHAR(40)
+  `);
+
+  await pool.query(`
+    ALTER TABLE reseller_applications
+    ADD COLUMN IF NOT EXISTS website_access_hash TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE reseller_applications
+    ADD COLUMN IF NOT EXISTS telegram_link_hash TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE reseller_applications
+    ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT
+  `);
+
+  await pool.query(`
+    ALTER TABLE reseller_applications
+    ALTER COLUMN user_id DROP NOT NULL
+  `);
+
   await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS reseller_applications_code_uq
-    ON reseller_applications(reseller_code) WHERE reseller_code IS NOT NULL
+    ON reseller_applications(reseller_code)
+    WHERE reseller_code IS NOT NULL
   `);
 
   await pool.query(`
@@ -1557,9 +2016,21 @@ async function start() {
       access_token_hash TEXT
     )
   `);
-  await pool.query(`ALTER TABLE orders ALTER COLUMN user_id DROP NOT NULL`);
-  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS price_type VARCHAR(20) NOT NULL DEFAULT 'public'`);
-  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_token_hash TEXT`);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ALTER COLUMN user_id DROP NOT NULL
+  `);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS price_type VARCHAR(20) NOT NULL DEFAULT 'public'
+  `);
+
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS access_token_hash TEXT
+  `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS wallet_requests(
@@ -1584,6 +2055,7 @@ async function start() {
       last_message_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS chat_messages(
       id BIGSERIAL PRIMARY KEY,
@@ -1594,23 +2066,35 @@ async function start() {
       read_by_owner BOOLEAN NOT NULL DEFAULT FALSE
     )
   `);
+
   await pool.query(`
     CREATE INDEX IF NOT EXISTS chat_messages_conversation_idx
     ON chat_messages(conversation_id,id)
   `);
+
   await pool.query(`
     CREATE INDEX IF NOT EXISTS chat_conversations_last_message_idx
     ON chat_conversations(last_message_at DESC)
   `);
 
-  await pool.query(`CREATE INDEX IF NOT EXISTS orders_user_idx ON orders(user_id,created_at DESC)`);
-  await pool.query(`CREATE INDEX IF NOT EXISTS wallet_requests_user_idx ON wallet_requests(user_id,created_at DESC)`);
   await pool.query(`
-    UPDATE orders SET invoice_no='K'||LPAD(id::text,5,'0')
+    CREATE INDEX IF NOT EXISTS orders_user_idx
+    ON orders(user_id,created_at DESC)
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS wallet_requests_user_idx
+    ON wallet_requests(user_id,created_at DESC)
+  `);
+
+  await pool.query(`
+    UPDATE orders
+    SET invoice_no='K'||LPAD(id::text,5,'0')
     WHERE invoice_no IS NULL
   `);
 
   const port = process.env.PORT || 3000;
+
   app.listen(port, () => {
     console.log("SAK STORE running on port " + port);
     setupTelegramWebhook();
