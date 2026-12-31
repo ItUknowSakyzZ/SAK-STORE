@@ -13,32 +13,29 @@
 <style>
 *{box-sizing:border-box}
 :root{
- --bg:#050b18;--panel:#0d1930;--header:#081225;
- --input:#071126;--text:#f4f8ff;--muted:#9fb2d0;
- --border:#20385d;--blue:#1677e8;--cyan:#20c5ff;
- --green:#12a66a;--red:#e44858
+ --bg:#050b18;--panel:#0d1930;--header:#081225;--input:#071126;
+ --text:#f4f8ff;--muted:#9fb2d0;--border:#20385d;
+ --blue:#1677e8;--cyan:#20c5ff;--green:#12a66a;--red:#e44858
 }
 body.light{
- --bg:#edf4ff;--panel:#fff;--header:#fff;
- --input:#f3f7ff;--text:#14223a;
- --muted:#61738f;--border:#cbd9ed
+ --bg:#edf4ff;--panel:#fff;--header:#fff;--input:#f3f7ff;
+ --text:#14223a;--muted:#61738f;--border:#cbd9ed
 }
-html{scroll-behavior:smooth}
 body{
  margin:0;background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);
  color:var(--text);font-family:'Kantumruy Pro','Inter',sans-serif;
  font-size:14px;min-height:100vh;line-height:1.65
 }
-button,input,textarea{font-family:inherit}
+button,input,textarea,select{font-family:'Kantumruy Pro','Inter',sans-serif}
 header{
  background:var(--header);border-bottom:1px solid var(--border);
  padding:13px 3%;display:flex;justify-content:space-between;
  align-items:center;gap:12px;flex-wrap:wrap
 }
-.logo{font-size:21px;font-weight:800;letter-spacing:1px;color:var(--cyan)}
+.logo{font-size:21px;font-weight:800;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 18px #168bff66}
 .logo span{color:var(--text)}
 .nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.nav a,.nav button{
+.nav a,.nav button,.nav select{
  border:0;border-radius:9px;padding:9px 11px;color:white;
  text-decoration:none;font-size:12px;font-weight:600;cursor:pointer
 }
@@ -47,7 +44,7 @@ header{
 .reseller{background:#176bd0}
 .owner{background:#b7831c}
 .theme{background:#465a78}
-.language{background:#087c91!important}
+.language{background:#344b70;color:white;border:0;border-radius:9px;padding:9px 10px;font-size:12px}
 .container{max-width:950px;margin:24px auto;padding:14px}
 
 /* HERO */
@@ -58,39 +55,31 @@ header{
  padding:25px 18px;text-align:center;
  box-shadow:0 12px 40px #001b3d66
 }
-.heroVisual{
- max-width:440px;margin:0 auto 14px;
- padding:12px;border-radius:18px;
- background:linear-gradient(135deg,#123d73,#091a36);
- border:1px solid #3266a0;
+.hero:before,.hero:after{
+ content:"";position:absolute;border-radius:50%;pointer-events:none;
+ background:#168bff12
 }
-.heroVisual svg{width:100%;height:auto;display:block}
-.hero h1{font-size:23px;font-weight:700;margin:10px 0}
-.hero p{color:#b7c9e5;font-size:14px;margin:7px 0 14px}
+.hero:before{width:190px;height:190px;top:-90px;left:-65px}
+.hero:after{width:160px;height:160px;bottom:-90px;right:-50px}
+.heroContent{position:relative;z-index:1}
+.heroArt{width:min(100%,390px);height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 12px 20px #0006)}
+.hero h1{font-size:23px;font-weight:700;margin:8px 0}
+.hero p{color:#b7c9e5;font-size:13px;margin:5px 0 14px}
 .status{
  display:inline-block;background:#103c35;color:#70f4bd;
- padding:7px 13px;border-radius:30px;font-size:12px
+ padding:8px 15px;border-radius:30px;font-size:12px;
+ border:1px solid #1a725d
 }
-.stockCard{
- display:inline-flex;align-items:center;gap:9px;
- margin:8px auto 12px;padding:9px 17px;
- border:1px solid #2c659b;border-radius:12px;
- background:#0b2342;color:#d9edff
+.heroBuy{
+ display:inline-block;margin-top:16px;border:0;border-radius:11px;
+ padding:12px 25px;background:linear-gradient(110deg,#0869d8,#16a5ec);
+ color:white;font-size:14px;font-weight:700;cursor:pointer;
+ box-shadow:0 7px 20px #0878e855
 }
-.stockCard strong{color:#4ed7ff;font-family:Inter,sans-serif;font-size:16px}
-.heroButton{
- display:block;width:min(260px,100%);margin:12px auto 0;
- padding:11px 18px;border:0;border-radius:11px;
- color:white;background:linear-gradient(110deg,#0875e5,#16b9ed);
- font-size:14px;font-weight:700;cursor:pointer;
- box-shadow:0 6px 20px #0878e866
-}
-.heroButton:hover,.buy:hover,.submit:hover{filter:brightness(1.1)}
-
+.heroBuy:hover{transform:translateY(-1px)}
 .panel{
  background:var(--panel);border:1px solid var(--border);
- border-radius:16px;padding:18px;margin-top:18px;
- box-shadow:0 8px 28px #0002
+ border-radius:16px;padding:18px;margin-top:18px;box-shadow:0 8px 28px #0002
 }
 h2{font-size:17px;font-weight:700;margin:0 0 12px}
 label{display:block;margin:13px 0 7px;color:var(--muted);font-size:13px}
@@ -103,19 +92,17 @@ input:focus{border-color:var(--cyan)}
 input::placeholder{color:var(--muted);opacity:.8}
 .packages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .package{
- background:var(--input);color:var(--text);
- border:1px solid var(--border);border-radius:12px;
- padding:16px 8px;cursor:pointer;text-align:center
+ background:var(--input);color:var(--text);border:1px solid var(--border);
+ border-radius:12px;padding:16px 8px;cursor:pointer;text-align:center
 }
 .package strong{display:block;font-size:16px;font-weight:700}
 .package small{color:var(--muted);display:block;margin-top:6px;font-size:12px}
 .package.active{border:2px solid var(--cyan);background:#12325a}
 .total{
  display:flex;justify-content:space-between;align-items:center;
- background:var(--input);padding:14px;border-radius:10px;
- margin-top:18px;font-size:14px
+ background:var(--input);padding:14px;border-radius:10px;margin-top:18px;font-size:14px
 }
-.total strong{color:var(--cyan);font-size:20px;font-family:Inter,sans-serif}
+.total strong{color:var(--cyan);font-size:20px;font-family:'Inter','Kantumruy Pro',sans-serif}
 .buy,.submit{
  width:100%;border:0;border-radius:11px;padding:12px;
  background:linear-gradient(110deg,#0869d8,#16a5ec);
@@ -136,27 +123,12 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 .success{background:#103d31;color:#82f5c1}
 .error{background:#48202a;color:#ff9b9b}
 .hidden{display:none!important}
-.orderCard{
- border:1px solid var(--border);background:var(--input);
- padding:14px;border-radius:12px;margin:12px 0;line-height:2;font-size:13px
-}
-.orderStatus{
- display:inline-block;padding:5px 10px;border-radius:20px;
- background:#59421b;color:#ffd36a;font-size:11px;font-weight:600
-}
+.orderCard{border:1px solid var(--border);background:var(--input);padding:14px;border-radius:12px;margin:12px 0;line-height:2;font-size:13px}
+.orderStatus{display:inline-block;padding:5px 10px;border-radius:20px;background:#59421b;color:#ffd36a;font-size:11px;font-weight:600}
 .steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:15px 0}
 .steps span{padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:11px}
-.botLink{
- display:block;text-align:center;background:#168bce;color:white;
- text-decoration:none;padding:12px;border-radius:10px;
- font-weight:600;font-size:13px;margin-top:12px
-}
-.codeDisplay{
- font-size:19px;font-weight:700;letter-spacing:1px;text-align:center;
- background:var(--input);border:1px dashed var(--cyan);
- padding:14px;border-radius:10px;margin-top:12px;
- overflow-wrap:anywhere;font-family:Inter,sans-serif
-}
+.botLink{display:block;text-align:center;background:#168bce;color:white;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;font-size:13px;margin-top:12px}
+.codeDisplay{font-size:19px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--input);border:1px dashed var(--cyan);padding:14px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere;font-family:'Inter',sans-serif}
 
 /* LIVE CHAT */
 #sakChatButton{
@@ -166,22 +138,15 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 }
 #sakChatPanel{
  display:none;position:fixed;right:20px;bottom:90px;
- width:min(360px,calc(100vw - 28px));height:470px;
- max-height:calc(100vh - 120px);background:var(--panel);
- border:1px solid var(--border);border-radius:16px;
+ width:min(360px,calc(100vw - 28px));height:470px;max-height:calc(100vh - 120px);
+ background:var(--panel);border:1px solid var(--border);border-radius:16px;
  z-index:9999;overflow:hidden;box-shadow:0 12px 40px #0008
 }
-.sakChatHeader{
- background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;
- padding:13px;display:flex;justify-content:space-between;align-items:center
-}
+.sakChatHeader{background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;padding:13px;display:flex;justify-content:space-between;align-items:center}
 .sakChatHeader strong{font-size:14px}
 #sakChatClose{background:transparent;border:0;color:white;font-size:22px;cursor:pointer}
 #sakChatMessages{height:285px;overflow-y:auto;padding:12px;background:var(--input)}
-.sakChatBubble{
- max-width:85%;padding:10px 12px;border-radius:12px;margin:8px 0;
- white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:13px
-}
+.sakChatBubble{max-width:85%;padding:10px 12px;border-radius:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:13px}
 .sakChatBubble.visitor{background:#0878c9;color:white;margin-left:auto}
 .sakChatBubble.owner{background:#263c5c;color:white;margin-right:auto}
 .sakChatTime{font-size:10px;opacity:.7;margin-top:5px}
@@ -189,10 +154,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 .sakChatForm input{font-size:13px;padding:10px;margin:0 0 7px}
 .sakChatSendRow{display:flex;gap:7px}
 .sakChatSendRow input{flex:1;min-width:0;margin:0}
-#sakChatSend{
- border:0;border-radius:9px;background:#0878db;color:white;
- padding:0 15px;font-size:12px;font-weight:600;cursor:pointer
-}
+#sakChatSend{border:0;border-radius:9px;background:#0878db;color:white;padding:0 15px;font-size:12px;font-weight:600;cursor:pointer}
 #sakChatSend:disabled{opacity:.5}
 #sakChatStatus{font-size:11px;color:var(--muted);margin:5px 0 0}
 
@@ -202,11 +164,11 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
  header{padding:12px 3%}
  .logo{font-size:19px}
  .nav{gap:5px}
- .nav a,.nav button{padding:8px 8px;font-size:10px}
+ .nav a,.nav button,.nav select{padding:8px 8px;font-size:10px}
  .qr{max-width:100%}
  #sakChatButton{right:14px;bottom:14px}
  #sakChatPanel{right:14px;bottom:82px}
- .heroVisual{max-width:100%}
+ .hero{padding:20px 13px}
 }
 </style>
 </head>
@@ -215,10 +177,13 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 <header>
  <div class="logo">SAK <span>STORE</span></div>
  <nav class="nav">
-  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener" data-km="តេឡេក្រាម" data-en="Telegram">តេឡេក្រាម</a>
+  <a class="telegram" id="telegramLink" href="https://t.me/ItUknowSakyzZ" target="_blank" rel="noopener">តេឡេក្រាម</a>
   <button class="ordersBtn" onclick="openMyOrders()" data-km="📦 ប្រវត្តិការកម្មង់" data-en="📦 Order History">📦 ប្រវត្តិការកម្មង់</button>
-  <button class="theme" onclick="toggleTheme()" id="themeButton">🌙 / ☀️ ប្ដូរពណ៌</button>
-  <button class="language" onclick="toggleLanguage()" id="languageButton">🇰🇭 ខ្មែរ</button>
+  <button class="theme" onclick="toggleTheme()" data-km="🌙 / ☀️ ប្ដូរពណ៌" data-en="🌙 / ☀️ Theme">🌙 / ☀️ ប្ដូរពណ៌</button>
+  <select class="language" id="languageSelect" aria-label="Select language" onchange="setLanguage(this.value)">
+   <option value="km">🇰🇭 ខ្មែរ</option>
+   <option value="en">🇬🇧 English</option>
+  </select>
   <a class="owner" href="/admin" data-km="👑 ម្ចាស់ហាង" data-en="👑 Admin">👑 ម្ចាស់ហាង</a>
   <button class="reseller" onclick="showReseller()" data-km="អ្នកលក់បន្ត" data-en="Reseller">អ្នកលក់បន្ត</button>
  </nav>
@@ -226,57 +191,59 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 
 <main class="container">
  <section class="hero">
-  <div class="heroVisual">
-   <!-- រូបភាព Robux Sent បង្កើតដោយ SVG នៅក្នុង Website -->
-   <svg viewBox="0 0 520 250" role="img" aria-label="Robux sent illustration">
+  <div class="heroContent">
+   <!-- Robux Sent illustration -->
+   <svg class="heroArt" viewBox="0 0 420 230" role="img" aria-label="Robux sent illustration">
     <defs>
-     <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1b65ad"/>
-      <stop offset="1" stop-color="#071a37"/>
+     <linearGradient id="coinGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2a6"/>
+      <stop offset=".5" stop-color="#ffc62e"/>
+      <stop offset="1" stop-color="#e88a08"/>
      </linearGradient>
-     <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#58e5ff"/>
-      <stop offset="1" stop-color="#1479d9"/>
+     <linearGradient id="boxBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38c8ff"/>
+      <stop offset="1" stop-color="#1263d5"/>
      </linearGradient>
+     <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
     </defs>
-    <rect width="520" height="250" rx="16" fill="url(#bgGlow)"/>
-    <circle cx="75" cy="45" r="32" fill="#38c9ff" opacity=".12"/>
-    <circle cx="445" cy="195" r="48" fill="#38c9ff" opacity=".1"/>
-    <path d="M65 190 Q260 235 455 185" fill="none" stroke="#48caff" stroke-width="2" opacity=".3"/>
-    <g transform="translate(70 58)">
-     <rect x="0" y="15" width="145" height="105" rx="15" fill="#102b50" stroke="#55caff" stroke-width="2"/>
-     <path d="M5 25 L72 78 L140 25" fill="none" stroke="#65d9ff" stroke-width="5"/>
-     <path d="M5 112 L52 70 M140 112 L93 70" fill="none" stroke="#328ed1" stroke-width="4"/>
-     <path d="M57 54 L72 68 L88 54" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="210" cy="115" r="94" fill="#168bff" opacity=".12"/>
+    <circle cx="210" cy="115" r="73" fill="#20c5ff" opacity=".08"/>
+    <path d="M78 174 Q210 206 342 174" fill="none" stroke="#3a9fff" stroke-width="2" opacity=".5"/>
+    <g transform="translate(133 49)">
+     <path d="M12 50 L77 18 L144 50 L77 83Z" fill="#69d8ff"/>
+     <path d="M12 50 L77 83 L77 153 L12 119Z" fill="#1766c7"/>
+     <path d="M77 83 L144 50 L144 119 L77 153Z" fill="#0c4da7"/>
+     <path d="M12 50 L77 18 L144 50 L77 83Z" fill="url(#boxBlue)"/>
+     <path d="M77 18 L77 83" stroke="#b6edff" stroke-width="3" opacity=".8"/>
+     <path d="M77 83 L77 153" stroke="#5ccfff" stroke-width="3" opacity=".5"/>
+     <path d="M55 29 L99 50 L99 66 L55 44Z" fill="#fff" opacity=".8"/>
+     <path d="M99 50 L119 40 L119 56 L99 66Z" fill="#fff" opacity=".7"/>
     </g>
-    <g transform="translate(280 35)">
-     <circle cx="78" cy="76" r="66" fill="#0b2344" stroke="#55d8ff" stroke-width="5"/>
-     <circle cx="78" cy="76" r="53" fill="url(#coin)"/>
-     <path d="M57 48 H100 L91 64 H73 L82 80 H101 L92 96 H70 L49 64 Z" fill="white"/>
-     <path d="M130 8 L138 27 L158 35 L138 43 L130 62 L122 43 L103 35 L122 27 Z" fill="#fff" opacity=".9"/>
+    <g transform="translate(275 36) rotate(13)">
+     <circle cx="28" cy="28" r="27" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="3"/>
+     <path d="M17 13 H38 V22 H26 V28 H37 V37 H26 V44 H17 V13Z" fill="#a65b05"/>
     </g>
-    <path d="M220 100 C250 65 260 65 285 75" fill="none" stroke="#62dcff" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 9"/>
-    <path d="M275 63 L291 76 L272 85" fill="none" stroke="#62dcff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="260" y="218" fill="white" text-anchor="middle" font-size="25" font-weight="800" font-family="Inter,Arial">ROBUX SENT</text>
+    <g transform="translate(85 91) rotate(-15)">
+     <circle cx="22" cy="22" r="21" fill="url(#coinGold)" stroke="#fff0a0" stroke-width="3"/>
+     <path d="M13 10 H31 V17 H20 V22 H30 V30 H20 V35 H13 V10Z" fill="#a65b05"/>
+    </g>
+    <path d="M309 103 l7 12 14 2 -10 9 2 14 -13 -7 -12 7 2 -14 -10 -9 14 -2Z" fill="#fff0a0"/>
+    <path d="M105 39 l5 9 10 2 -8 7 2 10 -9 -5 -9 5 2 -10 -8 -7 10 -2Z" fill="#20c5ff"/>
+    <text x="210" y="218" text-anchor="middle" fill="#bfeaff" font-size="15" font-weight="800" font-family="Arial,sans-serif" letter-spacing="4">ROBUX SENT</text>
    </svg>
-  </div>
 
-  <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
-  <h1 data-km="SAK STORE - បញ្ចូល Robux" data-en="SAK STORE - Robux Top Up">SAK STORE - បញ្ចូល Robux</h1>
-  <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
-  <div class="stockCard">
-   <span>📦</span>
-   <span data-km="ស្តុក Robux បច្ចុប្បន្ន៖" data-en="Available Robux Stock:">ស្តុក Robux បច្ចុប្បន្ន៖</span>
-   <strong id="stockNumber">-- Robux</strong>
+   <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
+   <h1 data-km="SAK STORE - បញ្ចូល Robux" data-en="SAK STORE - Robux Top Up">SAK STORE - បញ្ចូល Robux</h1>
+   <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
+   <button class="heroBuy" onclick="scrollToShop()" data-km="បញ្ចូលឥឡូវនេះ ↓" data-en="TOP UP NOW ↓">បញ្ចូលឥឡូវនេះ ↓</button>
   </div>
-  <button class="heroButton" onclick="scrollToShop()" data-km="⚡ បញ្ចូលឥឡូវនេះ" data-en="⚡ Top Up Now">⚡ បញ្ចូលឥឡូវនេះ</button>
  </section>
 
  <section class="panel" id="shopPanel">
   <h2 data-km="🛒 បញ្ជាទិញ Robux" data-en="🛒 Order Robux">🛒 បញ្ជាទិញ Robux</h2>
   <label data-km="ឈ្មោះគណនី Roblox" data-en="Roblox Username">ឈ្មោះគណនី Roblox</label>
-  <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox" data-placeholder-km="សូមបញ្ចូលឈ្មោះគណនី Roblox" data-placeholder-en="Enter your Roblox username">
-  <label data-km="ជ្រើសរើសចំនួន Robux" data-en="Select Robux Amount">ជ្រើសរើសចំនួន Robux</label>
+  <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox">
+  <label data-km="ជ្រើសរើសចំនួន Robux" data-en="Choose Robux Amount">ជ្រើសរើសចំនួន Robux</label>
   <div class="packages" id="packages"></div>
   <div class="total">
    <span data-km="តម្លៃសរុប" data-en="Total Price">តម្លៃសរុប</span>
@@ -288,13 +255,10 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
  <section class="panel" id="payment">
   <h2 data-km="💳 បង់ប្រាក់តាម QR" data-en="💳 Pay with QR">💳 បង់ប្រាក់តាម QR</h2>
   <p id="details"></p>
-  <div class="total">
-   <span data-km="ចំនួនប្រាក់ត្រូវបង់" data-en="Amount to Pay">ចំនួនប្រាក់ត្រូវបង់</span>
-   <strong id="paymentTotal">$0.00</strong>
-  </div>
+  <div class="total"><span data-km="ចំនួនប្រាក់ត្រូវបង់" data-en="Amount to Pay">ចំនួនប្រាក់ត្រូវបង់</span><strong id="paymentTotal">$0.00</strong></div>
   <div class="qrTitle" data-km="ស្កេន QR ដើម្បីបង់ប្រាក់" data-en="Scan QR to Pay">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
   <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="Payment QR" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
-  <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center" data-km="រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។" data-en="QR image not found. Please contact the store owner.">រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។</p>
+  <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។</p>
   <p class="note" id="paymentInstructions">
    ១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>
    ២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>
@@ -323,9 +287,8 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
  <section class="panel" id="resellerForm">
   <h2 data-km="🤝 កម្មវិធីអ្នកលក់បន្ត" data-en="🤝 Reseller Program">🤝 កម្មវិធីអ្នកលក់បន្ត</h2>
   <p class="note" data-km="មានលេខកូដអ្នកលក់បន្តមែនទេ? បញ្ចូលកូដដើម្បីបើកតម្លៃពិសេស។ អ្នកក៏អាចដាក់ពាក្យសុំធ្វើជាអ្នកលក់បន្តបានដែរ។" data-en="Have a reseller code? Enter it to unlock special prices. You can also apply to become a reseller.">មានលេខកូដអ្នកលក់បន្តមែនទេ? បញ្ចូលកូដដើម្បីបើកតម្លៃពិសេស។ អ្នកក៏អាចដាក់ពាក្យសុំធ្វើជាអ្នកលក់បន្តបានដែរ។</p>
-
   <label data-km="លេខកូដអ្នកលក់បន្ត" data-en="Reseller Code">លេខកូដអ្នកលក់បន្ត</label>
-  <input id="resellerCode" maxlength="40" placeholder="ឧទាហរណ៍ SAK-RS-XXXXXXXX" data-placeholder-km="ឧទាហរណ៍ SAK-RS-XXXXXXXX" data-placeholder-en="Example: SAK-RS-XXXXXXXX">
+  <input id="resellerCode" maxlength="40" placeholder="ឧទាហរណ៍ SAK-RS-XXXXXXXX">
   <button class="buy" id="verifyCodeBtn" onclick="verifyResellerCode()" data-km="ពិនិត្យលេខកូដអ្នកលក់បន្ត" data-en="Verify Reseller Code">ពិនិត្យលេខកូដអ្នកលក់បន្ត</button>
   <button class="buy secondary" onclick="removeResellerCode()" data-km="បិទតម្លៃអ្នកលក់បន្ត" data-en="Disable Reseller Prices">បិទតម្លៃអ្នកលក់បន្ត</button>
   <p id="resellerCodeMessage" class="message"></p>
@@ -334,17 +297,13 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
    <h2 data-km="📝 ស្នើសុំធ្វើជាអ្នកលក់បន្ត" data-en="📝 Apply to Become a Reseller">📝 ស្នើសុំធ្វើជាអ្នកលក់បន្ត</h2>
    <p class="note" data-km="សូមបំពេញព័ត៌មានខាងក្រោម។ មិនចាំបាច់បង្កើតគណនីទេ។" data-en="Please fill in the information below. No account is required.">សូមបំពេញព័ត៌មានខាងក្រោម។ មិនចាំបាច់បង្កើតគណនីទេ។</p>
    <p id="resellerStatusMessage" class="message"></p>
-
    <form id="applyForm">
     <label data-km="ឈ្មោះរបស់អ្នក" data-en="Your Name">ឈ្មោះរបស់អ្នក</label>
-    <input id="resellerName" maxlength="80" required placeholder="សូមបញ្ចូលឈ្មោះរបស់អ្នក" data-placeholder-km="សូមបញ្ចូលឈ្មោះរបស់អ្នក" data-placeholder-en="Enter your name">
-
+    <input id="resellerName" maxlength="80" required placeholder="សូមបញ្ចូលឈ្មោះរបស់អ្នក">
     <label data-km="ឈ្មោះគណនី Telegram" data-en="Telegram Username">ឈ្មោះគណនី Telegram</label>
     <input id="resellerTelegram" maxlength="100" required placeholder="@YourUsername">
-
     <label data-km="ព័ត៌មានទំនាក់ទំនងបន្ថែម" data-en="Additional Contact">ព័ត៌មានទំនាក់ទំនងបន្ថែម</label>
-    <input id="resellerContact" maxlength="100" placeholder="គណនី Facebook ឬលេខទូរស័ព្ទ" data-placeholder-km="គណនី Facebook ឬលេខទូរស័ព្ទ" data-placeholder-en="Facebook account or phone number">
-
+    <input id="resellerContact" maxlength="100" placeholder="គណនី Facebook ឬលេខទូរស័ព្ទ">
     <button class="submit" id="submitBtn" data-km="ផ្ញើពាក្យសុំ" data-en="Submit Application">ផ្ញើពាក្យសុំ</button>
    </form>
    <div class="message success" id="applySuccess"></div>
@@ -353,26 +312,25 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
  </section>
 </main>
 
-<footer data-km="© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង" data-en="© 2026 SAK STORE | All Rights Reserved">© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
+<footer>© 2026 SAK STORE | រក្សាសិទ្ធិគ្រប់យ៉ាង</footer>
 
-<button id="sakChatButton" type="button" aria-label="Open Live Chat" onclick="toggleSakChat()">💬</button>
-
+<button id="sakChatButton" type="button" aria-label="Open live chat" onclick="toggleSakChat()">💬</button>
 <div id="sakChatPanel">
  <div class="sakChatHeader">
   <div>
-   <strong id="chatTitle">💬 ជំនួយអតិថិជន SAK STORE</strong>
-   <div id="chatSubtitle" style="font-size:11px;margin-top:4px">សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់</div>
+   <strong data-km="💬 ជំនួយអតិថិជន SAK STORE" data-en="💬 SAK STORE Customer Support">💬 ជំនួយអតិថិជន SAK STORE</strong>
+   <div style="font-size:11px;margin-top:4px" data-km="សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់" data-en="Chat directly with the store owner">សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់</div>
   </div>
   <button id="sakChatClose" type="button" onclick="toggleSakChat()">×</button>
  </div>
  <div id="sakChatMessages">
-  <div class="sakChatBubble owner" id="chatWelcome">សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?</div>
+  <div class="sakChatBubble owner">សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?</div>
  </div>
  <div class="sakChatForm">
-  <input id="sakChatName" maxlength="80" placeholder="ឈ្មោះរបស់អ្នក (មិនចាំបាច់បញ្ចូល)" data-placeholder-km="ឈ្មោះរបស់អ្នក (មិនចាំបាច់បញ្ចូល)" data-placeholder-en="Your name (optional)">
+  <input id="sakChatName" maxlength="80" placeholder="ឈ្មោះរបស់អ្នក (មិនចាំបាច់បញ្ចូល)">
   <div class="sakChatSendRow">
-   <input id="sakChatInput" maxlength="1000" placeholder="សរសេរសាររបស់អ្នកនៅទីនេះ..." data-placeholder-km="សរសេរសាររបស់អ្នកនៅទីនេះ..." data-placeholder-en="Type your message here...">
-   <button id="sakChatSend" type="button" onclick="sendSakChatMessage()" data-km="ផ្ញើ" data-en="Send">ផ្ញើ</button>
+   <input id="sakChatInput" maxlength="1000" placeholder="សរសេរសាររបស់អ្នកនៅទីនេះ...">
+   <button id="sakChatSend" type="button" onclick="sendSakChatMessage()">ផ្ញើ</button>
   </div>
   <div id="sakChatStatus">អ្នកអាចផ្ញើសារដោយមិនចាំបាច់បង្កើតគណនី។</div>
  </div>
@@ -394,150 +352,75 @@ try{
 }catch(e){savedOrders=[];}
 
 let resellerApplication=null;
-try{
- resellerApplication=JSON.parse(localStorage.getItem("sakResellerApplication")||"null");
-}catch(e){resellerApplication=null;}
+try{resellerApplication=JSON.parse(localStorage.getItem("sakResellerApplication")||"null");}
+catch(e){resellerApplication=null;}
 
 let applicationPollTimer=null;
 const panels=["payment","orderDetail","historyPanel","resellerForm"];
 const $=id=>document.getElementById(id);
 
+/* LANGUAGE */
 let currentLanguage=localStorage.getItem("sakLanguage")||"km";
-if(!["km","en"].includes(currentLanguage))currentLanguage="km";
 
 const translations={
  km:{
-  checking:"កំពុងពិនិត្យស្តុក...",
-  online:"🟢 កំពុងដំណើរការ",
-  offline:"🔴 កំពុងក្រៅប្រព័ន្ធ",
-  stock:"ស្តុក៖",
-  noStock:"🔴 មិនអាចទាញយកស្តុកបានទេ",
-  noPackages:"មិនទាន់មានកញ្ចប់ Robux ទេ",
-  loadPrices:"មិនអាចទាញយកតម្លៃបានទេ",
-  buy:"ទិញឥឡូវនេះ",
-  buying:"កំពុងបង្កើតការកម្មង់...",
-  usernameError:"សូមបញ្ចូលឈ្មោះគណនី Roblox ឱ្យបានត្រឹមត្រូវ",
-  selectPackage:"សូមជ្រើសរើសកញ្ចប់ Robux",
-  orderNumber:"លេខការកម្មង់៖",
-  robloxAccount:"គណនី Roblox៖",
-  robuxAmount:"ចំនួន Robux៖",
-  paymentWait:"មិនទាន់ឃើញប្រាក់ចូលទេ",
-  paid:"បានបង់ប្រាក់រួចរាល់",
-  processing:"កំពុងផ្ញើ Robux",
-  completed:"បានផ្ញើ Robux រួចរាល់",
-  rejected:"ការកម្មង់ត្រូវបានបដិសេធ",
-  unpaid:"មិនទាន់ឃើញប្រាក់ចូលទេ",
-  resellerPrice:"ប្រភេទតម្លៃ៖ អ្នកលក់បន្ត",
-  normalPrice:"តម្លៃទូទៅ",
-  noHistory:"មិនទាន់មានការកម្មង់ទេ",
-  historyLoading:"កំពុងទាញយកប្រវត្តិការកម្មង់...",
-  historyError:"មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។",
-  codeRequired:"សូមបញ្ចូលលេខកូដអ្នកលក់បន្ត",
-  invalidCode:"លេខកូដមិនត្រឹមត្រូវ",
-  codeDisabled:"បានបិទតម្លៃអ្នកលក់បន្ត។ ឥឡូវនេះបង្ហាញតម្លៃទូទៅ។",
-  copySuccess:"បានចម្លងព័ត៌មានការកម្មង់ហើយ",
-  copyError:"មិនអាចចម្លងព័ត៌មានបានទេ",
-  paymentAlert:"បានរក្សាទុកការកម្មង់រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។",
-  chatConnecting:"កំពុងភ្ជាប់...",
-  chatConnected:"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។",
-  chatFailed:"មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។",
-  chatSending:"កំពុងផ្ញើសារ...",
-  chatSent:"បានផ្ញើសារហើយ។ សូមរង់ចាំម្ចាស់ហាងឆ្លើយតប។",
-  chatOwner:"SAK STORE",
-  chatYou:"អ្នក",
-  chatDefault:"អតិថិជន"
+  usernamePlaceholder:"សូមបញ្ចូលឈ្មោះគណនី Roblox",
+  resellerCodePlaceholder:"ឧទាហរណ៍ SAK-RS-XXXXXXXX",
+  resellerNamePlaceholder:"សូមបញ្ចូលឈ្មោះរបស់អ្នក",
+  resellerContactPlaceholder:"គណនី Facebook ឬលេខទូរស័ព្ទ",
+  chatNamePlaceholder:"ឈ្មោះរបស់អ្នក (មិនចាំបាច់បញ្ចូល)",
+  chatInputPlaceholder:"សរសេរសាររបស់អ្នកនៅទីនេះ...",
+  send:"ផ្ញើ"
  },
  en:{
-  checking:"Checking stock...",
-  online:"🟢 Online",
-  offline:"🔴 Offline",
-  stock:"Stock:",
-  noStock:"🔴 Unable to load stock",
-  noPackages:"No Robux packages available yet",
-  loadPrices:"Unable to load prices",
-  buy:"Buy Now",
-  buying:"Creating your order...",
-  usernameError:"Please enter a valid Roblox username",
-  selectPackage:"Please select a Robux package",
-  orderNumber:"Order ID:",
-  robloxAccount:"Roblox Username:",
-  robuxAmount:"Robux Amount:",
-  paymentWait:"Payment not received yet",
-  paid:"Payment received",
-  processing:"Sending Robux",
-  completed:"Robux sent successfully",
-  rejected:"Order rejected",
-  unpaid:"Payment not received yet",
-  resellerPrice:"Price Type: Reseller",
-  normalPrice:"Regular Price",
-  noHistory:"No orders yet",
-  historyLoading:"Loading order history...",
-  historyError:"Unable to retrieve order history. Please check your browser data.",
-  codeRequired:"Please enter your reseller code",
-  invalidCode:"Invalid reseller code",
-  codeDisabled:"Reseller prices disabled. Regular prices are now displayed.",
-  copySuccess:"Order details copied",
-  copyError:"Unable to copy order details",
-  paymentAlert:"Your order has been saved. Please wait for the store owner to verify your payment.",
-  chatConnecting:"Connecting...",
-  chatConnected:"Connected. You can send messages.",
-  chatFailed:"Unable to connect. Please try again.",
-  chatSending:"Sending message...",
-  chatSent:"Message sent. Please wait for the store owner to reply.",
-  chatOwner:"SAK STORE",
-  chatYou:"You",
-  chatDefault:"Customer"
+  usernamePlaceholder:"Enter your Roblox username",
+  resellerCodePlaceholder:"Example: SAK-RS-XXXXXXXX",
+  resellerNamePlaceholder:"Enter your name",
+  resellerContactPlaceholder:"Facebook account or phone number",
+  chatNamePlaceholder:"Your name (optional)",
+  chatInputPlaceholder:"Type your message here...",
+  send:"Send"
  }
 };
 
-function tr(key){return translations[currentLanguage][key]||translations.km[key]||key;}
-
-function applyLanguage(){
+function setLanguage(lang){
+ currentLanguage=lang==="en"?"en":"km";
+ localStorage.setItem("sakLanguage",currentLanguage);
  document.documentElement.lang=currentLanguage;
+ $("languageSelect").value=currentLanguage;
+
  document.querySelectorAll("[data-km][data-en]").forEach(el=>{
   el.textContent=el.dataset[currentLanguage];
  });
- document.querySelectorAll("[data-placeholder-km][data-placeholder-en]").forEach(el=>{
-  el.placeholder=el.dataset["placeholder"+(currentLanguage==="km"?"Km":"En")];
- });
- $("languageButton").textContent=currentLanguage==="km"?"🇰🇭 ខ្មែរ":"🇺🇸 English";
- $("heroText").textContent=originalHeroText||(
-  currentLanguage==="km"?"សូមស្វាគមន៍មកកាន់ SAK STORE":"Welcome to SAK STORE"
- );
- $("chatTitle").textContent=currentLanguage==="km"?"💬 ជំនួយអតិថិជន SAK STORE":"💬 SAK STORE Customer Support";
- $("chatSubtitle").textContent=currentLanguage==="km"?"សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់":"Chat directly with the store owner";
- $("chatWelcome").textContent=currentLanguage==="km"
-  ?"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?"
-  :"Hello! Welcome to SAK STORE. How can I help you?";
- if(!sakChatStarted){
-  $("sakChatStatus").textContent=currentLanguage==="km"
-   ?"អ្នកអាចផ្ញើសារដោយមិនចាំបាច់បង្កើតគណនី។"
-   :"You can chat without creating an account.";
- }
- if($("status").dataset.stockLoaded)updateStockText();
- renderPackages();
+
+ const t=translations[currentLanguage];
+ $("username").placeholder=t.usernamePlaceholder;
+ $("resellerCode").placeholder=t.resellerCodePlaceholder;
+ $("resellerName").placeholder=t.resellerNamePlaceholder;
+ $("resellerContact").placeholder=t.resellerContactPlaceholder;
+ $("sakChatName").placeholder=t.chatNamePlaceholder;
+ $("sakChatInput").placeholder=t.chatInputPlaceholder;
+ $("sakChatSend").textContent=t.send;
+
+ $("paymentInstructions").innerHTML=currentLanguage==="en"
+  ?"1. Scan the QR and pay the amount shown above.<br>2. Keep your payment receipt.<br>3. Click the button to confirm payment.<br>4. The store owner will check the payment manually."
+  :"១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
 }
 
-function toggleLanguage(){
- currentLanguage=currentLanguage==="km"?"en":"km";
- localStorage.setItem("sakLanguage",currentLanguage);
- applyLanguage();
+function scrollToShop(){
+ $("shopPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 function toggleTheme(){
  document.body.classList.toggle("light");
  localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");
- $("themeButton").textContent=document.body.classList.contains("light")?"☀️ Light":"🌙 Dark";
 }
 if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
-$("themeButton").textContent=document.body.classList.contains("light")?"☀️ Light":"🌙 Dark";
 
-let originalHeroText=null;
-
-function scrollToShop(){
- hidePanels();
- $("shopPanel").scrollIntoView({behavior:"smooth",block:"start"});
-}
 function hidePanels(){panels.forEach(id=>$(id).style.display="none");}
 function showPanel(id){
  hidePanels();
@@ -549,16 +432,12 @@ function goHome(){
  $("shopPanel").scrollIntoView({behavior:"smooth"});
 }
 
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
 async function api(url,options={}){
  const headers={...(options.headers||{})};
  if(options.body)headers["Content-Type"]="application/json";
  const r=await fetch(url,{...options,headers});
  const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||"មានបញ្ហា សូមព្យាយាមម្ដងទៀត");
+ if(!r.ok)throw new Error(d.error||(currentLanguage==="en"?"Something went wrong. Please try again.":"មានបញ្ហា សូមព្យាយាមម្ដងទៀត"));
  return d;
 }
 
@@ -566,19 +445,16 @@ function saveOrders(){localStorage.setItem("sakGuestOrders",JSON.stringify(saved
 
 function renderPackages(){
  const box=$("packages");
- if(!box)return;
  box.innerHTML="";
  if(!products.length){
-  box.textContent=tr("noPackages");
+  box.textContent=currentLanguage==="en"?"No Robux packages available.":"មិនទាន់មានកញ្ចប់ Robux ទេ";
   selected=null;
   $("price").textContent="$0.00";
   return;
  }
- let selectedStillExists=false;
  products.forEach((p,i)=>{
-  const active=selected&&Number(selected.robux)===Number(p.robux);
   const b=document.createElement("button");
-  b.className="package"+(active||(!selected&&i===0)?" active":"");
+  b.className="package"+(i===0?" active":"");
   b.innerHTML="<strong>"+Number(p.robux).toLocaleString()+" Robux</strong><small>$"+Number(p.price).toFixed(2)+"</small>";
   b.onclick=()=>{
    selected=p;
@@ -587,29 +463,12 @@ function renderPackages(){
    $("price").textContent="$"+Number(p.price).toFixed(2);
   };
   box.appendChild(b);
-  if(active){
-   selected=p;selectedStillExists=true;
-   $("price").textContent="$"+Number(p.price).toFixed(2);
-  }
-  if(i===0&&!selected){
-   selected=p;
-   $("price").textContent="$"+Number(p.price).toFixed(2);
-  }
+  if(i===0){selected=p;$("price").textContent="$"+Number(p.price).toFixed(2);}
  });
- if(selected&&!selectedStillExists){
-  const first=products[0];
-  selected=first;
-  $("price").textContent="$"+Number(first.price).toFixed(2);
-  const firstButton=box.querySelector(".package");
-  if(firstButton)firstButton.classList.add("active");
- }
 }
 
 function usePublicPrices(){
- isReseller=false;
- resellerProducts=[];
- products=publicProducts.slice();
- renderPackages();
+ isReseller=false;resellerProducts=[];products=publicProducts.slice();renderPackages();
 }
 
 async function verifySavedCode(){
@@ -633,22 +492,18 @@ async function loadSettings(){
  try{
   const s=await api("/api/settings");
   if(s.telegramLink)$("telegramLink").href=s.telegramLink;
-  if(s.heroText){
-   originalHeroText=s.heroText;
-   $("heroText").textContent=s.heroText;
-  }
+  if(s.heroText)$("heroText").textContent=s.heroText;
   $("paymentQr").src=s.paymentQr||"/images/payment-qr.jpg";
   publicProducts=Array.isArray(s.publicPackages)?s.publicPackages:[];
   await verifySavedCode();
-  applyLanguage();
  }catch(e){
-  $("packages").textContent=tr("loadPrices");
+  $("packages").textContent=currentLanguage==="en"?"Unable to load prices.":"មិនអាចទាញយកតម្លៃបានទេ";
  }
 }
 
 async function verifyResellerCode(){
  const code=$("resellerCode").value.trim().toUpperCase();
- if(!code)return codeMessage(tr("codeRequired"),"error");
+ if(!code)return codeMessage(currentLanguage==="en"?"Please enter your reseller code":"សូមបញ្ចូលលេខកូដអ្នកលក់បន្ត","error");
  $("verifyCodeBtn").disabled=true;
  try{
   const d=await api("/api/reseller/verify",{method:"POST",body:JSON.stringify({code})});
@@ -659,24 +514,21 @@ async function verifyResellerCode(){
   resellerProducts=Array.isArray(p.prices)?p.prices:[];
   products=resellerProducts.slice();
   renderPackages();
-  codeMessage("✅ "+d.message+(currentLanguage==="km"?"។ តម្លៃអ្នកលក់បន្តត្រូវបានបើកហើយ。":". Reseller prices are now enabled."),"success");
+  codeMessage("✅ "+d.message+(currentLanguage==="en"?". Reseller prices are now enabled.":"។ តម្លៃអ្នកលក់បន្តត្រូវបានបើកហើយ។"),"success");
  }catch(e){
   resellerCode="";
   localStorage.removeItem("sakResellerCode");
   usePublicPrices();
   codeMessage("❌ "+e.message,"error");
- }finally{
-  $("verifyCodeBtn").disabled=false;
- }
+ }finally{$("verifyCodeBtn").disabled=false;}
 }
 
 function removeResellerCode(){
- resellerCode="";
- isReseller=false;
+ resellerCode="";isReseller=false;
  localStorage.removeItem("sakResellerCode");
  $("resellerCode").value="";
  usePublicPrices();
- codeMessage(tr("codeDisabled"),"success");
+ codeMessage(currentLanguage==="en"?"Reseller prices disabled. Regular prices are now shown.":"បានបិទតម្លៃអ្នកលក់បន្ត។ ឥឡូវនេះបង្ហាញតម្លៃទូទៅ។","success");
 }
 
 function codeMessage(message,type){
@@ -687,11 +539,13 @@ function codeMessage(message,type){
 
 async function buy(){
  const username=$("username").value.trim();
- if(!/^[a-zA-Z0-9_]{3,40}$/.test(username))return alert(tr("usernameError"));
- if(!selected)return alert(tr("selectPackage"));
+ if(!/^[a-zA-Z0-9_]{3,40}$/.test(username)){
+  return alert(currentLanguage==="en"?"Please enter a valid Roblox username":"សូមបញ្ចូលឈ្មោះគណនី Roblox ឱ្យបានត្រឹមត្រូវ");
+ }
+ if(!selected)return alert(currentLanguage==="en"?"Please select a Robux package":"សូមជ្រើសរើសកញ្ចប់ Robux");
 
  $("buyButton").disabled=true;
- $("buyButton").textContent=tr("buying");
+ $("buyButton").textContent=currentLanguage==="en"?"Creating order...":"កំពុងបង្កើតការកម្មង់...";
  try{
   const d=await api("/api/orders",{
    method:"POST",
@@ -703,9 +557,9 @@ async function buy(){
   saveOrders();
 
   $("details").innerHTML=
-   tr("orderNumber")+" <b>"+esc(currentOrder.id)+"</b><br>"+
-   tr("robloxAccount")+" <b>"+esc(username)+"</b><br>"+
-   tr("robuxAmount")+" <b>"+Number(currentOrder.robux).toLocaleString()+"</b>";
+   (currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"<b>"+esc(currentOrder.id)+"</b><br>"+
+   (currentLanguage==="en"?"Roblox Username: ":"គណនី Roblox៖ ")+"<b>"+esc(username)+"</b><br>"+
+   (currentLanguage==="en"?"Robux Amount: ":"ចំនួន Robux៖ ")+"<b>"+Number(currentOrder.robux).toLocaleString()+"</b>";
 
   $("paymentTotal").textContent="$"+Number(currentOrder.amount).toFixed(2);
   $("paymentQr").style.display="block";
@@ -714,39 +568,43 @@ async function buy(){
  }catch(e){alert(e.message);}
  finally{
   $("buyButton").disabled=false;
-  $("buyButton").textContent=tr("buy");
+  $("buyButton").textContent=currentLanguage==="en"?"Buy Now":"ទិញឥឡូវនេះ";
  }
 }
 
 function statusText(status){
  const labels={
-  unpaid:tr("unpaid"),payment_submitted:tr("paymentWait"),
-  paid:tr("paid"),processing:tr("processing"),
-  completed:tr("completed"),rejected:tr("rejected")
+  unpaid:currentLanguage==="en"?"Unpaid":"មិនទាន់ឃើញប្រាក់ចូលទេ",
+  payment_submitted:currentLanguage==="en"?"Payment submitted":"មិនទាន់ឃើញប្រាក់ចូលទេ",
+  paid:currentLanguage==="en"?"Payment received":"បានបង់ប្រាក់រួចរាល់",
+  processing:currentLanguage==="en"?"Sending Robux":"កំពុងផ្ញើ Robux",
+  completed:currentLanguage==="en"?"Robux delivered":"បានផ្ញើ Robux រួចរាល់",
+  rejected:currentLanguage==="en"?"Order rejected":"ការកម្មង់ត្រូវបានបដិសេធ"
  };
  return labels[status]||status;
 }
 
 function showOrderReceipt(o){
- const resellerLabel=o.price_type==="reseller"?"<br><b>"+tr("resellerPrice")+"</b>":"";
+ const resellerLabel=o.price_type==="reseller"?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+(currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត"):"";
  $("orderReceipt").innerHTML=
-  "<b>"+tr("orderNumber")+"</b> "+esc(o.id)+
-  "<br><b>Product:</b> Robux"+
-  "<br><b>Package:</b> "+esc(o.robux)+" Robux"+
-  "<br><b>"+tr("robloxAccount")+"</b> "+esc(o.username)+
-  "<br><b>Total:</b> $"+Number(o.amount).toFixed(2)+
+  "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+esc(o.id)+
+  "<br><b>"+(currentLanguage==="en"?"Product: ":"ផលិតផល៖ ")+"</b>Robux"+
+  "<br><b>"+(currentLanguage==="en"?"Package: ":"កញ្ចប់៖ ")+"</b>"+esc(o.robux)+" Robux"+
+  "<br><b>"+(currentLanguage==="en"?"Roblox Username: ":"គណនី Roblox៖ ")+"</b>"+esc(o.username)+
+  "<br><b>"+(currentLanguage==="en"?"Price: ":"តម្លៃ៖ ")+"</b>$"+Number(o.amount).toFixed(2)+
   resellerLabel+
-  "<br><b>Status:</b> <span class='orderStatus'>"+esc(statusText(o.status))+"</span>";
+  "<br><b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b><span class='orderStatus'>"+esc(statusText(o.status))+"</span>";
  showPanel("orderDetail");
 }
 
 async function confirmPayment(){
  if(!currentOrder)return;
  $("orderReceipt").innerHTML=
-  "<b>"+tr("orderNumber")+"</b> "+esc(currentOrder.id)+
-  "<br><b>"+tr("paymentWait")+"</b>";
+  "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+esc(currentOrder.id)+
+  "<br><b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b>"+(currentLanguage==="en"?"Waiting for payment verification":"មិនទាន់ឃើញប្រាក់ចូលទេ")+
+  "<br><br>"+(currentLanguage==="en"?"Please wait while the store owner checks your payment.":"សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់។");
  showOrderReceipt(currentOrder);
- alert(tr("paymentAlert"));
+ alert(currentLanguage==="en"?"Your order has been saved. Please wait for payment verification.":"បានរក្សាទុកការកម្មង់រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។");
 }
 
 async function copyOrder(){
@@ -759,20 +617,22 @@ async function copyOrder(){
   "\nTotal: $"+Number(currentOrder.amount).toFixed(2);
  try{
   await navigator.clipboard.writeText(text);
-  $("copyMessage").textContent=tr("copySuccess");
- }catch(e){$("copyMessage").textContent=tr("copyError");}
+  $("copyMessage").textContent=currentLanguage==="en"?"Order details copied":"បានចម្លងព័ត៌មានការកម្មង់ហើយ";
+ }catch(e){
+  $("copyMessage").textContent=currentLanguage==="en"?"Unable to copy":"មិនអាចចម្លងព័ត៌មានបានទេ";
+ }
 }
 
 async function openMyOrders(){
  showPanel("historyPanel");
- $("historyList").textContent=tr("historyLoading");
+ $("historyList").textContent=currentLanguage==="en"?"Loading order history...":"កំពុងទាញយកប្រវត្តិការកម្មង់...";
  try{
   savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");
   if(!Array.isArray(savedOrders))savedOrders=[];
  }catch(e){savedOrders=[];}
 
  if(!savedOrders.length){
-  $("historyList").textContent=tr("noHistory");
+  $("historyList").textContent=currentLanguage==="en"?"No orders yet":"មិនទាន់មានការកម្មង់ទេ";
   return;
  }
 
@@ -784,18 +644,18 @@ async function openMyOrders(){
  }));
  const valid=results.filter(Boolean);
  if(!valid.length){
-  $("historyList").textContent=tr("historyError");
+  $("historyList").textContent=currentLanguage==="en"?"Unable to retrieve order history.":"មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។";
   return;
  }
 
  $("historyList").innerHTML=valid.map(o=>
   "<div class='orderCard'>"+
-  "<b>"+tr("orderNumber")+"</b> "+esc(o.id)+
-  "<br><b>"+tr("robloxAccount")+"</b> "+esc(o.username)+
-  "<br><b>"+tr("robuxAmount")+"</b> "+esc(o.robux)+" Robux"+
-  "<br><b>Total:</b> $"+Number(o.amount).toFixed(2)+
-  (o.price_type==="reseller"?"<br><b>"+tr("resellerPrice")+"</b>":"")+
-  "<br><b>Status:</b> <span class='orderStatus'>"+esc(statusText(o.status))+"</span>"+
+  "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+esc(o.id)+
+  "<br><b>"+(currentLanguage==="en"?"Roblox Username: ":"គណនី Roblox៖ ")+"</b>"+esc(o.username)+
+  "<br><b>"+(currentLanguage==="en"?"Package: ":"កញ្ចប់៖ ")+"</b>"+esc(o.robux)+" Robux"+
+  "<br><b>"+(currentLanguage==="en"?"Price: ":"តម្លៃ៖ ")+"</b>$"+Number(o.amount).toFixed(2)+
+  (o.price_type==="reseller"?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+(currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត"):"")+
+  "<br><b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b><span class='orderStatus'>"+esc(statusText(o.status))+"</span>"+
   "</div>"
  ).join("");
 }
@@ -817,21 +677,17 @@ function showApplicationMessage(html){
 async function pollResellerApplication(){
  if(!resellerApplication)return;
  try{
-  const d=await api(
-   "/api/reseller/application/"+encodeURIComponent(resellerApplication.id)+
-   "?access="+encodeURIComponent(resellerApplication.accessToken)
-  );
+  const d=await api("/api/reseller/application/"+encodeURIComponent(resellerApplication.id)+"?access="+encodeURIComponent(resellerApplication.accessToken));
 
   if(d.status==="approved"&&d.resellerCode){
    resellerCode=d.resellerCode;
    localStorage.setItem("sakResellerCode",resellerCode);
    $("resellerCode").value=resellerCode;
    showApplicationMessage(
-    "🎉 "+(currentLanguage==="km"?"ពាក្យសុំរបស់អ្នកត្រូវបានអនុម័តហើយ!":"Your application has been approved!")+"<br>"+
-    (currentLanguage==="km"?"លេខកូដអ្នកលក់បន្តរបស់អ្នក៖":"Your reseller code:")+
+    (currentLanguage==="en"?"🎉 Your application has been approved!<br>Your reseller code:":"🎉 ពាក្យសុំរបស់អ្នកត្រូវបានអនុម័តហើយ!<br>លេខកូដអ្នកលក់បន្តរបស់អ្នក៖")+
     "<div class='codeDisplay'>"+esc(resellerCode)+"</div>"+
-    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 "+(currentLanguage==="km"?"ចម្លងលេខកូដ":"Copy Code")+"</button>"+
-    "<br>"+(currentLanguage==="km"?"សូមបញ្ចូលកូដនេះក្នុងប្រអប់ខាងលើ ដើម្បីបើកតម្លៃពិសេស។":"Enter this code above to unlock special prices.")
+    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 "+(currentLanguage==="en"?"Copy Code":"ចម្លងលេខកូដ")+"</button>"+
+    "<br>"+(currentLanguage==="en"?"Enter this code above to unlock reseller prices.":"សូមបញ្ចូលកូដនេះក្នុងប្រអប់ខាងលើ ដើម្បីបើកតម្លៃពិសេស។")
    );
    await verifySavedCode();
    $("resellerCode").value=resellerCode;
@@ -840,29 +696,24 @@ async function pollResellerApplication(){
   }
 
   if(d.status==="rejected"){
-   showApplicationMessage(currentLanguage==="km"
-    ?"❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។"
-    :"❌ Your reseller application was rejected. Please contact the store owner.");
+   showApplicationMessage(currentLanguage==="en"?"❌ Your reseller application was rejected. Please contact the store owner.":"❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។");
    clearTimeout(applicationPollTimer);
    return;
   }
 
   const botStatus=d.telegramConnected
-   ?"✅ "+(currentLanguage==="km"?"តេឡេក្រាមបូតបានភ្ជាប់រួចរាល់។":"Telegram bot connected.")
-   :"⚠️ "+(currentLanguage==="km"?"សូមចុចប៊ូតុងតេឡេក្រាមបូតខាងក្រោម ហើយចុចចាប់ផ្ដើម។":"Open the Telegram bot below and press Start.");
+   ?"✅ "+(currentLanguage==="en"?"Telegram bot connected.":"តេឡេក្រាមបូតបានភ្ជាប់រួចរាល់។")
+   :"⚠️ "+(currentLanguage==="en"?"Please open the Telegram bot and press Start.":"សូមចុចប៊ូតុងតេឡេក្រាមបូតខាងក្រោម ហើយចុចចាប់ផ្ដើម។");
 
   showApplicationMessage(
-   "⏳ "+(currentLanguage==="km"?"ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងពិនិត្យ។":"Your application is waiting for store owner approval.")+"<br>"+
+   (currentLanguage==="en"?"⏳ Your application is waiting for review.<br>":"⏳ ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងពិនិត្យ។<br>")+
    botStatus+
-   "<br><a class='botLink' href='"+esc(resellerApplication.botLink)+
-   "' target='_blank' rel='noopener'>🤖 "+(currentLanguage==="km"?"ភ្ជាប់តេឡេក្រាមបូត @Alertsakstore_BOT":"Connect Telegram Bot @Alertsakstore_BOT")+"</a>"+
-   "<br>"+(currentLanguage==="km"?"ពេលបានអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅតេឡេក្រាមបូត។":"Your code will appear here and be sent to the Telegram bot after approval.")
+   "<br><a class='botLink' href='"+esc(resellerApplication.botLink)+"' target='_blank' rel='noopener'>🤖 "+(currentLanguage==="en"?"Connect Telegram Bot":"ភ្ជាប់តេឡេក្រាមបូត")+" @Alertsakstore_BOT</a>"+
+   "<br>"+(currentLanguage==="en"?"Your code will appear here after approval and will also be sent to the bot.":"ពេលបានអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅតេឡេក្រាមបូត។")
   );
   applicationPollTimer=setTimeout(pollResellerApplication,5000);
  }catch(e){
-  showApplicationMessage(currentLanguage==="km"
-   ?"មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។"
-   :"Unable to check application status. Please reload the page.");
+  showApplicationMessage(currentLanguage==="en"?"Unable to check application status. Please reload the page.":"មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។");
  }
 }
 
@@ -870,7 +721,7 @@ async function copyResellerCode(){
  if(!resellerCode)return;
  try{
   await navigator.clipboard.writeText(resellerCode);
-  alert(currentLanguage==="km"?"បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!":"Reseller code copied!");
+  alert(currentLanguage==="en"?"Reseller code copied!":"បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!");
  }catch(e){prompt("Copy this code",resellerCode);}
 }
 
@@ -894,42 +745,28 @@ $("applyForm").addEventListener("submit",async e=>{
   $("applyForm").reset();
 
   showApplicationMessage(
-   "✅ "+(currentLanguage==="km"?"បានផ្ញើពាក្យសុំអ្នកលក់បន្តរួចរាល់!":"Reseller application submitted!")+"<br>"+
-   (currentLanguage==="km"?"សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់តេឡេក្រាមបូត។":"Click below to connect the Telegram bot.")+
-   "<a class='botLink' href='"+esc(d.botLink)+
-   "' target='_blank' rel='noopener'>🤖 "+(currentLanguage==="km"?"ភ្ជាប់តេឡេក្រាមបូត @Alertsakstore_BOT":"Connect Telegram Bot @Alertsakstore_BOT")+"</a>"+
-   "<br>"+(currentLanguage==="km"?"បន្ទាប់ពីចុច សូមចុចចាប់ផ្ដើមក្នុងបូត។ ក្រោយម្ចាស់ហាងអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅបូត។":"Press Start in the bot. Your code will appear here and be sent to the bot after approval.")
+   (currentLanguage==="en"?"✅ Your reseller application has been submitted!<br>Connect the Telegram bot below.":"✅ បានផ្ញើពាក្យសុំអ្នកលក់បន្តរួចរាល់!<br>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់តេឡេក្រាមបូត។")+
+   "<a class='botLink' href='"+esc(d.botLink)+"' target='_blank' rel='noopener'>🤖 "+(currentLanguage==="en"?"Connect Telegram Bot":"ភ្ជាប់តេឡេក្រាមបូត")+" @Alertsakstore_BOT</a>"+
+   "<br>"+(currentLanguage==="en"?"Press Start in the bot. Your code will appear here after approval.":"បន្ទាប់ពីចុច សូមចុចចាប់ផ្ដើមក្នុងបូត។ ក្រោយម្ចាស់ហាងអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅបូត។")
   );
   pollResellerApplication();
  }catch(err){
   $("applyError").textContent=err.message;
   $("applyError").style.display="block";
- }finally{
-  $("submitBtn").disabled=false;
- }
+ }finally{$("submitBtn").disabled=false;}
 });
 
-let lastStockOnline=null;
-let lastStockValue=null;
-
-function updateStockText(){
- if(lastStockValue===null)return;
- const prefix=lastStockOnline?tr("online"):tr("offline");
- $("status").textContent=prefix+" | "+tr("stock")+" "+Number(lastStockValue).toLocaleString()+" Robux";
- $("stockNumber").textContent=Number(lastStockValue).toLocaleString()+" Robux";
- $("status").dataset.stockLoaded="1";
-}
-
+/* LIVE STOCK - uses the existing stock API */
 async function loadStock(){
  try{
   const d=await api("/api/stock");
   const s=d.robux;
-  lastStockOnline=!!s.online;
-  lastStockValue=Number(s.stock)||0;
-  updateStockText();
+  const amount=Number(s.stock).toLocaleString();
+  $("status").textContent=s.online
+   ?(currentLanguage==="en"?"🟢 ONLINE | STOCK: ":"🟢 កំពុងដំណើរការ | ស្តុក៖ ")+amount+" Robux"
+   :(currentLanguage==="en"?"🔴 OFFLINE | STOCK: ":"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ ")+amount+" Robux";
  }catch(e){
-  $("status").textContent=tr("noStock");
-  $("stockNumber").textContent="-- Robux";
+  $("status").textContent=currentLanguage==="en"?"🔴 Unable to load stock":"🔴 មិនអាចទាញយកស្តុកបានទេ";
  }
 }
 
@@ -967,23 +804,23 @@ async function startSakChat(){
   startSakChatPolling();
   return;
  }
- $("sakChatStatus").textContent=tr("chatConnecting");
+ $("sakChatStatus").textContent=currentLanguage==="en"?"Connecting...":"កំពុងភ្ជាប់...";
  try{
-  const name=localStorage.getItem("sakChatName")||tr("chatDefault");
-  const d=await api("/api/chat/start",{
-   method:"POST",body:JSON.stringify({token:sakChatToken,name})
-  });
+  const name=localStorage.getItem("sakChatName")||"អតិថិជន";
+  const d=await api("/api/chat/start",{method:"POST",body:JSON.stringify({token:sakChatToken,name})});
   if(!d.ok)throw new Error("Unable to start chat");
   sakChatStarted=true;
   $("sakChatName").value=localStorage.getItem("sakChatName")||"";
-  $("sakChatStatus").textContent=tr("chatConnected");
+  $("sakChatStatus").textContent=currentLanguage==="en"?"Connected. You can send a message.":"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
   await loadSakChatMessages();
   startSakChatPolling();
- }catch(e){$("sakChatStatus").textContent=tr("chatFailed");}
+ }catch(e){
+  $("sakChatStatus").textContent=currentLanguage==="en"?"Unable to connect. Please try again.":"មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+ }
 }
 
 function sakChatTime(v){
- try{return new Date(v).toLocaleTimeString(currentLanguage==="km"?"km-KH":"en-US",{hour:"2-digit",minute:"2-digit"});}
+ try{return new Date(v).toLocaleTimeString(currentLanguage==="en"?"en-US":"km-KH",{hour:"2-digit",minute:"2-digit"});}
  catch(e){return "";}
 }
 
@@ -996,13 +833,12 @@ async function loadSakChatMessages(){
   box.innerHTML=(d.messages||[]).map(m=>
    '<div class="sakChatBubble '+(m.sender==="visitor"?"visitor":"owner")+'">'+
    esc(m.message)+
-   '<div class="sakChatTime">'+(m.sender==="visitor"?tr("chatYou"):tr("chatOwner"))+
+   '<div class="sakChatTime">'+(m.sender==="visitor"?(currentLanguage==="en"?"You":"អ្នក"):"SAK STORE")+
    " · "+sakChatTime(m.created_at)+'</div></div>'
   ).join("");
+
   if(!d.messages||!d.messages.length){
-   box.innerHTML='<div class="sakChatBubble owner">'+
-    (currentLanguage==="km"?"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?":"Hello! Welcome to SAK STORE. How can I help?")+
-    '</div>';
+   box.innerHTML='<div class="sakChatBubble owner">'+(currentLanguage==="en"?"Hello! Welcome to SAK STORE. How can I help you?":"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?")+'</div>';
   }
   if(nearBottom)box.scrollTop=box.scrollHeight;
  }catch(e){console.error("Unable to load chat messages",e);}
@@ -1015,7 +851,8 @@ async function sendSakChatMessage(){
 
  sakChatSending=true;
  $("sakChatSend").disabled=true;
- $("sakChatStatus").textContent=tr("chatSending");
+ $("sakChatStatus").textContent=currentLanguage==="en"?"Sending...":"កំពុងផ្ញើសារ...";
+
  try{
   if(name){
    localStorage.setItem("sakChatName",name);
@@ -1023,14 +860,12 @@ async function sendSakChatMessage(){
   }
   if(!sakChatStarted)await startSakChat();
 
-  await api("/api/chat/messages",{
-   method:"POST",body:JSON.stringify({token:sakChatToken,message})
-  });
+  await api("/api/chat/messages",{method:"POST",body:JSON.stringify({token:sakChatToken,message})});
   $("sakChatInput").value="";
-  $("sakChatStatus").textContent=tr("chatSent");
+  $("sakChatStatus").textContent=currentLanguage==="en"?"Message sent. Please wait for the store owner.":"បានផ្ញើសារហើយ។ សូមរង់ចាំម្ចាស់ហាងឆ្លើយតប។";
   await loadSakChatMessages();
  }catch(e){
-  $("sakChatStatus").textContent=e.message||"Unable to send message";
+  $("sakChatStatus").textContent=e.message||(currentLanguage==="en"?"Unable to send message.":"មិនអាចផ្ញើសារបានទេ។");
  }finally{
   sakChatSending=false;
   $("sakChatSend").disabled=false;
@@ -1040,9 +875,7 @@ async function sendSakChatMessage(){
 
 function startSakChatPolling(){
  stopSakChatPolling();
- sakChatPoll=setInterval(()=>{
-  if(sakChatOpen)loadSakChatMessages();
- },3000);
+ sakChatPoll=setInterval(()=>{if(sakChatOpen)loadSakChatMessages();},3000);
 }
 function stopSakChatPolling(){
  if(sakChatPoll)clearInterval(sakChatPoll);
@@ -1055,13 +888,11 @@ $("sakChatName").addEventListener("change",()=>{
 });
 
 $("sakChatInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"){
-  e.preventDefault();
-  sendSakChatMessage();
- }
+ if(e.key==="Enter"){e.preventDefault();sendSakChatMessage();}
 });
 
-applyLanguage();
+/* INITIALIZE */
+setLanguage(currentLanguage);
 loadSettings();
 loadStock();
 setInterval(loadStock,30000);
