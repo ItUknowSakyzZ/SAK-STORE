@@ -1424,7 +1424,11 @@ async function start() {
   );
 
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS reseller_applications(
+await pool.query(`
+  ALTER TABLE reseller_applications
+  ADD COLUMN IF NOT EXISTS user_id BIGINT
+  REFERENCES users(id) ON DELETE CASCADE
+`);
       id BIGSERIAL PRIMARY KEY,
       name VARCHAR(80) NOT NULL,
       telegram VARCHAR(100) UNIQUE NOT NULL,
