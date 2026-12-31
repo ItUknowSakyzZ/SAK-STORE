@@ -835,7 +835,7 @@ app.patch("/api/admin/resellers/:id", requireAdmin, async (req, res) => {
       `🤝 RESELLER ${status.toUpperCase()}\nName: ${reseller.name}\nTelegram: ${reseller.telegram}\n` +
       (status === "approved"
         ? `RESELLER CODE: ${reseller.reseller_code}\nCustomer Bot Connected: ${reseller.telegram_chat_id ? "YES" : "NO"}\nCustomer Message Sent: ${customerTelegramSent ? "YES" : "NO"}`
-        : "ពាក្យសុំត្រូវបានបដិសេធ។")
+        : "ពាក្យសុំត្រូវបានបដិសេធ ឬដកសិទ្ធិ Reseller។")
     );
 
     res.json({
@@ -1241,7 +1241,8 @@ async function loadResellers(){
   '<b>ស្ថានភាព៖</b> '+esc(x.status)+'<br>'+
   (x.status==="approved"&&x.reseller_code?
    '<b>RESELLER CODE៖</b> '+esc(x.reseller_code)+'<br>'+
-   '<button onclick="copyCode(\\''+esc(x.reseller_code)+'\\')">ចម្លងកូដ</button>':'')+
+   '<button onclick="copyCode(\\''+esc(x.reseller_code)+'\\')">ចម្លងកូដ</button>'+
+   '<button class="no" onclick="reviewReseller('+x.id+',\\'rejected\\')">ដកសិទ្ធិ RESELLER</button>':'')+
   (x.status==="pending"?
    '<br><button class="ok" onclick="reviewReseller('+x.id+',\\'approved\\')">អនុម័ត</button>'+
    '<button class="no" onclick="reviewReseller('+x.id+',\\'rejected\\')">បដិសេធ</button>':'')+
@@ -1255,19 +1256,29 @@ async function copyCode(code){
 }
 
 async function reviewReseller(id,status){
- const message=status==="approved"?"អនុម័តអ្នកនេះជា RESELLER មែនទេ?":"បដិសេធពាក្យសុំនេះមែនទេ?";
+ const message=status==="approved"
+  ?"អនុម័តអ្នកនេះជា RESELLER មែនទេ?"
+  :"តើអ្នកប្រាកដថាចង់ដកសិទ្ធិ ឬបដិសេធ Reseller នេះមែនទេ? កូដចាស់នឹងប្រើលែងបាន។";
+
  if(!confirm(message))return;
+
  try{
   const result=await call("/api/admin/resellers/"+id,"PATCH",{status});
-  await loadResellers();await loadStats();
+  await loadResellers();
+  await loadStats();
+
   if(status==="approved"){
    let msg="អនុម័តបានជោគជ័យ!\\nRESELLER CODE៖ "+result.reseller.reseller_code;
    if(result.telegramSent)msg+="\\n\\nបានផ្ញើកូដទៅ Telegram Bot រួចរាល់!";
    else if(!result.telegramConnected)msg+="\\n\\nអតិថិជនមិនទាន់ភ្ជាប់ Bot ទេ។ កូដនៅតែបង្ហាញក្នុង Website របស់គាត់។";
    else msg+="\\n\\nមិនអាចផ្ញើសារទៅ Bot បានទេ។ សូមពិនិត្យ Bot Token។";
    alert(msg);
-  }else alert("បានបដិសេធពាក្យសុំ!");
- }catch(e){alert(e.message);}
+  }else{
+   alert("បានដកសិទ្ធិ ឬបដិសេធ Reseller ជោគជ័យហើយ! កូដចាស់ប្រើលែងបាន។");
+  }
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 /* ADMIN LIVE CHAT */
