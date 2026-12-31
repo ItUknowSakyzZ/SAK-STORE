@@ -47,7 +47,7 @@ header{
 .language{background:#344b70;color:white;border:0;border-radius:9px;padding:9px 10px;font-size:12px}
 .container{max-width:950px;margin:24px auto;padding:14px}
 
-/* HERO */
+/* HOME HERO */
 .hero{
  position:relative;overflow:hidden;
  background:linear-gradient(130deg,#102e5d,#071329 75%);
@@ -111,7 +111,7 @@ input::placeholder{color:var(--muted);opacity:.8}
 .green{background:linear-gradient(110deg,#087b50,#13b878)}
 .secondary{background:#344b70}
 .danger{background:#a83245}
-#payment,#resellerForm,#historyPanel,#orderDetail{display:none}
+#shopPanel,#payment,#resellerForm,#historyPanel,#orderDetail{display:none}
 .qr{
  display:block;width:100%;max-width:430px;margin:18px auto;
  background:white;padding:12px;border-radius:15px;box-shadow:0 5px 28px #0005
@@ -129,6 +129,19 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 .steps span{padding:7px 10px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:11px}
 .botLink{display:block;text-align:center;background:#168bce;color:white;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;font-size:13px;margin-top:12px}
 .codeDisplay{font-size:19px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--input);border:1px dashed var(--cyan);padding:14px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere;font-family:'Inter',sans-serif}
+
+/* SHOP PAGE */
+.shopBack{
+ display:inline-flex;align-items:center;gap:7px;
+ border:1px solid var(--border);background:var(--input);
+ color:var(--text);padding:9px 14px;border-radius:9px;
+ font-size:12px;cursor:pointer;margin-bottom:15px
+}
+#shopPanel{animation:pageIn .3s ease}
+@keyframes pageIn{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
 
 /* LIVE CHAT */
 #sakChatButton{
@@ -190,9 +203,10 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
 </header>
 
 <main class="container">
- <section class="hero">
+
+ <!-- HOME PAGE: SHOW THIS FIRST -->
+ <section class="hero" id="homePage">
   <div class="heroContent">
-   <!-- Robux Sent illustration -->
    <svg class="heroArt" viewBox="0 0 420 230" role="img" aria-label="Robux sent illustration">
     <defs>
      <linearGradient id="coinGold" x1="0" y1="0" x2="1" y2="1">
@@ -204,7 +218,6 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
       <stop offset="0" stop-color="#38c8ff"/>
       <stop offset="1" stop-color="#1263d5"/>
      </linearGradient>
-     <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
     </defs>
     <circle cx="210" cy="115" r="94" fill="#168bff" opacity=".12"/>
     <circle cx="210" cy="115" r="73" fill="#20c5ff" opacity=".08"/>
@@ -213,7 +226,6 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
      <path d="M12 50 L77 18 L144 50 L77 83Z" fill="#69d8ff"/>
      <path d="M12 50 L77 83 L77 153 L12 119Z" fill="#1766c7"/>
      <path d="M77 83 L144 50 L144 119 L77 153Z" fill="#0c4da7"/>
-     <path d="M12 50 L77 18 L144 50 L77 83Z" fill="url(#boxBlue)"/>
      <path d="M77 18 L77 83" stroke="#b6edff" stroke-width="3" opacity=".8"/>
      <path d="M77 83 L77 153" stroke="#5ccfff" stroke-width="3" opacity=".5"/>
      <path d="M55 29 L99 50 L99 66 L55 44Z" fill="#fff" opacity=".8"/>
@@ -235,11 +247,13 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
    <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
    <h1 data-km="SAK STORE - បញ្ចូល Robux" data-en="SAK STORE - Robux Top Up">SAK STORE - បញ្ចូល Robux</h1>
    <p id="heroText">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
-   <button class="heroBuy" onclick="scrollToShop()" data-km="បញ្ចូលឥឡូវនេះ ↓" data-en="TOP UP NOW ↓">បញ្ចូលឥឡូវនេះ ↓</button>
+   <button class="heroBuy" onclick="openShopPage()" data-km="បញ្ចូលឥឡូវនេះ ↓" data-en="TOP UP NOW ↓">បញ្ចូលឥឡូវនេះ ↓</button>
   </div>
  </section>
 
+ <!-- SHOP PAGE: HIDDEN UNTIL CUSTOMER CLICKS TOP UP -->
  <section class="panel" id="shopPanel">
+  <button class="shopBack" onclick="goHome()" data-km="← ត្រឡប់ទៅទំព័រដើម" data-en="← Back to Home">← ត្រឡប់ទៅទំព័រដើម</button>
   <h2 data-km="🛒 បញ្ជាទិញ Robux" data-en="🛒 Order Robux">🛒 បញ្ជាទិញ Robux</h2>
   <label data-km="ឈ្មោះគណនី Roblox" data-en="Roblox Username">ឈ្មោះគណនី Roblox</label>
   <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox">
@@ -356,7 +370,7 @@ try{resellerApplication=JSON.parse(localStorage.getItem("sakResellerApplication"
 catch(e){resellerApplication=null;}
 
 let applicationPollTimer=null;
-const panels=["payment","orderDetail","historyPanel","resellerForm"];
+const panels=["shopPanel","payment","orderDetail","historyPanel","resellerForm"];
 const $=id=>document.getElementById(id);
 
 /* LANGUAGE */
@@ -407,8 +421,19 @@ function setLanguage(lang){
   :"១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
 }
 
-function scrollToShop(){
- $("shopPanel").scrollIntoView({behavior:"smooth",block:"start"});
+/* OPEN SHOP AS A SEPARATE PAGE VIEW */
+function openShopPage(){
+ $("homePage").style.display="none";
+ hidePanels();
+ $("shopPanel").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* RETURN TO HOME PAGE */
+function goHome(){
+ hidePanels();
+ $("homePage").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function esc(v){
@@ -421,15 +446,15 @@ function toggleTheme(){
 }
 if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
 
-function hidePanels(){panels.forEach(id=>$(id).style.display="none");}
+function hidePanels(){
+ panels.forEach(id=>$(id).style.display="none");
+}
+
 function showPanel(id){
+ $("homePage").style.display="none";
  hidePanels();
  $(id).style.display="block";
- $(id).scrollIntoView({behavior:"smooth"});
-}
-function goHome(){
- hidePanels();
- $("shopPanel").scrollIntoView({behavior:"smooth"});
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function api(url,options={}){
@@ -756,7 +781,7 @@ $("applyForm").addEventListener("submit",async e=>{
  }finally{$("submitBtn").disabled=false;}
 });
 
-/* LIVE STOCK - uses the existing stock API */
+/* LIVE STOCK */
 async function loadStock(){
  try{
   const d=await api("/api/stock");
