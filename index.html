@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -28,22 +27,29 @@ html{scroll-behavior:smooth}
 body{
  margin:0;background:radial-gradient(ellipse at top,#102b54 0,var(--bg) 55%);
  color:var(--text);font-family:'Kantumruy Pro','Inter',sans-serif;
- font-size:14px;min-height:100vh;line-height:1.65
+ font-size:17px;min-height:100vh;line-height:1.75
 }
 button,input,textarea,select{font:inherit}
 button{touch-action:manipulation}
 button:disabled{opacity:.55;cursor:not-allowed}
+
 header{
  background:var(--header);border-bottom:1px solid var(--border);
- padding:12px 3%;display:flex;justify-content:space-between;
- align-items:center;gap:14px;flex-wrap:wrap
+ padding:15px 3%;display:flex;justify-content:space-between;
+ align-items:center;gap:16px;flex-wrap:wrap
 }
-.logo{font-size:20px;font-weight:800;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 18px #168bff66}
+.logo{
+ font-size:25px;font-weight:800;letter-spacing:1px;
+ color:var(--cyan);text-shadow:0 0 18px #168bff66
+}
 .logo span{color:var(--text)}
-.nav{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.nav{
+ display:flex;gap:9px;align-items:center;
+ justify-content:flex-end;flex-wrap:wrap
+}
 .nav a,.nav button,.nav select{
- border:0;border-radius:9px;padding:9px 12px;min-height:37px;
- margin:1px;color:white;text-decoration:none;font-size:12px;
+ border:0;border-radius:10px;padding:11px 15px;min-height:45px;
+ margin:1px;color:white;text-decoration:none;font-size:15px;
  font-weight:600;cursor:pointer;white-space:nowrap
 }
 .telegram{background:#168b59}
@@ -52,14 +58,18 @@ header{
 .owner{background:#b7831c}
 .theme{background:#465a78}
 .homeBtn{background:#176bd0}
-.language{background:#344b70;color:white;border:0;border-radius:9px;padding:9px 11px;font-size:12px;min-height:37px;margin:1px}
-.container{max-width:950px;margin:20px auto;padding:12px}
+.language{
+ background:#344b70;color:white;border:0;border-radius:10px;
+ padding:11px 14px;font-size:15px;min-height:45px;margin:1px
+}
+
+.container{max-width:1150px;margin:25px auto;padding:16px}
 
 .hero{
  position:relative;overflow:hidden;
  background:linear-gradient(135deg,#102e5d 0%,#071329 100%);
- border:1px solid #23518b;border-radius:17px;
- padding:15px 15px 19px;text-align:center;
+ border:1px solid #23518b;border-radius:21px;
+ padding:20px 20px 25px;text-align:center;
  box-shadow:0 10px 32px #001b3d55
 }
 .hero:before,.hero:after{
@@ -69,96 +79,251 @@ header{
 .hero:before{width:190px;height:190px;top:-90px;left:-65px}
 .hero:after{width:160px;height:160px;bottom:-90px;right:-50px}
 .heroContent{position:relative;z-index:1}
-.heroPoster{display:none;max-width:620px;margin:0 auto 12px;overflow:hidden;border:1px solid #3976b8;border-radius:11px;background:#071a35;text-align:center}
-.heroPoster img{display:none;width:100%;max-height:175px;object-fit:cover}
-.posterContent{padding:8px 12px}
-.posterTitle{font-size:14px;font-weight:700;color:#ffe18a;margin:0 0 3px}
-.posterText{font-size:12px;color:#d8eaff;white-space:pre-wrap;line-height:1.7}
-.heroArt{width:min(100%,210px);height:116px;display:block;margin:0 auto 5px;filter:drop-shadow(0 8px 14px #0006)}
-.heroImage{display:none;width:min(100%,210px);height:116px;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 8px 14px #0006)}
-.status{display:inline-block;background:#103c35;color:#70f4bd;padding:7px 13px;border-radius:30px;font-size:12px;border:1px solid #1a725d;margin:5px auto 13px;font-weight:600}
-.heroBuy{display:block;width:85%;max-width:310px;min-height:52px;margin:0 auto;border:0;border-radius:12px;padding:11px 22px;background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px #0878e855;transition:transform .2s,filter .2s}
+
+.heroPoster{
+ display:none;max-width:760px;margin:0 auto 15px;overflow:hidden;
+ border:1px solid #3976b8;border-radius:13px;
+ background:#071a35;text-align:center
+}
+.heroPoster img{
+ display:none;width:100%;max-height:210px;object-fit:cover
+}
+.posterContent{padding:11px 15px}
+.posterTitle{font-size:18px;font-weight:700;color:#ffe18a;margin:0 0 4px}
+.posterText{font-size:15px;color:#d8eaff;white-space:pre-wrap;line-height:1.7}
+
+.heroArt{
+ width:min(100%,235px);height:130px;
+ display:block;margin:0 auto 6px;
+ filter:drop-shadow(0 8px 14px #0006)
+}
+.heroImage{
+ display:none;width:min(100%,235px);height:130px;
+ object-fit:contain;margin:0 auto 6px;
+ filter:drop-shadow(0 8px 14px #0006)
+}
+.status{
+ display:inline-block;background:#103c35;color:#70f4bd;
+ padding:9px 16px;border-radius:30px;font-size:15px;
+ border:1px solid #1a725d;margin:6px auto 16px;font-weight:600
+}
+.heroBuy{
+ display:block;width:88%;max-width:390px;min-height:64px;
+ margin:0 auto;border:0;border-radius:13px;padding:14px 24px;
+ background:linear-gradient(110deg,#0869d8,#16a5ec);
+ color:white;font-size:22px;font-weight:700;cursor:pointer;
+ box-shadow:0 6px 18px #0878e855;
+ transition:transform .2s,filter .2s
+}
 .heroBuy:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .heroBuy:active{transform:scale(.98)}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:17px;margin-top:16px;box-shadow:0 7px 24px #0002}
-h2{font-size:16px;font-weight:700;margin:0 0 11px}
-label{display:block;margin:12px 0 6px;color:var(--muted);font-size:12px}
-input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:13px;outline:none}
+
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:22px;margin-top:20px;
+ box-shadow:0 7px 24px #0002
+}
+h2{font-size:21px;font-weight:700;margin:0 0 14px}
+label{display:block;margin:15px 0 7px;color:var(--muted);font-size:15px}
+input{
+ width:100%;padding:14px 15px;border-radius:10px;
+ border:1px solid var(--border);background:var(--input);
+ color:var(--text);font-size:16px;outline:none
+}
 input:focus{border-color:var(--cyan)}
 input::placeholder{color:var(--muted);opacity:.8}
-.packages{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}
-.package{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:13px 7px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
-.package strong{display:block;font-size:15px;font-weight:700}
-.package small{color:var(--muted);display:block;margin-top:5px;font-size:12px}
+
+.packages{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:13px;margin-top:14px
+}
+.package{
+ background:var(--input);color:var(--text);
+ border:1px solid var(--border);border-radius:13px;
+ padding:17px 9px;cursor:pointer;text-align:center;
+ transition:border-color .15s,background .15s
+}
+.package strong{display:block;font-size:19px;font-weight:700}
+.package small{color:var(--muted);display:block;margin-top:6px;font-size:15px}
 .package.active{border:2px solid var(--cyan);background:#12325a}
-.total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--input);padding:12px;border-radius:10px;margin-top:16px;font-size:13px}
-.total strong{color:var(--cyan);font-size:19px;font-family:'Inter','Kantumruy Pro',sans-serif}
-.buy,.submit{width:100%;border:0;border-radius:10px;padding:11px;background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px}
+
+.total{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;background:var(--input);padding:16px;
+ border-radius:11px;margin-top:18px;font-size:16px
+}
+.total strong{
+ color:var(--cyan);font-size:23px;
+ font-family:'Inter','Kantumruy Pro',sans-serif
+}
+.buy,.submit{
+ width:100%;border:0;border-radius:11px;padding:15px;
+ background:linear-gradient(110deg,#0869d8,#16a5ec);
+ color:white;font-size:16px;font-weight:600;
+ cursor:pointer;margin-top:14px
+}
 .green{background:linear-gradient(110deg,#087b50,#13b878)}
 .secondary{background:#344b70}
 .danger{background:#a83245}
+
 #shopPanel,#payment,#resellerForm,#historyPanel,#orderDetail{display:none}
-.qr{display:block;width:100%;max-width:410px;margin:16px auto;background:white;padding:10px;border-radius:13px;box-shadow:0 5px 24px #0005}
-.qrTitle{text-align:center;font-size:16px;font-weight:700;margin:16px 0 5px}
-.note{color:var(--muted);font-size:12px;line-height:1.9}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
-.message{margin-top:12px;padding:11px;border-radius:9px;display:none;line-height:1.8;font-size:12px}
+.qr{
+ display:block;width:100%;max-width:500px;margin:18px auto;
+ background:white;padding:12px;border-radius:15px;
+ box-shadow:0 5px 24px #0005
+}
+.qrTitle{text-align:center;font-size:20px;font-weight:700;margin:18px 0 6px}
+.note{color:var(--muted);font-size:15px;line-height:1.9}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+
+.message{
+ margin-top:14px;padding:14px;border-radius:10px;
+ display:none;line-height:1.8;font-size:15px
+}
 .success{background:#103d31;color:#82f5c1}
 .error{background:#48202a;color:#ff9b9b}
 .hidden{display:none!important}
-.orderCard{border:1px solid var(--border);background:var(--input);padding:13px;border-radius:11px;margin:11px 0;line-height:2;font-size:12px;overflow-wrap:anywhere}
-.orderStatus{display:inline-block;padding:4px 9px;border-radius:20px;background:#59421b;color:#ffd36a;font-size:11px;font-weight:600}
-.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-.steps span{padding:6px 9px;background:var(--input);border:1px solid var(--border);border-radius:20px;font-size:11px}
-.botLink{display:block;text-align:center;background:#168bce;color:white;text-decoration:none;padding:11px;border-radius:9px;font-weight:600;font-size:12px;margin-top:11px}
-.codeDisplay{font-size:18px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--input);border:1px dashed var(--cyan);padding:12px;border-radius:9px;margin-top:11px;overflow-wrap:anywhere;font-family:'Inter',sans-serif}
-.shopBack{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--input);color:var(--text);padding:8px 12px;border-radius:9px;font-size:12px;cursor:pointer;margin-bottom:13px}
+
+.orderCard{
+ border:1px solid var(--border);background:var(--input);
+ padding:17px;border-radius:13px;margin:13px 0;
+ line-height:2;font-size:15px;overflow-wrap:anywhere
+}
+.orderStatus{
+ display:inline-block;padding:5px 11px;border-radius:20px;
+ background:#59421b;color:#ffd36a;font-size:13px;font-weight:600
+}
+.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.steps span{
+ padding:7px 11px;background:var(--input);
+ border:1px solid var(--border);border-radius:20px;font-size:13px
+}
+.botLink{
+ display:block;text-align:center;background:#168bce;color:white;
+ text-decoration:none;padding:14px;border-radius:10px;
+ font-weight:600;font-size:15px;margin-top:13px
+}
+.codeDisplay{
+ font-size:22px;font-weight:700;letter-spacing:1px;text-align:center;
+ background:var(--input);border:1px dashed var(--cyan);
+ padding:15px;border-radius:10px;margin-top:13px;
+ overflow-wrap:anywhere;font-family:'Inter',sans-serif
+}
+.shopBack{
+ display:inline-flex;align-items:center;gap:8px;
+ border:1px solid var(--border);background:var(--input);
+ color:var(--text);padding:11px 15px;border-radius:10px;
+ font-size:15px;cursor:pointer;margin-bottom:15px
+}
 #shopPanel{animation:pageIn .25s ease}
-@keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-#sakChatButton{position:fixed;right:18px;bottom:18px;width:53px;height:53px;border:0;border-radius:50%;background:linear-gradient(135deg,#0878e8,#20c5ff);color:white;font-size:23px;cursor:pointer;z-index:9998;box-shadow:0 5px 20px #0007}
-#sakChatPanel{display:none;position:fixed;right:18px;bottom:82px;width:min(355px,calc(100vw - 28px));height:455px;max-height:calc(100vh - 110px);background:var(--panel);border:1px solid var(--border);border-radius:15px;z-index:9999;overflow:hidden;box-shadow:0 12px 35px #0008}
-.sakChatHeader{background:linear-gradient(110deg,#0869d8,#16a5ec);color:white;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.sakChatHeader strong{font-size:13px}
-#sakChatClose{background:transparent;border:0;color:white;font-size:22px;cursor:pointer}
-#sakChatMessages{height:275px;overflow-y:auto;padding:11px;background:var(--input)}
-.sakChatBubble{max-width:85%;padding:9px 11px;border-radius:11px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:12px}
+@keyframes pageIn{
+ from{opacity:0;transform:translateY(9px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* LIVE CHAT */
+#sakChatButton{
+ position:fixed;right:20px;bottom:20px;width:65px;height:65px;
+ border:0;border-radius:50%;
+ background:linear-gradient(135deg,#0878e8,#20c5ff);
+ color:white;font-size:28px;cursor:pointer;z-index:9998;
+ box-shadow:0 5px 20px #0007
+}
+#sakChatPanel{
+ display:none;position:fixed;right:20px;bottom:95px;
+ width:min(430px,calc(100vw - 30px));height:550px;
+ max-height:calc(100vh - 120px);
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;z-index:9999;overflow:hidden;
+ box-shadow:0 12px 35px #0008
+}
+.sakChatHeader{
+ background:linear-gradient(110deg,#0869d8,#16a5ec);
+ color:white;padding:15px;display:flex;
+ justify-content:space-between;align-items:center
+}
+.sakChatHeader strong{font-size:16px}
+#sakChatClose{background:transparent;border:0;color:white;font-size:25px;cursor:pointer}
+#sakChatMessages{
+ height:345px;overflow-y:auto;padding:14px;background:var(--input)
+}
+.sakChatBubble{
+ max-width:85%;padding:12px 14px;border-radius:13px;
+ margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.7;font-size:15px
+}
 .sakChatBubble.visitor{background:#0878c9;color:white;margin-left:auto}
 .sakChatBubble.owner{background:#263c5c;color:white;margin-right:auto}
-.sakChatTime{font-size:10px;opacity:.7;margin-top:4px}
-.sakChatForm{padding:9px;border-top:1px solid var(--border)}
-.sakChatForm input{font-size:12px;padding:9px;margin:0 0 6px}
-.sakChatSendRow{display:flex;gap:7px}
+.sakChatTime{font-size:12px;opacity:.7;margin-top:5px}
+.sakChatForm{padding:12px;border-top:1px solid var(--border)}
+.sakChatForm input{font-size:15px;padding:12px;margin:0 0 8px}
+.sakChatSendRow{display:flex;gap:8px}
 .sakChatSendRow input{flex:1;min-width:0;margin:0}
-#sakChatSend{border:0;border-radius:8px;background:#0878db;color:white;padding:0 14px;font-size:12px;font-weight:600;cursor:pointer}
+#sakChatSend{
+ border:0;border-radius:9px;background:#0878db;color:white;
+ padding:0 17px;font-size:15px;font-weight:600;cursor:pointer
+}
 #sakChatSend:disabled{opacity:.5}
-#sakChatStatus{font-size:10px;color:var(--muted);margin:5px 0 0}
+#sakChatStatus{font-size:12px;color:var(--muted);margin:6px 0 0}
+
+/* TABLET */
+@media(max-width:900px){
+ .container{max-width:100%;padding:15px}
+ header{gap:12px}
+ .nav{gap:7px}
+ .nav a,.nav button,.nav select,.language{
+  padding:10px 12px;font-size:13px
+ }
+}
+
+/* MOBILE */
 @media(max-width:700px){
- header{justify-content:center;gap:10px}
+ header{justify-content:center;gap:11px}
  .logo{width:100%;text-align:center}
  .nav{width:100%;justify-content:center;gap:7px}
- .nav a,.nav button,.nav select,.language{padding:8px 10px;font-size:11px;margin:1px}
+ .nav a,.nav button,.nav select,.language{
+  padding:9px 11px;font-size:12px;margin:1px
+ }
+ .container{margin:16px auto;padding:12px}
+ .hero{padding:17px 13px 21px}
+ .panel{padding:19px}
+ h2{font-size:19px}
 }
+
 @media(max-width:520px){
  .packages{grid-template-columns:repeat(2,1fr)}
- header{padding:11px 3%}
- .logo{font-size:18px}
+ header{padding:12px 3%}
+ .logo{font-size:22px}
  .nav{gap:6px}
- .nav a,.nav button,.nav select,.language{padding:7px 8px;font-size:10px}
+ .nav a,.nav button,.nav select,.language{
+  padding:8px 9px;font-size:11px
+ }
  .qr{max-width:100%}
- #sakChatButton{right:13px;bottom:13px}
- #sakChatPanel{right:13px;bottom:77px}
- .hero{padding:14px 11px 18px}
- .heroArt,.heroImage{width:190px;height:108px}
- .heroBuy{width:90%;font-size:17px;min-height:51px}
- .heroPoster img{max-height:145px}
- .panel{padding:14px}
+ #sakChatButton{right:13px;bottom:13px;width:59px;height:59px}
+ #sakChatPanel{right:13px;bottom:82px}
+ .hero{padding:15px 11px 19px}
+ .heroArt,.heroImage{width:205px;height:115px}
+ .heroBuy{width:94%;font-size:20px;min-height:58px}
+ .heroPoster img{max-height:165px}
+ .panel{padding:17px}
+ .package{padding:15px 7px}
+ .package strong{font-size:17px}
+ .package small{font-size:13px}
+ .total strong{font-size:21px}
 }
+
 @media(max-width:380px){
  .nav{gap:5px}
- .nav a,.nav button,.nav select,.language{padding:7px;font-size:9px}
+ .nav a,.nav button,.nav select,.language{
+  padding:7px;font-size:10px
+ }
+ .logo{font-size:20px}
+ .heroBuy{font-size:18px}
+ .panel{padding:14px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -302,7 +467,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
  <div class="sakChatHeader">
   <div>
    <strong data-km="💬 ជំនួយអតិថិជន SAK STORE" data-en="💬 SAK STORE Customer Support">💬 ជំនួយអតិថិជន SAK STORE</strong>
-   <div style="font-size:10px;margin-top:3px" data-km="សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់" data-en="Chat directly with the store owner">សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់</div>
+   <div style="font-size:12px;margin-top:4px" data-km="សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់" data-en="Chat directly with the store owner">សួរព័ត៌មានពីម្ចាស់ហាងផ្ទាល់</div>
   </div>
   <button id="sakChatClose" type="button" onclick="toggleSakChat()">×</button>
  </div>
@@ -323,9 +488,16 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
 let products=[],publicProducts=[],resellerProducts=[],selected=null,currentOrder=null,isReseller=false;
 let resellerCode=localStorage.getItem("sakResellerCode")||"";
 let savedOrders=[];
-try{savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");if(!Array.isArray(savedOrders))savedOrders=[]}catch(e){savedOrders=[]}
+try{
+ savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");
+ if(!Array.isArray(savedOrders))savedOrders=[];
+}catch(e){savedOrders=[]}
+
 let resellerApplication=null;
-try{resellerApplication=JSON.parse(localStorage.getItem("sakResellerApplication")||"null")}catch(e){resellerApplication=null}
+try{
+ resellerApplication=JSON.parse(localStorage.getItem("sakResellerApplication")||"null");
+}catch(e){resellerApplication=null}
+
 let applicationPollTimer=null;
 
 const panels=["shopPanel","payment","orderDetail","historyPanel","resellerForm"];
@@ -356,7 +528,11 @@ function setLanguage(lang){
  localStorage.setItem("sakLanguage",currentLanguage);
  document.documentElement.lang=currentLanguage;
  $("languageSelect").value=currentLanguage;
- document.querySelectorAll("[data-km][data-en]").forEach(el=>{el.textContent=el.dataset[currentLanguage]});
+
+ document.querySelectorAll("[data-km][data-en]").forEach(el=>{
+  el.textContent=el.dataset[currentLanguage];
+ });
+
  const t=translations[currentLanguage];
  $("username").placeholder=t.usernamePlaceholder;
  $("resellerCode").placeholder=t.resellerCodePlaceholder;
@@ -365,11 +541,15 @@ function setLanguage(lang){
  $("sakChatName").placeholder=t.chatNamePlaceholder;
  $("sakChatInput").placeholder=t.chatInputPlaceholder;
  $("sakChatSend").textContent=t.send;
+
  $("paymentInstructions").innerHTML=currentLanguage==="en"
  ?"1. Scan the QR and pay the amount shown above.<br>2. Keep your payment receipt.<br>3. Click the button to confirm payment.<br>4. The store owner will check the payment manually."
  :"១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
+
  if(sakChatStarted){
-  $("sakChatStatus").textContent=currentLanguage==="en"?"Connected. You can send a message.":"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
+  $("sakChatStatus").textContent=currentLanguage==="en"
+   ?"Connected. You can send a message."
+   :"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
  }
 }
 
@@ -379,12 +559,17 @@ function openShopPage(){
  $("shopPanel").style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function goHome(){
  hidePanels();
  $("homePage").style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function hidePanels(){panels.forEach(id=>$(id).style.display="none")}
+
+function hidePanels(){
+ panels.forEach(id=>$(id).style.display="none");
+}
+
 function showPanel(id){
  $("homePage").style.display="none";
  hidePanels();
@@ -393,52 +578,87 @@ function showPanel(id){
 }
 
 function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function toggleTheme(){
  document.body.classList.toggle("light");
- localStorage.setItem("sakTheme",document.body.classList.contains("light")?"light":"dark");
+ localStorage.setItem(
+  "sakTheme",
+  document.body.classList.contains("light")?"light":"dark"
+ );
 }
-if(localStorage.getItem("sakTheme")==="light")document.body.classList.add("light");
+
+if(localStorage.getItem("sakTheme")==="light"){
+ document.body.classList.add("light");
+}
 
 async function api(url,options={}){
  const headers={...(options.headers||{})};
  if(options.body)headers["Content-Type"]="application/json";
+
  const response=await fetch(url,{...options,headers});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||(currentLanguage==="en"?"Something went wrong. Please try again.":"មានបញ្ហា សូមព្យាយាមម្ដងទៀត"));
+
+ if(!response.ok){
+  throw new Error(
+   data.error||
+   (currentLanguage==="en"
+    ?"Something went wrong. Please try again."
+    :"មានបញ្ហា សូមព្យាយាមម្ដងទៀត")
+  );
+ }
+
  return data;
 }
 
-function saveOrders(){localStorage.setItem("sakGuestOrders",JSON.stringify(savedOrders))}
+function saveOrders(){
+ localStorage.setItem("sakGuestOrders",JSON.stringify(savedOrders));
+}
 
 function renderPackages(){
  const box=$("packages");
  box.innerHTML="";
+
  if(!products.length){
-  box.textContent=currentLanguage==="en"?"No Robux packages available.":"មិនទាន់មានកញ្ចប់ Robux ទេ";
+  box.textContent=currentLanguage==="en"
+   ?"No Robux packages available."
+   :"មិនទាន់មានកញ្ចប់ Robux ទេ";
+
   selected=null;
   $("price").textContent="$0.00";
   return;
  }
+
  products.forEach((product,index)=>{
   const button=document.createElement("button");
   button.type="button";
   button.className="package"+(index===0?" active":"");
+
   const amount=document.createElement("strong");
   amount.textContent=Number(product.robux).toLocaleString()+" Robux";
+
   const price=document.createElement("small");
   price.textContent="$"+Number(product.price).toFixed(2);
+
   button.appendChild(amount);
   button.appendChild(price);
+
   button.addEventListener("click",()=>{
    selected=product;
-   document.querySelectorAll(".package").forEach(item=>item.classList.remove("active"));
+
+   document.querySelectorAll(".package").forEach(item=>{
+    item.classList.remove("active");
+   });
+
    button.classList.add("active");
    $("price").textContent="$"+Number(product.price).toFixed(2);
   });
+
   box.appendChild(button);
+
   if(index===0){
    selected=product;
    $("price").textContent="$"+Number(product.price).toFixed(2);
@@ -454,15 +674,28 @@ function usePublicPrices(){
 }
 
 async function verifySavedCode(){
- if(!resellerCode){usePublicPrices();return}
+ if(!resellerCode){
+  usePublicPrices();
+  return;
+ }
+
  try{
-  const result=await api("/api/reseller/verify",{method:"POST",body:JSON.stringify({code:resellerCode})});
+  const result=await api("/api/reseller/verify",{
+   method:"POST",
+   body:JSON.stringify({code:resellerCode})
+  });
+
   if(!result.ok)throw new Error("Invalid code");
-  const priceData=await api("/api/reseller/prices?code="+encodeURIComponent(resellerCode));
+
+  const priceData=await api(
+   "/api/reseller/prices?code="+encodeURIComponent(resellerCode)
+  );
+
   isReseller=true;
   resellerProducts=Array.isArray(priceData.prices)?priceData.prices:[];
   products=resellerProducts.slice();
   renderPackages();
+
  }catch(error){
   resellerCode="";
   localStorage.removeItem("sakResellerCode");
@@ -473,7 +706,11 @@ async function verifySavedCode(){
 async function loadSettings(){
  try{
   const settings=await api("/api/settings");
-  if(settings.telegramLink)$("telegramLink").href=settings.telegramLink;
+
+  if(settings.telegramLink){
+   $("telegramLink").href=settings.telegramLink;
+  }
+
   $("paymentQr").src=settings.paymentQr||"/images/payment-qr.jpg";
 
   const posterImage=settings.posterImage||"";
@@ -483,15 +720,20 @@ async function loadSettings(){
 
   if(posterImage||posterTitle||posterText){
    poster.style.display="block";
+
    if(posterImage){
     $("posterImage").src=posterImage;
     $("posterImage").style.display="block";
    }else{
     $("posterImage").style.display="none";
    }
+
    $("posterTitle").textContent=posterTitle;
    $("posterText").textContent=posterText;
-   $("posterContent").style.display=(posterTitle||posterText)?"block":"none";
+
+   $("posterContent").style.display=
+    (posterTitle||posterText)?"block":"none";
+
   }else{
    poster.style.display="none";
   }
@@ -505,38 +747,68 @@ async function loadSettings(){
    $("heroArt").style.display="block";
   }
 
-  publicProducts=Array.isArray(settings.publicPackages)?settings.publicPackages:[];
+  publicProducts=Array.isArray(settings.publicPackages)
+   ?settings.publicPackages:[];
+
   await verifySavedCode();
 
  }catch(error){
-  $("packages").textContent=currentLanguage==="en"?"Unable to load prices.":"មិនអាចទាញយកតម្លៃបានទេ";
+  $("packages").textContent=currentLanguage==="en"
+   ?"Unable to load prices."
+   :"មិនអាចទាញយកតម្លៃបានទេ";
+
   console.error("Settings loading error:",error);
  }
 }
 
 async function verifyResellerCode(){
  const code=$("resellerCode").value.trim().toUpperCase();
- if(!code)return codeMessage(currentLanguage==="en"?"Please enter your reseller code":"សូមបញ្ចូលលេខកូដអ្នកលក់បន្ត","error");
+
+ if(!code){
+  return codeMessage(
+   currentLanguage==="en"
+    ?"Please enter your reseller code"
+    :"សូមបញ្ចូលលេខកូដអ្នកលក់បន្ត",
+   "error"
+  );
+ }
 
  $("verifyCodeBtn").disabled=true;
+
  try{
-  const result=await api("/api/reseller/verify",{method:"POST",body:JSON.stringify({code})});
-  const priceData=await api("/api/reseller/prices?code="+encodeURIComponent(code));
+  const result=await api("/api/reseller/verify",{
+   method:"POST",
+   body:JSON.stringify({code})
+  });
+
+  const priceData=await api(
+   "/api/reseller/prices?code="+encodeURIComponent(code)
+  );
 
   resellerCode=code;
   localStorage.setItem("sakResellerCode",code);
   isReseller=true;
-  resellerProducts=Array.isArray(priceData.prices)?priceData.prices:[];
+
+  resellerProducts=Array.isArray(priceData.prices)
+   ?priceData.prices:[];
+
   products=resellerProducts.slice();
   renderPackages();
 
-  codeMessage("✅ "+result.message+(currentLanguage==="en"?". Reseller prices are now enabled.":"។ តម្លៃអ្នកលក់បន្តត្រូវបានបើកហើយ។"),"success");
+  codeMessage(
+   "✅ "+result.message+
+   (currentLanguage==="en"
+    ?". Reseller prices are now enabled."
+    :"។ តម្លៃអ្នកលក់បន្តត្រូវបានបើកហើយ។"),
+   "success"
+  );
 
  }catch(error){
   resellerCode="";
   localStorage.removeItem("sakResellerCode");
   usePublicPrices();
   codeMessage("❌ "+error.message,"error");
+
  }finally{
   $("verifyCodeBtn").disabled=false;
  }
@@ -548,7 +820,13 @@ function removeResellerCode(){
  localStorage.removeItem("sakResellerCode");
  $("resellerCode").value="";
  usePublicPrices();
- codeMessage(currentLanguage==="en"?"Reseller prices disabled. Regular prices are now shown.":"បានបិទតម្លៃអ្នកលក់បន្ត។ ឥឡូវនេះបង្ហាញតម្លៃទូទៅ។","success");
+
+ codeMessage(
+  currentLanguage==="en"
+   ?"Reseller prices disabled. Regular prices are now shown."
+   :"បានបិទតម្លៃអ្នកលក់បន្ត។ ឥឡូវនេះបង្ហាញតម្លៃទូទៅ។",
+  "success"
+ );
 }
 
 function codeMessage(message,type){
@@ -561,14 +839,25 @@ async function buy(){
  const username=$("username").value.trim();
 
  if(!/^[a-zA-Z0-9_]{3,40}$/.test(username)){
-  return alert(currentLanguage==="en"?"Please enter a valid Roblox username":"សូមបញ្ចូលឈ្មោះគណនី Roblox ឱ្យបានត្រឹមត្រូវ");
+  return alert(
+   currentLanguage==="en"
+    ?"Please enter a valid Roblox username"
+    :"សូមបញ្ចូលឈ្មោះគណនី Roblox ឱ្យបានត្រឹមត្រូវ"
+  );
  }
+
  if(!selected){
-  return alert(currentLanguage==="en"?"Please select a Robux package":"សូមជ្រើសរើសកញ្ចប់ Robux");
+  return alert(
+   currentLanguage==="en"
+    ?"Please select a Robux package"
+    :"សូមជ្រើសរើសកញ្ចប់ Robux"
+  );
  }
 
  $("buyButton").disabled=true;
- $("buyButton").textContent=currentLanguage==="en"?"Creating order...":"កំពុងបង្កើតការកម្មង់...";
+ $("buyButton").textContent=currentLanguage==="en"
+  ?"Creating order..."
+  :"កំពុងបង្កើតការកម្មង់...";
 
  try{
   const result=await api("/api/orders",{
@@ -580,9 +869,17 @@ async function buy(){
    })
   });
 
-  currentOrder={...result.order,accessToken:result.accessToken};
+  currentOrder={
+   ...result.order,
+   accessToken:result.accessToken
+  };
+
   savedOrders=savedOrders.filter(item=>item.id!==currentOrder.id);
-  savedOrders.unshift({id:currentOrder.id,token:currentOrder.accessToken});
+  savedOrders.unshift({
+   id:currentOrder.id,
+   token:currentOrder.accessToken
+  });
+
   saveOrders();
 
   $("details").innerHTML=
@@ -593,13 +890,17 @@ async function buy(){
   $("paymentTotal").textContent="$"+Number(currentOrder.amount).toFixed(2);
   $("paymentQr").style.display="block";
   $("qrerror").style.display="none";
+
   showPanel("payment");
 
  }catch(error){
   alert(error.message);
+
  }finally{
   $("buyButton").disabled=false;
-  $("buyButton").textContent=currentLanguage==="en"?"Buy Now":"ទិញឥឡូវនេះ";
+  $("buyButton").textContent=currentLanguage==="en"
+   ?"Buy Now"
+   :"ទិញឥឡូវនេះ";
  }
 }
 
@@ -612,12 +913,14 @@ function statusText(status){
   completed:currentLanguage==="en"?"Robux delivered":"បានផ្ញើ Robux រួចរាល់",
   rejected:currentLanguage==="en"?"Order rejected":"ការកម្មង់ត្រូវបានបដិសេធ"
  };
+
  return labels[status]||status;
 }
 
 function showOrderReceipt(order){
  const resellerLabel=order.price_type==="reseller"
-  ?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+(currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត")
+  ?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+
+   (currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត")
   :"";
 
  $("orderReceipt").innerHTML=
@@ -637,26 +940,42 @@ async function confirmPayment(){
  $("orderReceipt").innerHTML=
   "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+esc(currentOrder.id)+"<br>"+
   "<b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b>"+
-  (currentLanguage==="en"?"Waiting for payment verification":"កំពុងរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់")+"<br><br>"+
-  (currentLanguage==="en"?"Please wait while the store owner checks your payment.":"សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់។");
+  (currentLanguage==="en"
+   ?"Waiting for payment verification"
+   :"កំពុងរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់")+"<br><br>"+
+  (currentLanguage==="en"
+   ?"Please wait while the store owner checks your payment."
+   :"សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់។");
 
  showPanel("orderDetail");
- alert(currentLanguage==="en"?"Your order has been saved. Please wait for payment verification.":"បានរក្សាទុកការកម្មង់រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។");
+
+ alert(
+  currentLanguage==="en"
+   ?"Your order has been saved. Please wait for payment verification."
+   :"បានរក្សាទុកការកម្មង់រួចរាល់។ សូមរង់ចាំម្ចាស់ហាងពិនិត្យប្រាក់ចូល។"
+ );
 }
 
 async function copyOrder(){
  if(!currentOrder)return;
 
- const text="SAK STORE - Order Details\nOrder ID: "+currentOrder.id+
+ const text=
+  "SAK STORE - Order Details\nOrder ID: "+currentOrder.id+
   "\nRoblox Username: "+currentOrder.username+
   "\nRobux: "+currentOrder.robux+
   "\nTotal: $"+Number(currentOrder.amount).toFixed(2);
 
  try{
   await navigator.clipboard.writeText(text);
-  $("copyMessage").textContent=currentLanguage==="en"?"Order details copied":"បានចម្លងព័ត៌មានការកម្មង់ហើយ";
+
+  $("copyMessage").textContent=currentLanguage==="en"
+   ?"Order details copied"
+   :"បានចម្លងព័ត៌មានការកម្មង់ហើយ";
+
  }catch(error){
-  $("copyMessage").textContent=currentLanguage==="en"?"Unable to copy":"មិនអាចចម្លងព័ត៌មានបានទេ";
+  $("copyMessage").textContent=currentLanguage==="en"
+   ?"Unable to copy"
+   :"មិនអាចចម្លងព័ត៌មានបានទេ";
  }
 }
 
@@ -666,28 +985,46 @@ async function openMyOrders(){
 
  const refreshButton=$("refreshOrdersBtn");
  refreshButton.disabled=true;
- refreshButton.textContent=currentLanguage==="en"?"⏳ Refreshing...":"⏳ កំពុង Refresh...";
- $("historyList").textContent=currentLanguage==="en"?"Loading order history...":"កំពុងទាញយកប្រវត្តិការកម្មង់...";
+ refreshButton.textContent=currentLanguage==="en"
+  ?"⏳ Refreshing..."
+  :"⏳ កំពុង Refresh...";
+
+ $("historyList").textContent=currentLanguage==="en"
+  ?"Loading order history..."
+  :"កំពុងទាញយកប្រវត្តិការកម្មង់...";
 
  try{
   savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");
+
   if(!Array.isArray(savedOrders))savedOrders=[];
+
  }catch(error){
   savedOrders=[];
  }
 
  if(!savedOrders.length){
-  $("historyList").textContent=currentLanguage==="en"?"No orders yet":"មិនទាន់មានការកម្មង់ទេ";
+  $("historyList").textContent=currentLanguage==="en"
+   ?"No orders yet"
+   :"មិនទាន់មានការកម្មង់ទេ";
+
   refreshButton.disabled=false;
-  refreshButton.textContent=currentLanguage==="en"?"🔄 Refresh Order Status":"🔄 Refresh ស្ថានភាពការកម្មង់";
+  refreshButton.textContent=currentLanguage==="en"
+   ?"🔄 Refresh Order Status"
+   :"🔄 Refresh ស្ថានភាពការកម្មង់";
+
   return;
  }
 
  try{
   const results=await Promise.all(savedOrders.map(async item=>{
    try{
-    const result=await api("/api/orders/"+encodeURIComponent(item.id)+"?access="+encodeURIComponent(item.token));
+    const result=await api(
+     "/api/orders/"+encodeURIComponent(item.id)+
+     "?access="+encodeURIComponent(item.token)
+    );
+
     return result.order;
+
    }catch(error){
     return null;
    }
@@ -699,6 +1036,7 @@ async function openMyOrders(){
    $("historyList").textContent=currentLanguage==="en"
     ?"Unable to retrieve order history. Please check your browser data."
     :"មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។";
+
    return;
   }
 
@@ -708,14 +1046,18 @@ async function openMyOrders(){
    "<b>"+(currentLanguage==="en"?"Roblox Username: ":"គណនី Roblox៖ ")+"</b>"+esc(order.username)+"<br>"+
    "<b>"+(currentLanguage==="en"?"Package: ":"កញ្ចប់៖ ")+"</b>"+esc(order.robux)+" Robux<br>"+
    "<b>"+(currentLanguage==="en"?"Price: ":"តម្លៃ៖ ")+"</b>$"+Number(order.amount).toFixed(2)+
-   (order.price_type==="reseller"?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+(currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត"):"")+
+   (order.price_type==="reseller"
+    ?"<br><b>"+(currentLanguage==="en"?"Price Type: ":"ប្រភេទតម្លៃ៖ ")+"</b>"+(currentLanguage==="en"?"Reseller":"អ្នកលក់បន្ត")
+    :"")+
    "<br><b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b><span class='orderStatus'>"+esc(statusText(order.status))+"</span>"+
    "</div>"
   ).join("");
 
  }finally{
   refreshButton.disabled=false;
-  refreshButton.textContent=currentLanguage==="en"?"🔄 Refresh Order Status":"🔄 Refresh ស្ថានភាពការកម្មង់";
+  refreshButton.textContent=currentLanguage==="en"
+   ?"🔄 Refresh Order Status"
+   :"🔄 Refresh ស្ថានភាពការកម្មង់";
  }
 }
 
@@ -724,6 +1066,7 @@ function showReseller(){
  $("resellerCode").value=resellerCode;
  $("applyError").style.display="none";
  $("resellerStatusMessage").style.display="none";
+
  if(resellerApplication)pollResellerApplication();
 }
 
@@ -737,7 +1080,11 @@ async function pollResellerApplication(){
  if(!resellerApplication)return;
 
  try{
-  const result=await api("/api/reseller/application/"+encodeURIComponent(resellerApplication.id)+"?access="+encodeURIComponent(resellerApplication.accessToken));
+  const result=await api(
+   "/api/reseller/application/"+
+   encodeURIComponent(resellerApplication.id)+
+   "?access="+encodeURIComponent(resellerApplication.accessToken)
+  );
 
   if(result.status==="approved"&&result.resellerCode){
    resellerCode=result.resellerCode;
@@ -745,49 +1092,78 @@ async function pollResellerApplication(){
    $("resellerCode").value=resellerCode;
 
    showApplicationMessage(
-    (currentLanguage==="en"?"🎉 Your application has been approved!<br>Your reseller code:":"🎉 ពាក្យសុំរបស់អ្នកត្រូវបានអនុម័តហើយ!<br>លេខកូដអ្នកលក់បន្តរបស់អ្នក៖")+
+    (currentLanguage==="en"
+     ?"🎉 Your application has been approved!<br>Your reseller code:"
+     :"🎉 ពាក្យសុំរបស់អ្នកត្រូវបានអនុម័តហើយ!<br>លេខកូដអ្នកលក់បន្តរបស់អ្នក៖")+
     "<div class='codeDisplay'>"+esc(resellerCode)+"</div>"+
-    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 "+(currentLanguage==="en"?"Copy Code":"ចម្លងលេខកូដ")+"</button><br>"+
-    (currentLanguage==="en"?"Enter this code above to unlock reseller prices.":"សូមបញ្ចូលកូដនេះក្នុងប្រអប់ខាងលើ ដើម្បីបើកតម្លៃពិសេស។")
+    "<button type='button' class='buy secondary' onclick='copyResellerCode()'>📋 "+
+    (currentLanguage==="en"?"Copy Code":"ចម្លងលេខកូដ")+
+    "</button><br>"+
+    (currentLanguage==="en"
+     ?"Enter this code above to unlock reseller prices."
+     :"សូមបញ្ចូលកូដនេះក្នុងប្រអប់ខាងលើ ដើម្បីបើកតម្លៃពិសេស។")
    );
 
    await verifySavedCode();
    $("resellerCode").value=resellerCode;
+
    clearTimeout(applicationPollTimer);
    return;
   }
 
   if(result.status==="rejected"){
-   showApplicationMessage(currentLanguage==="en"?"❌ Your reseller application was rejected. Please contact the store owner.":"❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។");
+   showApplicationMessage(
+    currentLanguage==="en"
+     ?"❌ Your reseller application was rejected. Please contact the store owner."
+     :"❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។"
+   );
+
    clearTimeout(applicationPollTimer);
    return;
   }
 
   const botStatus=result.telegramConnected
-   ?"✅ "+(currentLanguage==="en"?"Telegram bot connected.":"តេឡេក្រាមបូតបានភ្ជាប់រួចរាល់។")
-   :"⚠️ "+(currentLanguage==="en"?"Please open the Telegram bot and press Start.":"សូមចុចប៊ូតុងតេឡេក្រាមបូតខាងក្រោម ហើយចុចចាប់ផ្ដើម។");
+   ?"✅ "+(currentLanguage==="en"
+    ?"Telegram bot connected."
+    :"តេឡេក្រាមបូតបានភ្ជាប់រួចរាល់។")
+   :"⚠️ "+(currentLanguage==="en"
+    ?"Please open the Telegram bot and press Start."
+    :"សូមចុចប៊ូតុងតេឡេក្រាមបូតខាងក្រោម ហើយចុចចាប់ផ្ដើម។");
 
   showApplicationMessage(
-   (currentLanguage==="en"?"⏳ Your application is waiting for review.<br>":"⏳ ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងពិនិត្យ។<br>")+
-   botStatus+"<br><a class='botLink' href='"+esc(result.botLink||resellerApplication.botLink)+"' target='_blank' rel='noopener'>🤖 "+
+   (currentLanguage==="en"
+    ?"⏳ Your application is waiting for review.<br>"
+    :"⏳ ពាក្យសុំរបស់អ្នកកំពុងរង់ចាំម្ចាស់ហាងពិនិត្យ។<br>")+
+   botStatus+"<br><a class='botLink' href='"+esc(result.botLink||resellerApplication.botLink)+
+   "' target='_blank' rel='noopener'>🤖 "+
    (currentLanguage==="en"?"Connect Telegram Bot":"ភ្ជាប់តេឡេក្រាមបូត")+
    " @Alertsakstore_BOT</a><br>"+
-   (currentLanguage==="en"?"Your code will appear here after approval and will also be sent to the bot.":"ពេលបានអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅតេឡេក្រាមបូត។")
+   (currentLanguage==="en"
+    ?"Your code will appear here after approval and will also be sent to the bot."
+    :"ពេលបានអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅតេឡេក្រាមបូត។")
   );
 
   clearTimeout(applicationPollTimer);
   applicationPollTimer=setTimeout(pollResellerApplication,10000);
 
  }catch(error){
-  showApplicationMessage(currentLanguage==="en"?"Unable to check application status. Please reload the page.":"មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។");
+  showApplicationMessage(
+   currentLanguage==="en"
+    ?"Unable to check application status. Please reload the page."
+    :"មិនអាចពិនិត្យស្ថានភាពពាក្យសុំបានទេ។ សូមផ្ទុកទំព័រឡើងវិញ។"
+  );
  }
 }
 
 async function copyResellerCode(){
  if(!resellerCode)return;
+
  try{
   await navigator.clipboard.writeText(resellerCode);
-  alert(currentLanguage==="en"?"Reseller code copied!":"បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!");
+  alert(currentLanguage==="en"
+   ?"Reseller code copied!"
+   :"បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!");
+
  }catch(error){
   prompt("Copy this code",resellerCode);
  }
@@ -795,6 +1171,7 @@ async function copyResellerCode(){
 
 $("applyForm").addEventListener("submit",async event=>{
  event.preventDefault();
+
  $("submitBtn").disabled=true;
  $("applySuccess").style.display="none";
  $("applyError").style.display="none";
@@ -815,15 +1192,24 @@ $("applyForm").addEventListener("submit",async event=>{
    botLink:result.botLink
   };
 
-  localStorage.setItem("sakResellerApplication",JSON.stringify(resellerApplication));
+  localStorage.setItem(
+   "sakResellerApplication",
+   JSON.stringify(resellerApplication)
+  );
+
   $("applyForm").reset();
 
   showApplicationMessage(
-   (currentLanguage==="en"?"✅ Your reseller application has been submitted!<br>Connect the Telegram bot below.":"✅ បានផ្ញើពាក្យសុំអ្នកលក់បន្តរួចរាល់!<br>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់តេឡេក្រាមបូត។")+
-   "<a class='botLink' href='"+esc(result.botLink)+"' target='_blank' rel='noopener'>🤖 "+
+   (currentLanguage==="en"
+    ?"✅ Your reseller application has been submitted!<br>Connect the Telegram bot below."
+    :"✅ បានផ្ញើពាក្យសុំអ្នកលក់បន្តរួចរាល់!<br>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីភ្ជាប់តេឡេក្រាមបូត។")+
+   "<a class='botLink' href='"+esc(result.botLink)+
+   "' target='_blank' rel='noopener'>🤖 "+
    (currentLanguage==="en"?"Connect Telegram Bot":"ភ្ជាប់តេឡេក្រាមបូត")+
    " @Alertsakstore_BOT</a><br>"+
-   (currentLanguage==="en"?"Press Start in the bot. Your code will appear here after approval.":"បន្ទាប់ពីចុច សូមចុចចាប់ផ្ដើមក្នុងបូត។ ក្រោយម្ចាស់ហាងអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅបូត។")
+   (currentLanguage==="en"
+    ?"Press Start in the bot. Your code will appear here after approval."
+    :"បន្ទាប់ពីចុច សូមចុចចាប់ផ្ដើមក្នុងបូត។ ក្រោយម្ចាស់ហាងអនុម័ត លេខកូដនឹងបង្ហាញនៅទីនេះ និងផ្ញើទៅបូត។")
   );
 
   pollResellerApplication();
@@ -831,6 +1217,7 @@ $("applyForm").addEventListener("submit",async event=>{
  }catch(error){
   $("applyError").textContent=error.message;
   $("applyError").style.display="block";
+
  }finally{
   $("submitBtn").disabled=false;
  }
@@ -879,9 +1266,16 @@ function findStockData(data){
    const statusValue=String(item.status??"").toLowerCase();
 
    let online=true;
-   if(onlineValue===false||onlineValue===0||statusValue==="offline"||statusValue==="down"){
+
+   if(
+    onlineValue===false||
+    onlineValue===0||
+    statusValue==="offline"||
+    statusValue==="down"
+   ){
     online=false;
    }
+
    if(onlineValue===true||onlineValue===1){
     online=true;
    }
@@ -904,9 +1298,11 @@ async function loadStock(){
 
   if(!stock){
    console.error("Unknown stock API response:",result);
+
    $("status").textContent=currentLanguage==="en"
     ?"⚠️ Stock data format not recognized"
     :"⚠️ ទម្រង់ទិន្នន័យស្តុកមិនត្រឹមត្រូវ";
+
    return;
   }
 
@@ -914,8 +1310,12 @@ async function loadStock(){
   const amount=stock.stock.toLocaleString();
 
   $("status").textContent=stock.online
-   ?(currentLanguage==="en"?"🟢 ONLINE | STOCK: ":"🟢 កំពុងដំណើរការ | ស្តុក៖ ")+amount+" Robux"
-   :(currentLanguage==="en"?"🔴 OFFLINE | STOCK: ":"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ ")+amount+" Robux";
+   ?(currentLanguage==="en"
+     ?"🟢 ONLINE | STOCK: "
+     :"🟢 កំពុងដំណើរការ | ស្តុក៖ ")+amount+" Robux"
+   :(currentLanguage==="en"
+     ?"🔴 OFFLINE | STOCK: "
+     :"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ ")+amount+" Robux";
 
  }catch(error){
   console.error("Stock loading error:",error);
@@ -931,12 +1331,18 @@ async function loadStock(){
 
 /* LIVE CHAT */
 let sakChatToken=localStorage.getItem("sakChatToken")||"";
-let sakChatStarted=false,sakChatOpen=false,sakChatPoll=null,sakChatSending=false;
+let sakChatStarted=false;
+let sakChatOpen=false;
+let sakChatPoll=null;
+let sakChatSending=false;
 
 function createSakChatToken(){
  const bytes=new Uint8Array(32);
  crypto.getRandomValues(bytes);
- return Array.from(bytes).map(byte=>byte.toString(16).padStart(2,"0")).join("");
+
+ return Array.from(bytes)
+  .map(byte=>byte.toString(16).padStart(2,"0"))
+  .join("");
 }
 
 if(!/^[a-f0-9]{64}$/i.test(sakChatToken)){
@@ -946,6 +1352,7 @@ if(!/^[a-f0-9]{64}$/i.test(sakChatToken)){
 
 function toggleSakChat(){
  sakChatOpen=!sakChatOpen;
+
  $("sakChatPanel").style.display=sakChatOpen?"block":"none";
  $("sakChatButton").textContent=sakChatOpen?"×":"💬";
 
@@ -964,10 +1371,13 @@ async function startSakChat(){
   return;
  }
 
- $("sakChatStatus").textContent=currentLanguage==="en"?"Connecting...":"កំពុងភ្ជាប់...";
+ $("sakChatStatus").textContent=currentLanguage==="en"
+  ?"Connecting..."
+  :"កំពុងភ្ជាប់...";
 
  try{
   const name=localStorage.getItem("sakChatName")||"អតិថិជន";
+
   await api("/api/chat/start",{
    method:"POST",
    body:JSON.stringify({token:sakChatToken,name})
@@ -975,19 +1385,27 @@ async function startSakChat(){
 
   sakChatStarted=true;
   $("sakChatName").value=localStorage.getItem("sakChatName")||"";
-  $("sakChatStatus").textContent=currentLanguage==="en"?"Connected. You can send a message.":"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
+
+  $("sakChatStatus").textContent=currentLanguage==="en"
+   ?"Connected. You can send a message."
+   :"បានភ្ជាប់រួចរាល់។ អ្នកអាចផ្ញើសារបាន។";
 
   await loadSakChatMessages();
   startSakChatPolling();
 
  }catch(error){
-  $("sakChatStatus").textContent=currentLanguage==="en"?"Unable to connect. Please try again.":"មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។";
+  $("sakChatStatus").textContent=currentLanguage==="en"
+   ?"Unable to connect. Please try again."
+   :"មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។";
  }
 }
 
 function sakChatTime(value){
  try{
-  return new Date(value).toLocaleTimeString(currentLanguage==="en"?"en-US":"km-KH",{hour:"2-digit",minute:"2-digit"});
+  return new Date(value).toLocaleTimeString(
+   currentLanguage==="en"?"en-US":"km-KH",
+   {hour:"2-digit",minute:"2-digit"}
+  );
  }catch(error){
   return "";
  }
@@ -1000,25 +1418,35 @@ async function loadSakChatMessages(){
   const box=$("sakChatMessages");
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
 
-  const result=await api("/api/chat/messages?token="+encodeURIComponent(sakChatToken));
+  const result=await api(
+   "/api/chat/messages?token="+encodeURIComponent(sakChatToken)
+  );
+
   const messages=Array.isArray(result.messages)?result.messages:[];
 
   box.innerHTML=messages.map(message=>
-   '<div class="sakChatBubble '+(message.sender==="visitor"?"visitor":"owner")+'">'+
+   '<div class="sakChatBubble '+
+   (message.sender==="visitor"?"visitor":"owner")+'">'+
    esc(message.message)+
    '<div class="sakChatTime">'+
-   (message.sender==="visitor"?(currentLanguage==="en"?"You":"អ្នក"):"SAK STORE")+
+   (message.sender==="visitor"
+    ?(currentLanguage==="en"?"You":"អ្នក")
+    :"SAK STORE")+
    " · "+sakChatTime(message.created_at)+
    "</div></div>"
   ).join("");
 
   if(!messages.length){
    box.innerHTML='<div class="sakChatBubble owner">'+
-    (currentLanguage==="en"?"Hello! Welcome to SAK STORE. How can I help you?":"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?")+
+    (currentLanguage==="en"
+     ?"Hello! Welcome to SAK STORE. How can I help you?"
+     :"សួស្តី! សូមស្វាគមន៍មកកាន់ SAK STORE។ តើមានអ្វីឱ្យខ្ញុំជួយ?")+
     "</div>";
   }
 
-  if(nearBottom)box.scrollTop=box.scrollHeight;
+  if(nearBottom){
+   box.scrollTop=box.scrollHeight;
+  }
 
  }catch(error){
   console.error("Unable to load chat messages",error);
@@ -1033,18 +1461,24 @@ async function sendSakChatMessage(){
 
  sakChatSending=true;
  $("sakChatSend").disabled=true;
- $("sakChatStatus").textContent=currentLanguage==="en"?"Sending...":"កំពុងផ្ញើសារ...";
+
+ $("sakChatStatus").textContent=currentLanguage==="en"
+  ?"Sending..."
+  :"កំពុងផ្ញើសារ...";
 
  try{
   if(name){
    localStorage.setItem("sakChatName",name);
+
    await api("/api/chat/start",{
     method:"POST",
     body:JSON.stringify({token:sakChatToken,name})
    });
   }
 
-  if(!sakChatStarted)await startSakChat();
+  if(!sakChatStarted){
+   await startSakChat();
+  }
 
   await api("/api/chat/messages",{
    method:"POST",
@@ -1052,6 +1486,7 @@ async function sendSakChatMessage(){
   });
 
   $("sakChatInput").value="";
+
   $("sakChatStatus").textContent=currentLanguage==="en"
    ?"Message sent. Please wait for the store owner."
    :"បានផ្ញើសារហើយ។ សូមរង់ចាំម្ចាស់ហាងឆ្លើយតប។";
@@ -1059,7 +1494,11 @@ async function sendSakChatMessage(){
   await loadSakChatMessages();
 
  }catch(error){
-  $("sakChatStatus").textContent=error.message||(currentLanguage==="en"?"Unable to send message.":"មិនអាចផ្ញើសារបានទេ។");
+  $("sakChatStatus").textContent=error.message||
+   (currentLanguage==="en"
+    ?"Unable to send message."
+    :"មិនអាចផ្ញើសារបានទេ។");
+
  }finally{
   sakChatSending=false;
   $("sakChatSend").disabled=false;
@@ -1069,8 +1508,11 @@ async function sendSakChatMessage(){
 
 function startSakChatPolling(){
  stopSakChatPolling();
+
  sakChatPoll=setInterval(()=>{
-  if(sakChatOpen&&!document.hidden)loadSakChatMessages();
+  if(sakChatOpen&&!document.hidden){
+   loadSakChatMessages();
+  }
  },5000);
 }
 
@@ -1081,7 +1523,10 @@ function stopSakChatPolling(){
 
 $("sakChatName").addEventListener("change",()=>{
  const name=$("sakChatName").value.trim();
- if(name)localStorage.setItem("sakChatName",name);
+
+ if(name){
+  localStorage.setItem("sakChatName",name);
+ }
 });
 
 $("sakChatInput").addEventListener("keydown",event=>{
@@ -1096,6 +1541,7 @@ document.addEventListener("visibilitychange",()=>{
   stopSakChatPolling();
  }else{
   loadStock();
+
   if(sakChatOpen&&sakChatStarted){
    loadSakChatMessages();
    startSakChatPolling();
@@ -1107,11 +1553,16 @@ document.addEventListener("visibilitychange",()=>{
 setLanguage(currentLanguage);
 loadSettings();
 loadStock();
+
 setInterval(()=>{
- if(!document.hidden)loadStock();
+ if(!document.hidden){
+  loadStock();
+ }
 },60000);
 
-if(resellerApplication)pollResellerApplication();
+if(resellerApplication){
+ pollResellerApplication();
+}
 </script>
 </body>
 </html>
