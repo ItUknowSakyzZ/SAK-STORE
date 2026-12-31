@@ -1,3 +1,4 @@
+
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -25,6 +26,10 @@ const DEFAULT_SETTINGS = {
   paymentQr: "/images/payment-qr.jpg",
   logo: "",
   background: "",
+  heroImage: "",
+  posterImage: "",
+  posterTitle: "",
+  posterText: "",
   publicPackages: [
     { robux: 50, price: 0.45 },
     { robux: 100, price: 0.85 },
@@ -61,12 +66,15 @@ const DEFAULT_SETTINGS = {
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
+
 function makeToken() {
   return crypto.randomBytes(32).toString("hex");
 }
+
 function makeResellerCode() {
   return "SAK-RS-" + crypto.randomBytes(4).toString("hex").toUpperCase();
 }
+
 function money(value) {
   return Number(Number(value).toFixed(2));
 }
@@ -215,6 +223,10 @@ app.get("/api/settings", async (req, res) => {
       paymentQr: s.paymentQr || "/images/payment-qr.jpg",
       logo: s.logo || "",
       background: s.background || "",
+      heroImage: s.heroImage || "",
+      posterImage: s.posterImage || "",
+      posterTitle: s.posterTitle || "",
+      posterText: s.posterText || "",
       publicPackages: s.publicPackages || []
     });
   } catch (e) {
@@ -882,9 +894,21 @@ function saveImage(data, filename) {
 app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
   try {
     const settings = await getSettings();
+
     for (const key of ["siteName", "telegramLink", "heroText"]) {
-      if (req.body[key] !== undefined) settings[key] = String(req.body[key]).slice(0, 500);
+      if (req.body[key] !== undefined) {
+        settings[key] = String(req.body[key]).slice(0, 500);
+      }
     }
+
+    if (req.body.posterTitle !== undefined) {
+      settings.posterTitle = String(req.body.posterTitle).slice(0, 200);
+    }
+
+    if (req.body.posterText !== undefined) {
+      settings.posterText = String(req.body.posterText).slice(0, 1000);
+    }
+
     if (req.body.publicPackages !== undefined) settings.publicPackages = req.body.publicPackages;
     if (req.body.resellerPrices !== undefined) settings.resellerPrices = req.body.resellerPrices;
 
@@ -900,7 +924,9 @@ app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
             !Number.isFinite(price) || price <= 0 || price > 100000) {
           return res.status(400).json({ error: "តម្លៃ Robux មិនត្រឹមត្រូវ" });
         }
-        if (seen.has(robux)) return res.status(400).json({ error: "មានកញ្ចប់ Robux ស្ទួនគ្នា" });
+        if (seen.has(robux)) {
+          return res.status(400).json({ error: "មានកញ្ចប់ Robux ស្ទួនគ្នា" });
+        }
         seen.add(robux);
       }
     }
@@ -908,6 +934,8 @@ app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
     if (req.body.qrImage) settings.paymentQr = saveImage(req.body.qrImage, "payment-qr");
     if (req.body.logoImage) settings.logo = saveImage(req.body.logoImage, "site-logo");
     if (req.body.backgroundImage) settings.background = saveImage(req.body.backgroundImage, "site-background");
+    if (req.body.heroImageImage) settings.heroImage = saveImage(req.body.heroImageImage, "robux-sent");
+    if (req.body.posterImageImage) settings.posterImage = saveImage(req.body.posterImageImage, "store-poster");
 
     await pool.query(
       "UPDATE site_settings SET settings=$1::jsonb WHERE id=1",
@@ -923,7 +951,11 @@ app.patch("/api/admin/settings", requireAdmin, async (req, res) => {
         heroText: settings.heroText,
         paymentQr: settings.paymentQr,
         logo: settings.logo,
-        background: settings.background
+        background: settings.background,
+        heroImage: settings.heroImage,
+        posterImage: settings.posterImage,
+        posterTitle: settings.posterTitle,
+        posterText: settings.posterText
       }
     });
   } catch (e) {
@@ -1005,12 +1037,36 @@ h1{color:#29c7ff}
 <label>ឈ្មោះហាង</label><input id="siteName">
 <label>Telegram Link</label><input id="telegramLink">
 <label>អត្ថបទស្វាគមន៍</label><input id="heroText">
-<label>QR បង់ប្រាក់</label><img id="qrPreview" class="preview">
+
+<hr>
+<h3>🖼️ Poster / Banner ខាងលើ</h3>
+<label>ចំណងជើង Poster</label>
+<input id="posterTitle" placeholder="សរសេរចំណងជើង Poster">
+<label>អត្ថបទ Poster</label>
+<textarea id="posterText" placeholder="សរសេរអត្ថបទដែលចង់បង្ហាញលើ Poster"></textarea>
+<label>រូបភាព Poster</label>
+<img id="posterPreview" class="preview" alt="Poster Preview">
+<input type="file" id="posterFile" accept="image/png,image/jpeg,image/webp">
+
+<hr>
+<h3>💰 រូប Robux Sent</h3>
+<p class="muted">រូបនេះនឹងប្រើសម្រាប់បង្ហាញនៅផ្នែកខាងលើនៃ Website។</p>
+<img id="heroPreview" class="preview" alt="Robux Sent Preview">
+<input type="file" id="heroFile" accept="image/png,image/jpeg,image/webp">
+
+<hr>
+<h3>💳 QR បង់ប្រាក់</h3>
+<img id="qrPreview" class="preview" alt="QR Preview">
 <input type="file" id="qrFile" accept="image/png,image/jpeg,image/webp">
-<label>Logo</label><img id="logoPreview" class="preview">
+
+<label>Logo</label>
+<img id="logoPreview" class="preview" alt="Logo Preview">
 <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp">
-<label>Background</label><img id="bgPreview" class="preview">
+
+<label>Background</label>
+<img id="bgPreview" class="preview" alt="Background Preview">
 <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp">
+
 <button class="ok" onclick="saveSettings()">រក្សាទុកការកំណត់</button>
 </div>
 
@@ -1136,6 +1192,10 @@ async function loadSettings(){
  $("siteName").value=s.siteName||"";
  $("telegramLink").value=s.telegramLink||"";
  $("heroText").value=s.heroText||"";
+ $("posterTitle").value=s.posterTitle||"";
+ $("posterText").value=s.posterText||"";
+ $("posterPreview").src=s.posterImage||"";
+ $("heroPreview").src=s.heroImage||"";
  $("qrPreview").src=s.paymentQr||"/images/payment-qr.jpg";
  $("logoPreview").src=s.logo||"";
  $("bgPreview").src=s.background||"";
@@ -1168,16 +1228,30 @@ async function saveSettings(){
   const body={
    siteName:$("siteName").value,
    telegramLink:$("telegramLink").value,
-   heroText:$("heroText").value
+   heroText:$("heroText").value,
+   posterTitle:$("posterTitle").value,
+   posterText:$("posterText").value
   };
+
   const qr=await imageData("qrFile");
   const logo=await imageData("logoFile");
   const bg=await imageData("bgFile");
+  const poster=await imageData("posterFile");
+  const hero=await imageData("heroFile");
+
   if(qr)body.qrImage=qr;
   if(logo)body.logoImage=logo;
   if(bg)body.backgroundImage=bg;
+  if(poster)body.posterImageImage=poster;
+  if(hero)body.heroImageImage=hero;
+
   await call("/api/admin/settings","PATCH",body);
   alert("រក្សាទុកបានជោគជ័យ!");
+  $("posterFile").value="";
+  $("heroFile").value="";
+  $("qrFile").value="";
+  $("logoFile").value="";
+  $("bgFile").value="";
   loadSettings();
  }catch(e){alert(e.message);}
 }
@@ -1364,6 +1438,7 @@ function startChatPolling(){
   if(selectedChatId)loadChatMessages();
  },3000);
 }
+
 function stopChatPolling(){
  if(chatPollTimer)clearInterval(chatPollTimer);
  chatPollTimer=null;
