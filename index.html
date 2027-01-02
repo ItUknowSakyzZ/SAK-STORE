@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -103,13 +102,21 @@ header{
  object-fit:contain;margin:0 auto 6px;
  filter:drop-shadow(0 8px 14px #0006)
 }
+
+/* ROBUX SENT TEXT */
 .heroLabel{
- display:block;text-align:center;color:#ffffff;
+ display:block;
+ text-align:center;
+ color:#ffffff;
  font-family:'Inter','Kantumruy Pro',sans-serif;
- font-size:19px;font-weight:800;letter-spacing:1.5px;
- line-height:1.4;margin:3px auto 9px;
- text-shadow:0 0 12px #20c5ff88
+ font-size:19px;
+ font-weight:800;
+ letter-spacing:1.5px;
+ line-height:1.4;
+ margin:3px auto 9px;
+ text-shadow:0 0 12px #20c5ff88;
 }
+
 .status{
  display:inline-block;background:#103c35;color:#70f4bd;
  padding:9px 16px;border-radius:30px;font-size:15px;
@@ -140,13 +147,6 @@ input{
 }
 input:focus{border-color:var(--cyan)}
 input::placeholder{color:var(--muted);opacity:.8}
-
-.usernameWarning{
- color:#ffcf70;background:#3b2b12;border:1px solid #8a6424;
- border-radius:10px;padding:10px 13px;margin:9px 0 15px;
- font-size:14px;line-height:1.8
-}
-body.light .usernameWarning{color:#80500a;background:#fff4d9}
 
 .packages{
  display:grid;grid-template-columns:repeat(3,1fr);
@@ -236,56 +236,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
  to{opacity:1;transform:translateY(0)}
 }
 
-/* LANDING PAGE */
-#landingPage{display:block}
-.landingCard{
- position:relative;overflow:hidden;text-align:center;
- background:linear-gradient(145deg,#102e5d,#071329);
- border:1px solid #23518b;border-radius:22px;
- padding:22px 18px 28px;
- box-shadow:0 12px 35px #001b3d66
-}
-.landingBrandImage{
- display:none;width:100%;max-width:850px;max-height:390px;
- object-fit:contain;margin:0 auto 20px;border-radius:15px
-}
-.landingBrandFallback{
- padding:55px 10px 35px;
- font-family:'Inter','Kantumruy Pro',sans-serif;
- font-size:clamp(38px,8vw,68px);font-weight:800;
- color:#20c5ff;text-shadow:0 0 25px #168bff88;
- letter-spacing:2px
-}
-.landingBrandFallback span{color:#fff}
-.landingSubtitle{color:#c8e5ff;font-size:16px;margin:0 0 22px}
-.landingRobloxButton{
- width:100%;max-width:430px;min-height:66px;
- border:0;border-radius:14px;cursor:pointer;
- color:#fff;font-size:23px;font-weight:800;
- background:linear-gradient(110deg,#0869d8,#16a5ec);
- box-shadow:0 7px 22px #0878e866
-}
-.landingRobloxButton:active{transform:scale(.98)}
-.landingFooter{color:#91b4dc;font-size:13px;margin-top:18px}
-
-/* BANK SELECTION */
-.bankOptions{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:11px;margin:15px 0
-}
-.bankOption{
- border:1px solid var(--border);background:var(--input);
- color:var(--text);border-radius:12px;padding:15px 8px;
- cursor:pointer;text-align:center;font-weight:700;
- min-height:65px
-}
-.bankOption.active{
- border:2px solid var(--cyan);background:#12325a;
- box-shadow:0 0 12px #20c5ff22
-}
-.bankOption small{display:block;font-size:12px;color:var(--muted);font-weight:500}
-.selectedBankText{text-align:center;color:var(--cyan);font-size:14px;margin:8px 0}
-
+/* LIVE CHAT */
 #sakChatButton{
  position:fixed;right:20px;bottom:20px;width:65px;height:65px;
  border:0;border-radius:50%;
@@ -330,28 +281,38 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
 #sakChatSend:disabled{opacity:.5}
 #sakChatStatus{font-size:12px;color:var(--muted);margin:6px 0 0}
 
+/* TABLET */
 @media(max-width:900px){
  .container{max-width:100%;padding:15px}
  header{gap:12px}
  .nav{gap:7px}
- .nav a,.nav button,.nav select,.language{padding:10px 12px;font-size:13px}
+ .nav a,.nav button,.nav select,.language{
+  padding:10px 12px;font-size:13px
+ }
 }
+
+/* MOBILE */
 @media(max-width:700px){
  header{justify-content:center;gap:11px}
  .logo{width:100%;text-align:center}
  .nav{width:100%;justify-content:center;gap:7px}
- .nav a,.nav button,.nav select,.language{padding:9px 11px;font-size:12px;margin:1px}
+ .nav a,.nav button,.nav select,.language{
+  padding:9px 11px;font-size:12px;margin:1px
+ }
  .container{margin:16px auto;padding:12px}
  .hero{padding:17px 13px 21px}
  .panel{padding:19px}
  h2{font-size:19px}
 }
+
 @media(max-width:520px){
  .packages{grid-template-columns:repeat(2,1fr)}
  header{padding:12px 3%}
  .logo{font-size:22px}
  .nav{gap:6px}
- .nav a,.nav button,.nav select,.language{padding:8px 9px;font-size:11px}
+ .nav a,.nav button,.nav select,.language{
+  padding:8px 9px;font-size:11px
+ }
  .qr{max-width:100%}
  #sakChatButton{right:13px;bottom:13px;width:59px;height:59px}
  #sakChatPanel{right:13px;bottom:82px}
@@ -365,19 +326,16 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
  .package strong{font-size:17px}
  .package small{font-size:13px}
  .total strong{font-size:21px}
- .landingCard{padding:15px 12px 22px}
- .landingBrandImage{max-height:260px}
- .landingRobloxButton{font-size:21px;min-height:59px}
- .bankOptions{gap:7px}
- .bankOption{font-size:13px;padding:12px 5px}
 }
+
 @media(max-width:380px){
  .nav{gap:5px}
- .nav a,.nav button,.nav select,.language{padding:7px;font-size:10px}
+ .nav a,.nav button,.nav select,.language{
+  padding:7px;font-size:10px
+ }
  .logo{font-size:20px}
  .heroBuy{font-size:18px}
  .panel{padding:14px}
- .bankOption{font-size:12px}
 }
 </style>
 </head>
@@ -401,18 +359,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
 </header>
 
 <main class="container">
-
- <!-- FIRST LANDING SCREEN -->
- <section id="landingPage" class="landingCard">
-  <img id="landingBrandImage" class="landingBrandImage" alt="SAK STORE">
-  <div id="landingBrandFallback" class="landingBrandFallback">SAK <span>STORE</span></div>
-  <p class="landingSubtitle" data-km="សូមស្វាគមន៍មកកាន់ SAK STORE" data-en="Welcome to SAK STORE">សូមស្វាគមន៍មកកាន់ SAK STORE</p>
-  <button class="landingRobloxButton" onclick="openShopPage()">🎮 Roblox</button>
-  <div class="landingFooter">© 2027 SAK STORE</div>
- </section>
-
- <!-- ORIGINAL HOME CONTENT KEPT -->
- <section class="hero" id="homePage" style="display:none">
+ <section class="hero" id="homePage">
   <div class="heroContent">
    <div class="heroPoster" id="heroPoster">
     <img id="posterImage" alt="SAK STORE Poster">
@@ -456,7 +403,9 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
     <path d="M105 39 l5 9 10 2 -8 7 2 10 -9 -5 -9 5 2 -10 -8 -7 10 -2Z" fill="#20c5ff"/>
    </svg>
 
+   <!-- Robux Sent នៅក្រោមរូប Robux -->
    <div class="heroLabel">Robux Sent</div>
+
    <div class="status" id="status">កំពុងពិនិត្យស្តុក...</div>
    <button class="heroBuy" onclick="openShopPage()" data-km="បញ្ចូល" data-en="TOP UP">បញ្ចូល</button>
   </div>
@@ -467,7 +416,6 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
   <h2 data-km="🛒 បញ្ជាទិញ Robux" data-en="🛒 Order Robux">🛒 បញ្ជាទិញ Robux</h2>
   <label data-km="ឈ្មោះគណនី Roblox" data-en="Roblox Username">ឈ្មោះគណនី Roblox</label>
   <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox" autocomplete="username">
-  <div class="usernameWarning" data-km="⚠️ មិនទទួលដាក់អាខោនជាប់ Select, Uncheck និង Kids" data-en="⚠️ Accounts with Select, Uncheck, or Kids restrictions are not accepted.">⚠️ មិនទទួលដាក់អាខោនជាប់ Select, Uncheck និង Kids</div>
   <label data-km="ជ្រើសរើសចំនួន Robux" data-en="Choose Robux Amount">ជ្រើសរើសចំនួន Robux</label>
   <div class="packages" id="packages"></div>
   <div class="total"><span data-km="តម្លៃសរុប" data-en="Total Price">តម្លៃសរុប</span><strong id="price">$0.00</strong></div>
@@ -475,21 +423,13 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
  </section>
 
  <section class="panel" id="payment">
-  <h2 data-km="💳 ជ្រើសរើសធនាគារបង់ប្រាក់" data-en="💳 Select Payment Method">💳 ជ្រើសរើសធនាគារបង់ប្រាក់</h2>
+  <h2 data-km="💳 បង់ប្រាក់តាម QR" data-en="💳 Pay with QR">💳 បង់ប្រាក់តាម QR</h2>
   <p id="details"></p>
   <div class="total"><span data-km="ចំនួនប្រាក់ត្រូវបង់" data-en="Amount to Pay">ចំនួនប្រាក់ត្រូវបង់</span><strong id="paymentTotal">$0.00</strong></div>
-
-  <div class="bankOptions">
-   <button type="button" class="bankOption" data-bank="ABA" onclick="selectBank('ABA')">ABA Bank<small>ABA</small></button>
-   <button type="button" class="bankOption" data-bank="ACLEDA" onclick="selectBank('ACLEDA')">ACLEDA Bank<small>ACLEDA</small></button>
-   <button type="button" class="bankOption active" data-bank="KHQR" onclick="selectBank('KHQR')">KHQR<small>KHQR</small></button>
-  </div>
-  <div id="selectedBankText" class="selectedBankText">បានជ្រើសរើស៖ KHQR</div>
-
   <div class="qrTitle" data-km="ស្កេន QR ដើម្បីបង់ប្រាក់" data-en="Scan QR to Pay">ស្កេន QR ដើម្បីបង់ប្រាក់</div>
   <img class="qr" id="paymentQr" src="/images/payment-qr.jpg" alt="Payment QR" onerror="this.style.display='none';document.getElementById('qrerror').style.display='block'">
   <p id="qrerror" class="note" style="display:none;color:#ff8888;text-align:center">រកមិនឃើញរូប QR ទេ។ សូមទាក់ទងម្ចាស់ហាង។</p>
-  <p class="note" id="paymentInstructions">១. ជ្រើសរើសធនាគារដែលអ្នកចង់ប្រើ។<br>២. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>៣. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៤. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៥. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។</p>
+  <p class="note" id="paymentInstructions">១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។</p>
   <button class="buy green" onclick="confirmPayment()" data-km="✅ ខ្ញុំបានបង់ប្រាក់ហើយ" data-en="✅ I Have Paid">✅ ខ្ញុំបានបង់ប្រាក់ហើយ</button>
   <button class="buy secondary" onclick="copyOrder()" data-km="📋 ចម្លងព័ត៌មានការកម្មង់" data-en="📋 Copy Order Details">📋 ចម្លងព័ត៌មានការកម្មង់</button>
   <p id="copyMessage" class="note"></p>
@@ -578,7 +518,6 @@ try{
 }catch(e){resellerApplication=null}
 
 let applicationPollTimer=null;
-let selectedBank="KHQR";
 
 const panels=["shopPanel","payment","orderDetail","historyPanel","resellerForm"];
 const $=id=>document.getElementById(id);
@@ -623,10 +562,8 @@ function setLanguage(lang){
  $("sakChatSend").textContent=t.send;
 
  $("paymentInstructions").innerHTML=currentLanguage==="en"
- ?"1. Select your preferred bank.<br>2. Scan the QR and pay the amount shown above.<br>3. Keep your payment receipt.<br>4. Click the button to confirm payment.<br>5. The store owner will check the payment manually."
- :"១. ជ្រើសរើសធនាគារដែលអ្នកចង់ប្រើ។<br>២. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>៣. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៤. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៥. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
-
- updateSelectedBankText();
+ ?"1. Scan the QR and pay the amount shown above.<br>2. Keep your payment receipt.<br>3. Click the button to confirm payment.<br>4. The store owner will check the payment manually."
+ :"១. ស្កេន QR ហើយបង់ប្រាក់តាមចំនួនខាងលើ។<br>២. រក្សាទុកវិក្កយបត្របង់ប្រាក់។<br>៣. ចុចបញ្ជាក់ថាបានបង់ប្រាក់។<br>៤. ម្ចាស់ហាងនឹងពិនិត្យប្រាក់ដោយដៃ។";
 
  if(sakChatStarted){
   $("sakChatStatus").textContent=currentLanguage==="en"
@@ -635,29 +572,7 @@ function setLanguage(lang){
  }
 }
 
-function updateSelectedBankText(){
- const names={
-  ABA:currentLanguage==="en"?"ABA Bank":"ABA Bank",
-  ACLEDA:currentLanguage==="en"?"ACLEDA Bank":"ACLEDA Bank",
-  KHQR:"KHQR"
- };
- $("selectedBankText").textContent=
-  (currentLanguage==="en"?"Selected: ":"បានជ្រើសរើស៖ ")+names[selectedBank];
-}
-
-function selectBank(bank){
- if(!["ABA","ACLEDA","KHQR"].includes(bank))return;
- selectedBank=bank;
-
- document.querySelectorAll(".bankOption").forEach(button=>{
-  button.classList.toggle("active",button.dataset.bank===bank);
- });
-
- updateSelectedBankText();
-}
-
 function openShopPage(){
- $("landingPage").style.display="none";
  $("homePage").style.display="none";
  hidePanels();
  $("shopPanel").style.display="block";
@@ -666,8 +581,7 @@ function openShopPage(){
 
 function goHome(){
  hidePanels();
- $("homePage").style.display="none";
- $("landingPage").style.display="block";
+ $("homePage").style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -676,7 +590,6 @@ function hidePanels(){
 }
 
 function showPanel(id){
- $("landingPage").style.display="none";
  $("homePage").style.display="none";
  hidePanels();
  $(id).style.display="block";
@@ -830,13 +743,8 @@ async function loadSettings(){
    if(posterImage){
     $("posterImage").src=posterImage;
     $("posterImage").style.display="block";
-    $("landingBrandImage").src=posterImage;
-    $("landingBrandImage").style.display="block";
-    $("landingBrandFallback").style.display="none";
    }else{
     $("posterImage").style.display="none";
-    $("landingBrandImage").style.display="none";
-    $("landingBrandFallback").style.display="block";
    }
 
    $("posterTitle").textContent=posterTitle;
@@ -847,8 +755,6 @@ async function loadSettings(){
 
   }else{
    poster.style.display="none";
-   $("landingBrandImage").style.display="none";
-   $("landingBrandFallback").style.display="block";
   }
 
   if(settings.heroImage){
@@ -1004,8 +910,6 @@ async function buy(){
   $("paymentQr").style.display="block";
   $("qrerror").style.display="none";
 
-  selectedBank="KHQR";
-  selectBank("KHQR");
   showPanel("payment");
 
  }catch(error){
@@ -1054,7 +958,6 @@ async function confirmPayment(){
 
  $("orderReceipt").innerHTML=
   "<b>"+(currentLanguage==="en"?"Order ID: ":"លេខការកម្មង់៖ ")+"</b>"+esc(currentOrder.id)+"<br>"+
-  "<b>"+(currentLanguage==="en"?"Payment Method: ":"វិធីបង់ប្រាក់៖ ")+"</b>"+esc(selectedBank)+"<br>"+
   "<b>"+(currentLanguage==="en"?"Status: ":"ស្ថានភាព៖ ")+"</b>"+
   (currentLanguage==="en"
    ?"Waiting for payment verification"
@@ -1079,7 +982,6 @@ async function copyOrder(){
   "SAK STORE - Order Details\nOrder ID: "+currentOrder.id+
   "\nRoblox Username: "+currentOrder.username+
   "\nRobux: "+currentOrder.robux+
-  "\nPayment Method: "+selectedBank+
   "\nTotal: $"+Number(currentOrder.amount).toFixed(2);
 
  try{
@@ -1112,7 +1014,9 @@ async function openMyOrders(){
 
  try{
   savedOrders=JSON.parse(localStorage.getItem("sakGuestOrders")||"[]");
+
   if(!Array.isArray(savedOrders))savedOrders=[];
+
  }catch(error){
   savedOrders=[];
  }
@@ -1126,6 +1030,7 @@ async function openMyOrders(){
   refreshButton.textContent=currentLanguage==="en"
    ?"🔄 Refresh Order Status"
    :"🔄 Refresh ស្ថានភាពការកម្មង់";
+
   return;
  }
 
@@ -1136,7 +1041,9 @@ async function openMyOrders(){
      "/api/orders/"+encodeURIComponent(item.id)+
      "?access="+encodeURIComponent(item.token)
     );
+
     return result.order;
+
    }catch(error){
     return null;
    }
@@ -1148,6 +1055,7 @@ async function openMyOrders(){
    $("historyList").textContent=currentLanguage==="en"
     ?"Unable to retrieve order history. Please check your browser data."
     :"មិនអាចរកប្រវត្តិការកម្មង់បានទេ។ សូមពិនិត្យទិន្នន័យកម្មវិធីរុករករបស់អ្នក។";
+
    return;
   }
 
@@ -1177,6 +1085,7 @@ function showReseller(){
  $("resellerCode").value=resellerCode;
  $("applyError").style.display="none";
  $("resellerStatusMessage").style.display="none";
+
  if(resellerApplication)pollResellerApplication();
 }
 
@@ -1216,6 +1125,7 @@ async function pollResellerApplication(){
 
    await verifySavedCode();
    $("resellerCode").value=resellerCode;
+
    clearTimeout(applicationPollTimer);
    return;
   }
@@ -1226,6 +1136,7 @@ async function pollResellerApplication(){
      ?"❌ Your reseller application was rejected. Please contact the store owner."
      :"❌ ពាក្យសុំអ្នកលក់បន្តរបស់អ្នកត្រូវបានបដិសេធ។ សូមទាក់ទងម្ចាស់ហាង។"
    );
+
    clearTimeout(applicationPollTimer);
    return;
   }
@@ -1271,6 +1182,7 @@ async function copyResellerCode(){
   alert(currentLanguage==="en"
    ?"Reseller code copied!"
    :"បានចម្លងលេខកូដអ្នកលក់បន្តហើយ!");
+
  }catch(error){
   prompt("Copy this code",resellerCode);
  }
@@ -1324,12 +1236,13 @@ $("applyForm").addEventListener("submit",async event=>{
  }catch(error){
   $("applyError").textContent=error.message;
   $("applyError").style.display="block";
+
  }finally{
   $("submitBtn").disabled=false;
  }
 });
 
-/* STOCK DISPLAY */
+/* STOCK DISPLAY - SUPPORT MULTIPLE RESPONSE SHAPES */
 let stockLoading=false;
 let lastStockValue=null;
 
@@ -1337,9 +1250,15 @@ function findStockData(data){
  if(!data||typeof data!=="object")return null;
 
  const candidates=[
-  data.robux,data.data?.robux,data.data?.data,data.data,
-  data.result?.robux,data.result?.data,data.result,
-  data.stock,data
+  data.robux,
+  data.data?.robux,
+  data.data?.data,
+  data.data,
+  data.result?.robux,
+  data.result?.data,
+  data.result,
+  data.stock,
+  data
  ];
 
  for(const item of candidates){
@@ -1347,29 +1266,49 @@ function findStockData(data){
 
   let value=null;
 
-  if(typeof item.stock==="number"||typeof item.stock==="string")value=item.stock;
-  else if(typeof item.available==="number"||typeof item.available==="string")value=item.available;
-  else if(typeof item.available_stock==="number"||typeof item.available_stock==="string")value=item.available_stock;
-  else if(typeof item.robux_stock==="number"||typeof item.robux_stock==="string")value=item.robux_stock;
-  else if(typeof item.quantity==="number"||typeof item.quantity==="string")value=item.quantity;
-  else if(typeof item.balance==="number"||typeof item.balance==="string")value=item.balance;
+  if(typeof item.stock==="number"||typeof item.stock==="string"){
+   value=item.stock;
+  }else if(typeof item.available==="number"||typeof item.available==="string"){
+   value=item.available;
+  }else if(typeof item.available_stock==="number"||typeof item.available_stock==="string"){
+   value=item.available_stock;
+  }else if(typeof item.robux_stock==="number"||typeof item.robux_stock==="string"){
+   value=item.robux_stock;
+  }else if(typeof item.quantity==="number"||typeof item.quantity==="string"){
+   value=item.quantity;
+  }else if(typeof item.balance==="number"||typeof item.balance==="string"){
+   value=item.balance;
+  }
 
   if(value!==null&&value!==""&&Number.isFinite(Number(value))){
    const onlineValue=item.online??item.is_online??item.isOnline;
    const statusValue=String(item.status??"").toLowerCase();
+
    let online=true;
 
-   if(onlineValue===false||onlineValue===0||statusValue==="offline"||statusValue==="down")online=false;
-   if(onlineValue===true||onlineValue===1)online=true;
+   if(
+    onlineValue===false||
+    onlineValue===0||
+    statusValue==="offline"||
+    statusValue==="down"
+   ){
+    online=false;
+   }
+
+   if(onlineValue===true||onlineValue===1){
+    online=true;
+   }
 
    return {stock:Number(value),online};
   }
  }
+
  return null;
 }
 
 async function loadStock(){
  if(stockLoading||document.hidden)return;
+
  stockLoading=true;
 
  try{
@@ -1378,9 +1317,11 @@ async function loadStock(){
 
   if(!stock){
    console.error("Unknown stock API response:",result);
+
    $("status").textContent=currentLanguage==="en"
     ?"⚠️ Stock data format not recognized"
     :"⚠️ ទម្រង់ទិន្នន័យស្តុកមិនត្រឹមត្រូវ";
+
    return;
   }
 
@@ -1388,14 +1329,20 @@ async function loadStock(){
   const amount=stock.stock.toLocaleString();
 
   $("status").textContent=stock.online
-   ?(currentLanguage==="en"?"🟢 ONLINE | STOCK: ":"🟢 កំពុងដំណើរការ | ស្តុក៖ ")+amount+" Robux"
-   :(currentLanguage==="en"?"🔴 OFFLINE | STOCK: ":"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ ")+amount+" Robux";
+   ?(currentLanguage==="en"
+     ?"🟢 ONLINE | STOCK: "
+     :"🟢 កំពុងដំណើរការ | ស្តុក៖ ")+amount+" Robux"
+   :(currentLanguage==="en"
+     ?"🔴 OFFLINE | STOCK: "
+     :"🔴 កំពុងក្រៅប្រព័ន្ធ | ស្តុក៖ ")+amount+" Robux";
 
  }catch(error){
   console.error("Stock loading error:",error);
+
   $("status").textContent=currentLanguage==="en"
    ?"🔴 Unable to load stock"
    :"🔴 មិនអាចទាញយកស្តុកបានទេ";
+
  }finally{
   stockLoading=false;
  }
@@ -1411,7 +1358,10 @@ let sakChatSending=false;
 function createSakChatToken(){
  const bytes=new Uint8Array(32);
  crypto.getRandomValues(bytes);
- return Array.from(bytes).map(byte=>byte.toString(16).padStart(2,"0")).join("");
+
+ return Array.from(bytes)
+  .map(byte=>byte.toString(16).padStart(2,"0"))
+  .join("");
 }
 
 if(!/^[a-f0-9]{64}$/i.test(sakChatToken)){
@@ -1421,6 +1371,7 @@ if(!/^[a-f0-9]{64}$/i.test(sakChatToken)){
 
 function toggleSakChat(){
  sakChatOpen=!sakChatOpen;
+
  $("sakChatPanel").style.display=sakChatOpen?"block":"none";
  $("sakChatButton").textContent=sakChatOpen?"×":"💬";
 
@@ -1439,7 +1390,9 @@ async function startSakChat(){
   return;
  }
 
- $("sakChatStatus").textContent=currentLanguage==="en"?"Connecting...":"កំពុងភ្ជាប់...";
+ $("sakChatStatus").textContent=currentLanguage==="en"
+  ?"Connecting..."
+  :"កំពុងភ្ជាប់...";
 
  try{
   const name=localStorage.getItem("sakChatName")||"អតិថិជន";
@@ -1472,7 +1425,9 @@ function sakChatTime(value){
    currentLanguage==="en"?"en-US":"km-KH",
    {hour:"2-digit",minute:"2-digit"}
   );
- }catch(error){return ""}
+ }catch(error){
+  return "";
+ }
 }
 
 async function loadSakChatMessages(){
@@ -1482,14 +1437,20 @@ async function loadSakChatMessages(){
   const box=$("sakChatMessages");
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
 
-  const result=await api("/api/chat/messages?token="+encodeURIComponent(sakChatToken));
+  const result=await api(
+   "/api/chat/messages?token="+encodeURIComponent(sakChatToken)
+  );
+
   const messages=Array.isArray(result.messages)?result.messages:[];
 
   box.innerHTML=messages.map(message=>
-   '<div class="sakChatBubble '+(message.sender==="visitor"?"visitor":"owner")+'">'+
+   '<div class="sakChatBubble '+
+   (message.sender==="visitor"?"visitor":"owner")+'">'+
    esc(message.message)+
    '<div class="sakChatTime">'+
-   (message.sender==="visitor"?(currentLanguage==="en"?"You":"អ្នក"):"SAK STORE")+
+   (message.sender==="visitor"
+    ?(currentLanguage==="en"?"You":"អ្នក")
+    :"SAK STORE")+
    " · "+sakChatTime(message.created_at)+
    "</div></div>"
   ).join("");
@@ -1502,7 +1463,9 @@ async function loadSakChatMessages(){
     "</div>";
   }
 
-  if(nearBottom)box.scrollTop=box.scrollHeight;
+  if(nearBottom){
+   box.scrollTop=box.scrollHeight;
+  }
 
  }catch(error){
   console.error("Unable to load chat messages",error);
@@ -1517,18 +1480,24 @@ async function sendSakChatMessage(){
 
  sakChatSending=true;
  $("sakChatSend").disabled=true;
- $("sakChatStatus").textContent=currentLanguage==="en"?"Sending...":"កំពុងផ្ញើសារ...";
+
+ $("sakChatStatus").textContent=currentLanguage==="en"
+  ?"Sending..."
+  :"កំពុងផ្ញើសារ...";
 
  try{
   if(name){
    localStorage.setItem("sakChatName",name);
+
    await api("/api/chat/start",{
     method:"POST",
     body:JSON.stringify({token:sakChatToken,name})
    });
   }
 
-  if(!sakChatStarted)await startSakChat();
+  if(!sakChatStarted){
+   await startSakChat();
+  }
 
   await api("/api/chat/messages",{
    method:"POST",
@@ -1536,6 +1505,7 @@ async function sendSakChatMessage(){
   });
 
   $("sakChatInput").value="";
+
   $("sakChatStatus").textContent=currentLanguage==="en"
    ?"Message sent. Please wait for the store owner."
    :"បានផ្ញើសារហើយ។ សូមរង់ចាំម្ចាស់ហាងឆ្លើយតប។";
@@ -1544,7 +1514,10 @@ async function sendSakChatMessage(){
 
  }catch(error){
   $("sakChatStatus").textContent=error.message||
-   (currentLanguage==="en"?"Unable to send message.":"មិនអាចផ្ញើសារបានទេ។");
+   (currentLanguage==="en"
+    ?"Unable to send message."
+    :"មិនអាចផ្ញើសារបានទេ។");
+
  }finally{
   sakChatSending=false;
   $("sakChatSend").disabled=false;
@@ -1554,8 +1527,11 @@ async function sendSakChatMessage(){
 
 function startSakChatPolling(){
  stopSakChatPolling();
+
  sakChatPoll=setInterval(()=>{
-  if(sakChatOpen&&!document.hidden)loadSakChatMessages();
+  if(sakChatOpen&&!document.hidden){
+   loadSakChatMessages();
+  }
  },5000);
 }
 
@@ -1566,7 +1542,10 @@ function stopSakChatPolling(){
 
 $("sakChatName").addEventListener("change",()=>{
  const name=$("sakChatName").value.trim();
- if(name)localStorage.setItem("sakChatName",name);
+
+ if(name){
+  localStorage.setItem("sakChatName",name);
+ }
 });
 
 $("sakChatInput").addEventListener("keydown",event=>{
@@ -1581,6 +1560,7 @@ document.addEventListener("visibilitychange",()=>{
   stopSakChatPolling();
  }else{
   loadStock();
+
   if(sakChatOpen&&sakChatStarted){
    loadSakChatMessages();
    startSakChatPolling();
@@ -1594,10 +1574,14 @@ loadSettings();
 loadStock();
 
 setInterval(()=>{
- if(!document.hidden)loadStock();
+ if(!document.hidden){
+  loadStock();
+ }
 },60000);
 
-if(resellerApplication)pollResellerApplication();
+if(resellerApplication){
+ pollResellerApplication();
+}
 </script>
 </body>
 </html>
