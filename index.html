@@ -148,6 +148,20 @@ input{
 input:focus{border-color:var(--cyan)}
 input::placeholder{color:var(--muted);opacity:.8}
 
+/* ROBLOX USERNAME WARNING */
+.usernameWarning{
+ display:block;
+ margin:8px 0 14px;
+ padding:10px 13px;
+ border:1px solid #a66b18;
+ border-radius:9px;
+ background:#3b2b12;
+ color:#ffd47a;
+ font-size:14px;
+ font-weight:700;
+ line-height:1.7;
+}
+
 .packages{
  display:grid;grid-template-columns:repeat(3,1fr);
  gap:13px;margin-top:14px
@@ -416,6 +430,13 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:14px}
   <h2 data-km="🛒 បញ្ជាទិញ Robux" data-en="🛒 Order Robux">🛒 បញ្ជាទិញ Robux</h2>
   <label data-km="ឈ្មោះគណនី Roblox" data-en="Roblox Username">ឈ្មោះគណនី Roblox</label>
   <input id="username" maxlength="40" placeholder="សូមបញ្ចូលឈ្មោះគណនី Roblox" autocomplete="username">
+
+  <p class="usernameWarning"
+     data-km="⚠️ មិនទទួលដាក់អាខោនជាប់ Select, Uncheck និង Kids"
+     data-en="⚠️ We do not accept accounts with Select, Uncheck, or Kids restrictions.">
+    ⚠️ មិនទទួលដាក់អាខោនជាប់ Select, Uncheck និង Kids
+  </p>
+
   <label data-km="ជ្រើសរើសចំនួន Robux" data-en="Choose Robux Amount">ជ្រើសរើសចំនួន Robux</label>
   <div class="packages" id="packages"></div>
   <div class="total"><span data-km="តម្លៃសរុប" data-en="Total Price">តម្លៃសរុប</span><strong id="price">$0.00</strong></div>
