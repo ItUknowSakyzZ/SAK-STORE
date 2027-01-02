@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -619,6 +620,48 @@ footer{
  }
  .logo{font-size:18px}
 }
+
+/* SAK STORE IDLE WELCOME MESSAGE */
+#sakIdleMessage{
+ display:none;
+ position:fixed;
+ right:20px;
+ bottom:85px;
+ width:min(340px,calc(100vw - 40px));
+ padding:13px 15px;
+ background:linear-gradient(135deg,#0869d8,#087eae);
+ color:#fff;
+ border:1px solid #54caff;
+ border-radius:13px;
+ box-shadow:0 7px 25px #0008;
+ z-index:9997;
+}
+#sakIdleMessage.show{display:block}
+.sakIdleHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:5px;
+}
+.sakIdleHeader strong{font-size:14px}
+#sakIdleClose{
+ background:transparent;
+ border:0;
+ color:#fff;
+ font-size:23px;
+ cursor:pointer;
+ line-height:1;
+ padding:0 4px;
+}
+#sakIdleText{font-size:13px;line-height:1.7}
+@media(max-width:520px){
+ #sakIdleMessage{
+  right:12px;
+  bottom:72px;
+  width:min(310px,calc(100vw - 24px));
+ }
+}
 </style>
 </head>
 
@@ -767,6 +810,19 @@ footer{
 </main>
 
 <footer>© 2027 SAK STORE | អរគុណសម្រាប់ការ Support</footer>
+
+<!-- IDLE WELCOME MESSAGE -->
+<div id="sakIdleMessage" role="status" aria-live="polite">
+ <div class="sakIdleHeader">
+  <strong data-km="SAK STORE បាននិយាយថា៖" data-en="SAK STORE says:">SAK STORE បាននិយាយថា៖</strong>
+  <button id="sakIdleClose" type="button" aria-label="Close message">×</button>
+ </div>
+ <div id="sakIdleText"
+  data-km="មានអ្វីឱ្យយើងខ្ញុំជួយទេ? សូមស្វាគមន៍មកកាន់ SAK STORE!"
+  data-en="Can we help you? Welcome to SAK STORE!">
+  មានអ្វីឱ្យយើងខ្ញុំជួយទេ? សូមស្វាគមន៍មកកាន់ SAK STORE!
+ </div>
+</div>
 
 <button id="sakChatButton" type="button" aria-label="Open live chat" onclick="toggleSakChat()">💬</button>
 
@@ -1643,6 +1699,36 @@ let sakChatOpen=false;
 let sakChatPoll=null;
 let sakChatSending=false;
 
+/* IDLE WELCOME MESSAGE */
+let sakIdleTimer=null;
+
+function hideIdleMessage(){
+ $("sakIdleMessage").classList.remove("show");
+}
+
+function resetIdleMessageTimer(){
+ clearTimeout(sakIdleTimer);
+ hideIdleMessage();
+
+ if(document.hidden||sakChatOpen)return;
+
+ sakIdleTimer=setTimeout(()=>{
+  if(!document.hidden&&!sakChatOpen){
+   $("sakIdleMessage").classList.add("show");
+  }
+ },30000);
+}
+
+/* Reset timer whenever the visitor interacts with the page */
+["mousemove","pointerdown","keydown","touchstart","scroll","click"].forEach(eventName=>{
+ document.addEventListener(eventName,resetIdleMessageTimer,{passive:true});
+});
+
+$("sakIdleClose").addEventListener("click",()=>{
+ hideIdleMessage();
+ resetIdleMessageTimer();
+});
+
 function createSakChatToken(){
  const bytes=new Uint8Array(32);
  crypto.getRandomValues(bytes);
@@ -1664,10 +1750,13 @@ function toggleSakChat(){
  $("sakChatButton").textContent=sakChatOpen?"×":"💬";
 
  if(sakChatOpen){
+  hideIdleMessage();
+  clearTimeout(sakIdleTimer);
   startSakChat();
   setTimeout(()=>$("sakChatInput").focus(),150);
  }else{
   stopSakChatPolling();
+  resetIdleMessageTimer();
  }
 }
 
@@ -1846,8 +1935,11 @@ $("sakChatInput").addEventListener("keydown",event=>{
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
   stopSakChatPolling();
+  clearTimeout(sakIdleTimer);
+  hideIdleMessage();
  }else{
   loadStock();
+  resetIdleMessageTimer();
 
   if(sakChatOpen&&sakChatStarted){
    loadSakChatMessages();
@@ -1860,6 +1952,7 @@ document.addEventListener("visibilitychange",()=>{
 setLanguage(currentLanguage);
 loadSettings();
 loadStock();
+resetIdleMessageTimer();
 
 setInterval(()=>{
  if(!document.hidden){
